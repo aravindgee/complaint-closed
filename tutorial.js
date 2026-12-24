@@ -32,7 +32,7 @@ function setup(mode=1){
 function start(guided){
   if(hasTerm&&choosing){
     choosing=false;
-    show('New term','Replace your saved term?','<p>The current save will be replaced by a new '+modes[chosenMode].name.toLowerCase()+' game.</p>'+
+    show('New term','Replace your saved term?','<p>Starting <b>'+modes[chosenMode].title+'</b> will replace your current save.</p>'+
       main(guided?'guided':'play','Replace save and start')+row('choose','Back to difficulty'));
     return;
   }

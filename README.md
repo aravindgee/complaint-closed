@@ -15,9 +15,9 @@ Open [index.html](index.html) in a desktop or mobile browser with WebGL 2. It wo
 
 | Difficulty | Starting cash | Monthly grant | Lasting repair points | Party threshold |
 | --- | ---: | ---: | ---: | ---: |
-| Easy | ₹65 lakh | ₹10 lakh | 40 | 35 |
-| Standard | ₹44 lakh | ₹7 lakh | 30 | 45 |
-| Hard | ₹26 lakh | ₹5 lakh | 22 | 55 |
+| Appa Is the Minister (Easy) | ₹65 lakh | ₹10 lakh | 40 | 35 |
+| Appa Knows a Guy (Standard) | ₹44 lakh | ₹7 lakh | 30 | 45 |
+| Appa Is the Opposition (Hard) | ₹26 lakh | ₹5 lakh | 22 | 55 |
 
 Existing saves use Standard rules. When an older four-file neighbourhood expands, its additional streets inherit the same proportion of working repairs to preserve local approval.
 

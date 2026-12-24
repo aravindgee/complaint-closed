@@ -135,7 +135,7 @@ p{line-height:1.46;margin:10px 0;font-weight:500}
 .difficulty{display:flex;gap:7px}
 .difficulty button{border:2px solid #c4c4ae;border-radius:12px;background:#fffef6;flex:1;padding:14px 4px;color:var(--ink)}
 .difficulty button[aria-pressed=true]{background:#ffe5a2;border-color:var(--ink);box-shadow:0 3px var(--ink)}
-.difficulty b{display:block;margin:8px 0;font-size:15px}
+.difficulty b{display:grid;align-items:center;min-height:3.6em;margin:8px 0;font-size:15px;line-height:1.2;text-wrap:balance}
 .difficulty span{font-size:13px;line-height:1.45;font-weight:600}
 .difficulty+p{margin:15px 0}
 nav button{width:71px}

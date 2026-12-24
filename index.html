@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; script-src 'sha256-jgK9xO2aOEyhoiYZcnttR5jy6ZZ5uA+qFuabqOZib6o='; style-src 'sha256-kFykzFy0iiUcqeacEFdJGeZHbEOsGiLcwqtDiHVz+UU='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; script-src 'sha256-uYFo21ke3r2VZaklgvW6FGfrADA2n59dsMGroJ6PZCw='; style-src 'sha256-/HKSQzj/rb0GTCEM/YpE3vwikoINt2PP1V1DUtu1+7g='">
 <title>Complaint Closed · Chennai</title>
 <style>*{box-sizing:border-box}
 :root{--ink:#172f3f;--navy:#193849;--teal:#087667;--gold:#ffcb51;--paper:#fffae9;--shadow:0 4px 0 #112939,0 6px 14px #13273744;font-family:"Trebuchet MS",Arial,sans-serif;color:var(--ink)}
@@ -142,7 +142,7 @@ p{line-height:1.46;margin:10px 0;font-weight:500}
 .difficulty{display:flex;gap:7px}
 .difficulty button{border:2px solid #c4c4ae;border-radius:12px;background:#fffef6;flex:1;padding:14px 4px;color:var(--ink)}
 .difficulty button[aria-pressed=true]{background:#ffe5a2;border-color:var(--ink);box-shadow:0 3px var(--ink)}
-.difficulty b{display:block;margin:8px 0;font-size:15px}
+.difficulty b{display:grid;align-items:center;min-height:3.6em;margin:8px 0;font-size:15px;line-height:1.2;text-wrap:balance}
 .difficulty span{font-size:13px;line-height:1.45;font-weight:600}
 .difficulty+p{margin:15px 0}
 nav button{width:71px}
@@ -77658,9 +77658,9 @@ const min=Math.min, max=Math.max;
 const clamp=(value,low=0,high=100)=>max(low,min(value,high));
 const term=60;
 const modes=[
-  {name:'Easy',title:'Model ward',cash:65,grant:10,life:40,ticket:35},
-  {name:'Standard',title:'First term',cash:44,grant:7,life:30,ticket:45},
-  {name:'Hard',title:'Budget cuts',cash:26,grant:5,life:22,ticket:55}
+  {name:'Easy',title:'Appa Is the Minister',cash:65,grant:10,life:40,ticket:35},
+  {name:'Standard',title:'Appa Knows a Guy',cash:44,grant:7,life:30,ticket:45},
+  {name:'Hard',title:'Appa Is the Opposition',cash:26,grant:5,life:22,ticket:55}
 ];
 const districts=[
   ['Anbu Nagar','School gates','Parents want a safe crossing before the morning bell.',2,4],
@@ -78747,7 +78747,7 @@ function setup(mode=1){
 function start(guided){
   if(hasTerm&&choosing){
     choosing=false;
-    show('New term','Replace your saved term?','<p>The current save will be replaced by a new '+modes[chosenMode].name.toLowerCase()+' game.</p>'+
+    show('New term','Replace your saved term?','<p>Starting <b>'+modes[chosenMode].title+'</b> will replace your current save.</p>'+
       main(guided?'guided':'play','Replace save and start')+row('choose','Back to difficulty'));
     return;
   }
@@ -78988,7 +78988,7 @@ function electionPage(){
   show(ended?'Final count':(term-state.month)+' months to polling day',result,'<div class="summary">'+(ticket?'Party ticket':'Independent')+' · '+poll+'% '+(ended?'vote share':'projected vote')+'<br>Party '+state.party+' · Integrity '+state.integrity+' · Trust '+state.trust+'</div><p>Win over 50% of the vote. Voters weigh current repairs and your monthly record. Each area’s priority counts extra. Trust and integrity affect all five areas.</p><p class="note">Below '+modes[state.mode].ticket+' party support, running independently costs 6 points. The count weights each area by its voters.</p>'+seats+(ended?main('reset','Start another term'):''));
 }
 function guide(){
-  show('Chennai · '+modes[state.mode].name,'Complaint Closed','<p>You’re the new councillor. Keep five neighbourhoods on your side for 60 months and win re-election.</p><p><b>1.</b> Tap a red pin or pedestrian to hear a complaint. Spend your monthly crew on a repair or close the file on paper.</p><p><b>2.</b> Change neighbourhoods at the top. Check Files for local priorities. Select Next month to refresh your crew and collect ₹'+modes[state.mode].grant+' lakh.</p><p><b>3.</b> Vote on council motions. Watch your party support and approval under Election.</p><p class="note">Drag to pan · Scroll to zoom · R to rotate · Space for next month · Esc to dismiss</p><p class="note">'+(saved?'Autosaved in this browser.':'Storage unavailable. Keep this tab open.')+' People, neighbourhoods and political events are fictional.</p>'+main('close','Back to the ward')+row('replay','Replay crash course','Practice without changing your save')+row('reset','New term','Choose difficulty'));
+  show(modes[state.mode].name+' · '+modes[state.mode].title,'Complaint Closed','<p>You’re the new councillor. Keep five neighbourhoods on your side for 60 months and win re-election.</p><p><b>1.</b> Tap a red pin or pedestrian to hear a complaint. Spend your monthly crew on a repair or close the file on paper.</p><p><b>2.</b> Change neighbourhoods at the top. Check Files for local priorities. Select Next month to refresh your crew and collect ₹'+modes[state.mode].grant+' lakh.</p><p><b>3.</b> Vote on council motions. Watch your party support and approval under Election.</p><p class="note">Drag to pan · Scroll to zoom · R to rotate · Space for next month · Esc to dismiss</p><p class="note">'+(saved?'Autosaved in this browser.':'Storage unavailable. Keep this tab open.')+' People, neighbourhoods and political events are fictional.</p>'+main('close','Back to the ward')+row('replay','Replay crash course','Practice without changing your save')+row('reset','New term','Choose difficulty'));
 }
 function journal(){
   show('Ward journal','The Madras Murmur',state.history.length?'':'<p>New councillor inherits sixty open complaints, one crew and a very full inbox.</p>');

@@ -3,9 +3,9 @@ const min=Math.min, max=Math.max;
 const clamp=(value,low=0,high=100)=>max(low,min(value,high));
 const term=60;
 const modes=[
-  {name:'Easy',title:'Model ward',cash:65,grant:10,life:40,ticket:35},
-  {name:'Standard',title:'First term',cash:44,grant:7,life:30,ticket:45},
-  {name:'Hard',title:'Budget cuts',cash:26,grant:5,life:22,ticket:55}
+  {name:'Easy',title:'Appa Is the Minister',cash:65,grant:10,life:40,ticket:35},
+  {name:'Standard',title:'Appa Knows a Guy',cash:44,grant:7,life:30,ticket:45},
+  {name:'Hard',title:'Appa Is the Opposition',cash:26,grant:5,life:22,ticket:55}
 ];
 const districts=[
   ['Anbu Nagar','School gates','Parents want a safe crossing before the morning bell.',2,4],
