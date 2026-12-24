@@ -63,14 +63,16 @@ function openSpace(g){
   else tree(g,-1.25,-1,1.09);
   box(g,0xf9e3a9,0,.04,0,.5,.04,4.58);
 }
-function shoreline(g,w,d,port){
-  box(g,0x51b8c1,0,.02,0,w-.35,.1,d-.35);
-  for(let i=0;i<61;i++)box(g,0x9ee1da,(rand()-.5)*(w-1.5),.085,(rand()-.5)*(d-.6),.65,.014,.072);
+function shoreline(g,w,d,port,slab){
+  slab(g,0x51b8c1,0,.02,0,w-.35,.1,d-.35);
+  for(let i=0;i<61;i++)slab(g,0x9ee1da,(rand()-.5)*(w-1.5),.085,(rand()-.5)*(d-.6),.65,.014,.072);
   if(port){
-    box(g,0xb7ae98,0,.1,d/2-2,w,.26,4.2);
-    freightCrane(g,0,d/2-2);
+    slab(g,0xb7ae98,0,.1,d/2-2,w,.26,4.2);
+    const dock=streetPoint(V(g.position.x,0,g.position.z+d/2-2));
+    freightCrane(earth,dock.x,dock.z);
     for(const x of [-4,0,4]){
-      const boat=group(g,x,.14,-1.6,pi/2);
+      const pos=streetPoint(V(g.position.x+x,0,g.position.z-1.6));
+      const boat=group(earth,pos.x,.14,pos.z,pi/2);
       box(boat,clay,0,.15,0,3.62,.3,1.25);
       box(boat,white,0,.33,0,3.7,.12,1.28);
       box(boat,blue,.42,.68,0,1.18,.61,1.06);
@@ -79,9 +81,13 @@ function shoreline(g,w,d,port){
   }else{
     for(let i=0;i<10;i++){
       const x=(rand()-.5)*(w-1);
-      tube(g,leaf,x,.09,(rand()-.5)*(d-1),.39,.035,1,8);
+      const pos=streetPoint(V(g.position.x+x,0,g.position.z+(rand()-.5)*(d-1)));
+      tube(earth,leaf,pos.x,.09,pos.z,.39,.035,1,8);
     }
-    for(const x of [-4,0,4])palm(g,x,d/2-.21,.87);
+    for(const x of [-4,0,4]){
+      const pos=streetPoint(V(g.position.x+x,0,g.position.z+d/2-.21));
+      palm(earth,pos.x,pos.z,.87);
+    }
   }
 }
 function fillLot(g,id,landmark){
@@ -97,8 +103,15 @@ function fillLot(g,id,landmark){
     return;
   }
   const chance=rand();
-  if(chance<[.34,.045,.58,.19,.16][id])return openSpace(g);
-  if(id===0&&chance<.76||id===2&&chance<.94)return bungalow(g);
+  if(chance<[.19,.045,.29,.19,.16][id])return openSpace(g);
+  if(id===0||id===2){
+    const bungalowLimit=id===0 ? .54 : .72;
+    if(chance<bungalowLimit)return bungalow(g);
+    const floors=chance>.92?3:2;
+    const shop=rand()<.22?Math.floor(rand()*shops.length):null;
+    building(g,0,0,0,floors,shop);
+    return;
+  }
   if(id===1&&chance<.23)return bazaar(g);
   if(id===3&&chance<.85)return officeTower(g,4+Math.floor(rand()*7));
   if(id===4&&chance<.47)return containers(g);
@@ -107,7 +120,23 @@ function fillLot(g,id,landmark){
   const shop=id===1||rand()<.36?Math.floor(rand()*shops.length):null;
   building(g,0,0,0,floors,shop);
 }
-function buildBlocks(id){
+// Fit rigid buildings to the local block axes. The footprint shrinks at
+// oblique corners so the walls stay clear of the pavement.
+function buildingPlot(x,z,w,d,yaw){
+  const centre=streetPoint(V(x,0,z));
+  const across=streetPoint(V(x+w/2,0,z)).sub(streetPoint(V(x-w/2,0,z)));
+  const along=streetPoint(V(x,0,z+d/2)).sub(streetPoint(V(x,0,z-d/2)));
+  const rotation=(Math.atan2(along.x,along.z)-Math.atan2(across.z,across.x))/2;
+  const lot=group(earth,centre.x,0,centre.z,rotation);
+  across.applyAxisAngle(V(0,1,0),-rotation);
+  along.applyAxisAngle(V(0,1,0),-rotation);
+  const width=min(5.9,across.x-Math.abs(along.x));
+  const depth=min(5.9,along.z-Math.abs(across.z));
+  const scale=min(width,depth)/4.72;
+  lot.scale.set(min(width/4.72,scale*1.35),clamp(scale,.72,1.15),min(depth/4.72,scale*1.35));
+  return group(lot,0,0,0,yaw);
+}
+function buildBlocks(id,slab){
   const plan=plans[id];
   const bounds=axis=>[-32,...axis,32].slice(1).map((end,i)=>{
     const start=i===0?-32:axis[i-1];
@@ -117,23 +146,24 @@ function buildBlocks(id){
   });
   const columns=bounds(plan.x), rows=bounds(plan.z);
   columns.forEach((column,x)=>rows.forEach((row,z)=>{
-    const block=group(earth,column.mid,0,row.mid);
     const w=column.length,d=row.length;
     const central=x===1&&z===1;
-    if(central&&(id===2||id===4))return shoreline(block,w,d,id===4);
-    const pitch=[5,3.55,6,5.8,5][id];
+    if(central&&(id===2||id===4)){
+      return shoreline(group(earth,column.mid,0,row.mid),w,d,id===4,slab);
+    }
+    const pitch=[4.25,3.55,5.15,5.8,5][id];
     const nx=max(1,Math.round(w/pitch)),nz=max(1,Math.round(d/pitch));
     for(let a=0;a<nx;a++)for(let b=0;b<nz;b++){
       const mark=central&&a===nx-1&&b===nz-1;
       const yaw=mark?0:b===0?pi:b===nz-1?0:a===0?-pi/2:pi/2;
-      const lot=group(block,w*((a+.5)/nx-.5),0,d*((b+.5)/nz-.5),yaw);
-      const scale=min(w/nx,d/nz,5.9)/4.72;
-      lot.scale.set(scale,min(1.15,scale),scale);
+      const lot=buildingPlot(column.mid+w*((a+.5)/nx-.5),row.mid+d*((b+.5)/nz-.5),w/nx,d/nz,yaw);
       fillLot(lot,id,mark);
     }
     if(id===0||id===2||id===3){
-      palm(block,-w/2+.1,d/2-.18,.83);
-      tree(block,w/2-.11,-d/2+.1,1);
+      const left=streetPoint(V(column.mid-w/2+.1,0,row.mid+d/2-.18));
+      const right=streetPoint(V(column.mid+w/2-.11,0,row.mid-d/2+.1));
+      palm(earth,left.x,left.z,.83);
+      tree(earth,right.x,right.z,1);
     }
   }));
 }

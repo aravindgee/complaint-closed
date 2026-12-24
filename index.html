@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; script-src 'sha256-86PNHSXn45EhjazOSIiHAjIeN+m31WS0A2MnuAdHd9w='; style-src 'sha256-/HKSQzj/rb0GTCEM/YpE3vwikoINt2PP1V1DUtu1+7g='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; script-src 'sha256-MnhZTW1JnH/LGf+oHOKlsBOrJns4SSprkmStw59C6mc='; style-src 'sha256-/HKSQzj/rb0GTCEM/YpE3vwikoINt2PP1V1DUtu1+7g='">
 <title>Complaint Closed · Chennai</title>
 <style>*{box-sizing:border-box}
 :root{--ink:#172f3f;--navy:#193849;--teal:#087667;--gold:#ffcb51;--paper:#fffae9;--shadow:0 4px 0 #112939,0 6px 14px #13273744;font-family:"Trebuchet MS",Arial,sans-serif;color:var(--ink)}
@@ -78203,13 +78203,18 @@ function buildTown(id){
   neighbourhoodId=id;
   roadWidth=widths[id];
   seed=415+id*837;
-  earth.traverse(obj=>{if(obj.isInstancedMesh)obj.dispose()});
+  earth.traverse(obj=>{
+    if(obj.isInstancedMesh)obj.dispose();
+    if(obj.userData.pavement)obj.geometry.dispose();
+  });
   earth.clear();
   for(const object of [...crowd,...traffic])remove(object);
   crowd.length=traffic.length=0;
   box(earth,0xdabe8d,0,-.18,0,115,.34,115);
-  roadNetwork(id);
-  buildBlocks(id);
+  const surface=streetSurface();
+  roadNetwork(id,surface.slab);
+  buildBlocks(id,surface.slab);
+  surface.finish();
   populateStreet(id);
   batch(earth);
 }
@@ -78220,7 +78225,12 @@ function buildRoads(){
   const jobs=state.sites[state.site];
   for(let i=0;i<jobs.length;i++){
     const {x,z,dir,w:width,cross}=jobPlacement(i);
-    const arm=group(streets,x,0,z,turn(dir));
+    const anchor=fileAnchor(i);
+    const origin=V(x,0,z);
+    const yaw=streetHeading(anchor,turn(dir));
+    const local=anchor.sub(origin).applyAxisAngle(V(0,1,0),yaw-turn(dir));
+    const position=markerPoint(i).sub(local);
+    const arm=group(streets,position.x,0,position.z,yaw);
     if(i>=4){
       secondaryIssue(arm,i,jobs[i],width,cross+2.5);
       continue;
@@ -78327,6 +78337,101 @@ surface.onwheel=e=>{
   if(!lesson)dolly(Math.exp(-e.deltaY*.0013));
 };
 
+// Offsets along each street at seven-unit intervals. Adjacent streets share
+// some turns, but their different alignments leave irregular building plots.
+const alignments=[
+  [1,-1.1,-2.5,.4,0,2.5,.2,-1.7,-1.1],
+  [-2,.1,2.2,2,0,-.8,1.9,.1,2],
+  [1.3,2.2,-.3,-1.5,0,-1.9,-2.4,.5,1.7],
+  [-2.1,.8,1.2,-1.8,0,1.6,-.6,.4,2.5],
+  [1.8,.1,-1.1,1.7,0,.4,2.6,1,-1.8],
+  [.3,-2.1,.6,1.6,0,2.3,1.7,-1.1,-1.7]
+];
+const streetPlans=[
+  {vertical:[2,0,5],horizontal:[4,1,3],strength:1},
+  {vertical:[5,3,2],horizontal:[0,4,1],strength:.82},
+  {vertical:[3,2,4],horizontal:[1,0,5],strength:1.05},
+  {vertical:[4,1,0],horizontal:[5,2,3],strength:.75},
+  {vertical:[0,5,1],horizontal:[2,3,4],strength:.92}
+];
+
+function bend(profile,along){
+  const knots=alignments[profile];
+  const point=clamp(along/7+4,0,knots.length-1);
+  const i=Math.round(point);
+  const distance=point-i;
+  const incoming=knots[i]-knots[max(0,i-1)];
+  const outgoing=knots[min(knots.length-1,i+1)]-knots[i];
+  // Round off the elbow over the last fifth of each straight approach.
+  const radius=.2;
+  if(distance<=-radius)return knots[i]+distance*incoming;
+  if(distance>=radius)return knots[i]+distance*outgoing;
+  const transition=(distance+radius)**2/(4*radius);
+  return knots[i]+distance*incoming+transition*(outgoing-incoming);
+}
+function offsetAt(roads,profiles,across,along){
+  const side=across<0?0:2;
+  const weight=clamp(across/roads[side],0,1);
+  return T.MathUtils.lerp(bend(profiles[1],along),bend(profiles[side],along),weight);
+}
+// Keep simulation addresses in the original street coordinates. Apply the
+// same continuous mapping to the ground, pedestrians, vehicles and pins.
+function streetPoint(point){
+  const {x,z}=point;
+  const plan=plans[neighbourhoodId];
+  const alignment=streetPlans[neighbourhoodId];
+  point.x+=alignment.strength*offsetAt(plan.x,alignment.vertical,x,z);
+  point.z+=alignment.strength*offsetAt(plan.z,alignment.horizontal,z,x);
+  return point;
+}
+function streetHeading(point,yaw){
+  const dx=Math.sin(yaw)*.6,dz=Math.cos(yaw)*.6;
+  const ahead=streetPoint(V(point.x+dx,0,point.z+dz));
+  const behind=streetPoint(V(point.x-dx,0,point.z-dz));
+  return Math.atan2(ahead.x-behind.x,ahead.z-behind.z);
+}
+
+// Subdivide long strips so both edges follow every bend. Small kerb tiles
+// share a single mesh with the asphalt and markings for the whole district.
+function streetSurface(){
+  const vertices=[],colours=[],indices=[];
+  function slab(parent,colourCode,x,y,z,w,h,d){
+    parent.updateWorldMatrix(true,false);
+    const colour=material(colourCode).color;
+    const cols=Math.ceil(w/.95),rows=Math.ceil(d/.95);
+    const start=vertices.length/3;
+    for(let i=0;i<=cols;i++)for(let j=0;j<=rows;j++){
+      const local=V(x+w*(i/cols-.5),y+h/2,z+d*(j/rows-.5));
+      const p=streetPoint(local.applyMatrix4(parent.matrixWorld));
+      vertices.push(p.x,p.y,p.z,p.x,p.y-h,p.z);
+      colours.push(colour.r,colour.g,colour.b,colour.r,colour.g,colour.b);
+    }
+    const stride=2*(rows+1);
+    for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
+      const a=start+i*stride+2*j,b=a+2,c=a+stride,d=c+2;
+      indices.push(a,b,c,b,d,c);
+      if(h<.03)continue;
+      if(i===0)indices.push(a,a+1,b,b,a+1,b+1);
+      if(i===cols-1)indices.push(c,d,c+1,d,d+1,c+1);
+      if(j===0)indices.push(a,c,a+1,c,c+1,a+1);
+      if(j===rows-1)indices.push(b,b+1,d,d,b+1,d+1);
+    }
+  }
+  function finish(){
+    const geometry=new T.BufferGeometry();
+    geometry.setIndex(indices);
+    geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+    geometry.setAttribute('color',new T.Float32BufferAttribute(colours,3));
+    geometry.computeVertexNormals();
+    const mesh=new T.Mesh(geometry,pavement);
+    mesh.receiveShadow=true;
+    mesh.userData.pavement=true;
+    earth.add(mesh);
+  }
+  return {slab,finish};
+}
+const pavement=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.9});
+
 // Buildings are drawn in a standard lot, then fitted to each block's frontage.
 function bungalow(g){
   const wall=pick([cream,0xffb276,0xd0edcc,0xf6b6a1]);
@@ -78392,14 +78497,16 @@ function openSpace(g){
   else tree(g,-1.25,-1,1.09);
   box(g,0xf9e3a9,0,.04,0,.5,.04,4.58);
 }
-function shoreline(g,w,d,port){
-  box(g,0x51b8c1,0,.02,0,w-.35,.1,d-.35);
-  for(let i=0;i<61;i++)box(g,0x9ee1da,(rand()-.5)*(w-1.5),.085,(rand()-.5)*(d-.6),.65,.014,.072);
+function shoreline(g,w,d,port,slab){
+  slab(g,0x51b8c1,0,.02,0,w-.35,.1,d-.35);
+  for(let i=0;i<61;i++)slab(g,0x9ee1da,(rand()-.5)*(w-1.5),.085,(rand()-.5)*(d-.6),.65,.014,.072);
   if(port){
-    box(g,0xb7ae98,0,.1,d/2-2,w,.26,4.2);
-    freightCrane(g,0,d/2-2);
+    slab(g,0xb7ae98,0,.1,d/2-2,w,.26,4.2);
+    const dock=streetPoint(V(g.position.x,0,g.position.z+d/2-2));
+    freightCrane(earth,dock.x,dock.z);
     for(const x of [-4,0,4]){
-      const boat=group(g,x,.14,-1.6,pi/2);
+      const pos=streetPoint(V(g.position.x+x,0,g.position.z-1.6));
+      const boat=group(earth,pos.x,.14,pos.z,pi/2);
       box(boat,clay,0,.15,0,3.62,.3,1.25);
       box(boat,white,0,.33,0,3.7,.12,1.28);
       box(boat,blue,.42,.68,0,1.18,.61,1.06);
@@ -78408,9 +78515,13 @@ function shoreline(g,w,d,port){
   }else{
     for(let i=0;i<10;i++){
       const x=(rand()-.5)*(w-1);
-      tube(g,leaf,x,.09,(rand()-.5)*(d-1),.39,.035,1,8);
+      const pos=streetPoint(V(g.position.x+x,0,g.position.z+(rand()-.5)*(d-1)));
+      tube(earth,leaf,pos.x,.09,pos.z,.39,.035,1,8);
     }
-    for(const x of [-4,0,4])palm(g,x,d/2-.21,.87);
+    for(const x of [-4,0,4]){
+      const pos=streetPoint(V(g.position.x+x,0,g.position.z+d/2-.21));
+      palm(earth,pos.x,pos.z,.87);
+    }
   }
 }
 function fillLot(g,id,landmark){
@@ -78426,8 +78537,15 @@ function fillLot(g,id,landmark){
     return;
   }
   const chance=rand();
-  if(chance<[.34,.045,.58,.19,.16][id])return openSpace(g);
-  if(id===0&&chance<.76||id===2&&chance<.94)return bungalow(g);
+  if(chance<[.19,.045,.29,.19,.16][id])return openSpace(g);
+  if(id===0||id===2){
+    const bungalowLimit=id===0 ? .54 : .72;
+    if(chance<bungalowLimit)return bungalow(g);
+    const floors=chance>.92?3:2;
+    const shop=rand()<.22?Math.floor(rand()*shops.length):null;
+    building(g,0,0,0,floors,shop);
+    return;
+  }
   if(id===1&&chance<.23)return bazaar(g);
   if(id===3&&chance<.85)return officeTower(g,4+Math.floor(rand()*7));
   if(id===4&&chance<.47)return containers(g);
@@ -78436,7 +78554,23 @@ function fillLot(g,id,landmark){
   const shop=id===1||rand()<.36?Math.floor(rand()*shops.length):null;
   building(g,0,0,0,floors,shop);
 }
-function buildBlocks(id){
+// Fit rigid buildings to the local block axes. The footprint shrinks at
+// oblique corners so the walls stay clear of the pavement.
+function buildingPlot(x,z,w,d,yaw){
+  const centre=streetPoint(V(x,0,z));
+  const across=streetPoint(V(x+w/2,0,z)).sub(streetPoint(V(x-w/2,0,z)));
+  const along=streetPoint(V(x,0,z+d/2)).sub(streetPoint(V(x,0,z-d/2)));
+  const rotation=(Math.atan2(along.x,along.z)-Math.atan2(across.z,across.x))/2;
+  const lot=group(earth,centre.x,0,centre.z,rotation);
+  across.applyAxisAngle(V(0,1,0),-rotation);
+  along.applyAxisAngle(V(0,1,0),-rotation);
+  const width=min(5.9,across.x-Math.abs(along.x));
+  const depth=min(5.9,along.z-Math.abs(across.z));
+  const scale=min(width,depth)/4.72;
+  lot.scale.set(min(width/4.72,scale*1.35),clamp(scale,.72,1.15),min(depth/4.72,scale*1.35));
+  return group(lot,0,0,0,yaw);
+}
+function buildBlocks(id,slab){
   const plan=plans[id];
   const bounds=axis=>[-32,...axis,32].slice(1).map((end,i)=>{
     const start=i===0?-32:axis[i-1];
@@ -78446,23 +78580,24 @@ function buildBlocks(id){
   });
   const columns=bounds(plan.x), rows=bounds(plan.z);
   columns.forEach((column,x)=>rows.forEach((row,z)=>{
-    const block=group(earth,column.mid,0,row.mid);
     const w=column.length,d=row.length;
     const central=x===1&&z===1;
-    if(central&&(id===2||id===4))return shoreline(block,w,d,id===4);
-    const pitch=[5,3.55,6,5.8,5][id];
+    if(central&&(id===2||id===4)){
+      return shoreline(group(earth,column.mid,0,row.mid),w,d,id===4,slab);
+    }
+    const pitch=[4.25,3.55,5.15,5.8,5][id];
     const nx=max(1,Math.round(w/pitch)),nz=max(1,Math.round(d/pitch));
     for(let a=0;a<nx;a++)for(let b=0;b<nz;b++){
       const mark=central&&a===nx-1&&b===nz-1;
       const yaw=mark?0:b===0?pi:b===nz-1?0:a===0?-pi/2:pi/2;
-      const lot=group(block,w*((a+.5)/nx-.5),0,d*((b+.5)/nz-.5),yaw);
-      const scale=min(w/nx,d/nz,5.9)/4.72;
-      lot.scale.set(scale,min(1.15,scale),scale);
+      const lot=buildingPlot(column.mid+w*((a+.5)/nx-.5),row.mid+d*((b+.5)/nz-.5),w/nx,d/nz,yaw);
       fillLot(lot,id,mark);
     }
     if(id===0||id===2||id===3){
-      palm(block,-w/2+.1,d/2-.18,.83);
-      tree(block,w/2-.11,-d/2+.1,1);
+      const left=streetPoint(V(column.mid-w/2+.1,0,row.mid+d/2-.18));
+      const right=streetPoint(V(column.mid+w/2-.11,0,row.mid-d/2+.1));
+      palm(earth,left.x,left.z,.83);
+      tree(earth,right.x,right.z,1);
     }
   }));
 }
@@ -78478,13 +78613,16 @@ function jobPlacement(index){
   const cross=streetWidth(dir%2?x:z);
   return {x,z,w,dir,cross};
 }
-function markerPoint(i){
+function fileAnchor(i){
   const {x,z,w,dir,cross}=jobPlacement(i);
   const along=[5.35,5.6,3.25,5.3][i]??cross+2.5;
   const across=[-.57,-w-.41,0,-w+.4][i]??([7,10].includes(i)?0:-w-.39);
   return address(dir,across,.36,along).add(V(x,0,z));
 }
-function roadNetwork(id){
+function markerPoint(i){
+  return streetPoint(fileAnchor(i));
+}
+function roadNetwork(id,slab){
   const layout=plans[id];
   for(let axis=0;axis<2;axis++){
     const roads=axis?layout.z:layout.x;
@@ -78492,20 +78630,20 @@ function roadNetwork(id){
     for(const coord of roads){
       const width=streetWidth(coord);
       const road=group(earth,axis?0:coord,0,axis?coord:0,axis*pi/2);
-      box(road,asphalt,0,-axis*.002,0,width*2,.1,100);
+      slab(road,asphalt,0,-axis*.002,0,width*2,.1,100);
       let start=-50;
       for(const crossing of [...junctions,50]){
         const end=crossing-streetWidth(crossing);
         const mid=(start+end)/2;
         const len=end-start;
-        for(let j=start+1;j<end-.55;j+=1.56)box(road,cream,0,.059,j,.07,.01,.75);
+        for(let j=start+1;j<end-.55;j+=1.56)slab(road,cream,0,.059,j,.07,.01,.75);
         for(const sign of [-1,1]){
-          box(road,white,sign*(width-.15),.058,mid,.05,.01,len);
-          box(road,kerb,sign*(width+.62),.082,mid,1.24,.18,len);
+          slab(road,white,sign*(width-.15),.058,mid,.05,.01,len);
+          slab(road,kerb,sign*(width+.62),.082,mid,1.24,.18,len);
           const steps=Math.floor(len);
           for(let j=0;j<steps;j++){
             const z=start+len*(j+.5)/steps;
-            box(road,j%2?0x35404a:cream,sign*(width+.06),.132,z,.12,.15,len/steps);
+            slab(road,j%2?0x35404a:cream,sign*(width+.06),.132,z,.12,.15,len/steps);
           }
         }
         start=crossing+streetWidth(crossing);
@@ -78514,9 +78652,10 @@ function roadNetwork(id){
   }
   for(const x of layout.x)for(const z of layout.z){
     const w=streetWidth(x),d=streetWidth(z);
-    lamp(earth,x+w+.96,z+d+1);
+    const pole=streetPoint(V(x+w+.96,0,z+d+1));
+    lamp(earth,pole.x,pole.z);
     if(x===0&&z===0)continue;
-    for(let i=-3;i<=3;i++)box(earth,white,x+i*w*.236,.069,z+d+.51,.16,.012,.68);
+    for(let i=-3;i<=3;i++)slab(earth,white,x+i*w*.236,.069,z+d+.51,.16,.012,.68);
   }
 }
 function secondaryIssue(g,i,job,w,offset){
@@ -78620,7 +78759,7 @@ function populateStreet(id){
         else if(kind===4&&id!==4)vehicle=rickshaw();
         else vehicle=truck(scene,0,0,pick([red,blue,cream,white,iron]),0,id===4&&kind===3);
         vehicle.scale.setScalar(kind<2?1.12:1.16);
-        vehicle.rotation.y=axis*pi/2+(dir>0?pi:0);
+
         const side=dir*width*(kind<2?.63:.44);
         // Give perpendicular streams different slots at every crossing.
         const slot=Math.floor(j*6/count)*16+axis*8+rand()*1.7;
@@ -78662,7 +78801,8 @@ function moveStreet(time){
     person.position.copy(address(dir,lateral,.18-detour*.11,along));
     person.position.x+=x;
     person.position.z+=z;
-    person.rotation.y=turn(dir)+(Math.cos(t)<0?pi:0);
+    person.rotation.y=streetHeading(person.position,turn(dir))+(Math.cos(t)<0?pi:0);
+    streetPoint(person.position);
     person.position.y+=.046*Math.abs(Math.sin(time*5+phase));
   }
   for(const vehicle of traffic){
@@ -78671,6 +78811,8 @@ function moveStreet(time){
     const along=travel(axis?plan.x:plan.z,offset);
     if(axis)vehicle.position.set(along,.077,road+side);
     else vehicle.position.set(road-side,.077,along);
+    vehicle.rotation.y=streetHeading(vehicle.position,axis*pi/2)+(dir>0?pi:0);
+    streetPoint(vehicle.position);
   }
 }
 

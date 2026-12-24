@@ -38,7 +38,7 @@ function populateStreet(id){
         else if(kind===4&&id!==4)vehicle=rickshaw();
         else vehicle=truck(scene,0,0,pick([red,blue,cream,white,iron]),0,id===4&&kind===3);
         vehicle.scale.setScalar(kind<2?1.12:1.16);
-        vehicle.rotation.y=axis*pi/2+(dir>0?pi:0);
+
         const side=dir*width*(kind<2?.63:.44);
         // Give perpendicular streams different slots at every crossing.
         const slot=Math.floor(j*6/count)*16+axis*8+rand()*1.7;
@@ -80,7 +80,8 @@ function moveStreet(time){
     person.position.copy(address(dir,lateral,.18-detour*.11,along));
     person.position.x+=x;
     person.position.z+=z;
-    person.rotation.y=turn(dir)+(Math.cos(t)<0?pi:0);
+    person.rotation.y=streetHeading(person.position,turn(dir))+(Math.cos(t)<0?pi:0);
+    streetPoint(person.position);
     person.position.y+=.046*Math.abs(Math.sin(time*5+phase));
   }
   for(const vehicle of traffic){
@@ -89,5 +90,7 @@ function moveStreet(time){
     const along=travel(axis?plan.x:plan.z,offset);
     if(axis)vehicle.position.set(along,.077,road+side);
     else vehicle.position.set(road-side,.077,along);
+    vehicle.rotation.y=streetHeading(vehicle.position,axis*pi/2)+(dir>0?pi:0);
+    streetPoint(vehicle.position);
   }
 }

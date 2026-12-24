@@ -126,13 +126,18 @@ function buildTown(id){
   neighbourhoodId=id;
   roadWidth=widths[id];
   seed=415+id*837;
-  earth.traverse(obj=>{if(obj.isInstancedMesh)obj.dispose()});
+  earth.traverse(obj=>{
+    if(obj.isInstancedMesh)obj.dispose();
+    if(obj.userData.pavement)obj.geometry.dispose();
+  });
   earth.clear();
   for(const object of [...crowd,...traffic])remove(object);
   crowd.length=traffic.length=0;
   box(earth,0xdabe8d,0,-.18,0,115,.34,115);
-  roadNetwork(id);
-  buildBlocks(id);
+  const surface=streetSurface();
+  roadNetwork(id,surface.slab);
+  buildBlocks(id,surface.slab);
+  surface.finish();
   populateStreet(id);
   batch(earth);
 }
@@ -143,7 +148,12 @@ function buildRoads(){
   const jobs=state.sites[state.site];
   for(let i=0;i<jobs.length;i++){
     const {x,z,dir,w:width,cross}=jobPlacement(i);
-    const arm=group(streets,x,0,z,turn(dir));
+    const anchor=fileAnchor(i);
+    const origin=V(x,0,z);
+    const yaw=streetHeading(anchor,turn(dir));
+    const local=anchor.sub(origin).applyAxisAngle(V(0,1,0),yaw-turn(dir));
+    const position=markerPoint(i).sub(local);
+    const arm=group(streets,position.x,0,position.z,yaw);
     if(i>=4){
       secondaryIssue(arm,i,jobs[i],width,cross+2.5);
       continue;

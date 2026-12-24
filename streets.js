@@ -9,13 +9,16 @@ function jobPlacement(index){
   const cross=streetWidth(dir%2?x:z);
   return {x,z,w,dir,cross};
 }
-function markerPoint(i){
+function fileAnchor(i){
   const {x,z,w,dir,cross}=jobPlacement(i);
   const along=[5.35,5.6,3.25,5.3][i]??cross+2.5;
   const across=[-.57,-w-.41,0,-w+.4][i]??([7,10].includes(i)?0:-w-.39);
   return address(dir,across,.36,along).add(V(x,0,z));
 }
-function roadNetwork(id){
+function markerPoint(i){
+  return streetPoint(fileAnchor(i));
+}
+function roadNetwork(id,slab){
   const layout=plans[id];
   for(let axis=0;axis<2;axis++){
     const roads=axis?layout.z:layout.x;
@@ -23,20 +26,20 @@ function roadNetwork(id){
     for(const coord of roads){
       const width=streetWidth(coord);
       const road=group(earth,axis?0:coord,0,axis?coord:0,axis*pi/2);
-      box(road,asphalt,0,-axis*.002,0,width*2,.1,100);
+      slab(road,asphalt,0,-axis*.002,0,width*2,.1,100);
       let start=-50;
       for(const crossing of [...junctions,50]){
         const end=crossing-streetWidth(crossing);
         const mid=(start+end)/2;
         const len=end-start;
-        for(let j=start+1;j<end-.55;j+=1.56)box(road,cream,0,.059,j,.07,.01,.75);
+        for(let j=start+1;j<end-.55;j+=1.56)slab(road,cream,0,.059,j,.07,.01,.75);
         for(const sign of [-1,1]){
-          box(road,white,sign*(width-.15),.058,mid,.05,.01,len);
-          box(road,kerb,sign*(width+.62),.082,mid,1.24,.18,len);
+          slab(road,white,sign*(width-.15),.058,mid,.05,.01,len);
+          slab(road,kerb,sign*(width+.62),.082,mid,1.24,.18,len);
           const steps=Math.floor(len);
           for(let j=0;j<steps;j++){
             const z=start+len*(j+.5)/steps;
-            box(road,j%2?0x35404a:cream,sign*(width+.06),.132,z,.12,.15,len/steps);
+            slab(road,j%2?0x35404a:cream,sign*(width+.06),.132,z,.12,.15,len/steps);
           }
         }
         start=crossing+streetWidth(crossing);
@@ -45,9 +48,10 @@ function roadNetwork(id){
   }
   for(const x of layout.x)for(const z of layout.z){
     const w=streetWidth(x),d=streetWidth(z);
-    lamp(earth,x+w+.96,z+d+1);
+    const pole=streetPoint(V(x+w+.96,0,z+d+1));
+    lamp(earth,pole.x,pole.z);
     if(x===0&&z===0)continue;
-    for(let i=-3;i<=3;i++)box(earth,white,x+i*w*.236,.069,z+d+.51,.16,.012,.68);
+    for(let i=-3;i<=3;i++)slab(earth,white,x+i*w*.236,.069,z+d+.51,.16,.012,.68);
   }
 }
 function secondaryIssue(g,i,job,w,offset){
