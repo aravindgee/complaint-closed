@@ -32,7 +32,7 @@ const issues=[
 const plans=[
   {x:[-15,0,16],z:[-16,0,15],side:1.55,
     names:['Library Lane','School Road','Garden Avenue','Tank Street','Anbu Main Road','Playground Road']},
-  {x:[-11,0,11],z:[-12,0,11],side:1.35,
+  {x:[-13,0,13],z:[-12,0,11],side:1.35,
     names:['Silk Street','Flower Road','Bangle Lane','Spice Lane','Bazaar Main Road','Clock Tower Road']},
   {x:[-19,0,15],z:[-14,0,18],side:1.45,
     names:['Bund Road','Canal Street','Lotus Lane','Lake View Road','Eri Main Road','Grove Street']},

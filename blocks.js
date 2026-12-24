@@ -90,7 +90,7 @@ function shoreline(g,w,d,port,slab){
     }
   }
 }
-function fillLot(g,id,landmark){
+function fillLot(g,id,landmark,requireBuilding){
   if(landmark){
     if(id===0){
       building(g,0,0,0,2,null);
@@ -103,7 +103,7 @@ function fillLot(g,id,landmark){
     return;
   }
   const chance=rand();
-  if(chance<[.19,.045,.29,.19,.16][id])return openSpace(g);
+  if(!requireBuilding&&chance<[.19,.045,.29,.19,.16][id])return openSpace(g);
   if(id===0||id===2){
     const bungalowLimit=id===0 ? .54 : .72;
     if(chance<bungalowLimit)return bungalow(g);
@@ -112,9 +112,9 @@ function fillLot(g,id,landmark){
     building(g,0,0,0,floors,shop);
     return;
   }
-  if(id===1&&chance<.23)return bazaar(g);
+  if(!requireBuilding&&id===1&&chance<.23)return bazaar(g);
   if(id===3&&chance<.85)return officeTower(g,4+Math.floor(rand()*7));
-  if(id===4&&chance<.47)return containers(g);
+  if(!requireBuilding&&id===4&&chance<.47)return containers(g);
   if(id===4&&chance<.84)return warehouse(g);
   const floors=1+Math.floor(rand()*(id===1?4:2));
   const shop=id===1||rand()<.36?Math.floor(rand()*shops.length):null;
@@ -152,12 +152,19 @@ function buildBlocks(id,slab){
       return shoreline(group(earth,column.mid,0,row.mid),w,d,id===4,slab);
     }
     const pitch=[4.25,3.55,5.15,5.8,5][id];
-    const nx=max(1,Math.round(w/pitch)),nz=max(1,Math.round(d/pitch));
+    let nx=max(1,Math.round(w/pitch)),nz=max(1,Math.round(d/pitch));
+    if(nx===1&&nz===1){
+      if(w>=d)nx=2;
+      else nz=2;
+    }
     for(let a=0;a<nx;a++)for(let b=0;b<nz;b++){
       const mark=central&&a===nx-1&&b===nz-1;
       const yaw=mark?0:b===0?pi:b===nz-1?0:a===0?-pi/2:pi/2;
       const lot=buildingPlot(column.mid+w*((a+.5)/nx-.5),row.mid+d*((b+.5)/nz-.5),w/nx,d/nz,yaw);
-      fillLot(lot,id,mark);
+      // Reserve opposite corners for real buildings. A market stall,
+      // a stack of containers or a green space cannot fill either slot.
+      const corner=(a===0&&b===nz-1)||(a===nx-1&&b===0);
+      fillLot(lot,id,mark,corner);
     }
     if(id===0||id===2||id===3){
       const left=streetPoint(V(column.mid-w/2+.1,0,row.mid+d/2-.18));

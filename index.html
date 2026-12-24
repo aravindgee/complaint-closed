@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; script-src 'sha256-FGE7S1ECr9xzpMlBm46ZHm/ir42T3RLOE9UxCTY8yFA='; style-src 'sha256-/HKSQzj/rb0GTCEM/YpE3vwikoINt2PP1V1DUtu1+7g='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; script-src 'sha256-14C41y5ZlTd7VM4BzffC4vhyaCMqiObKwSSs4yfQ8j8='; style-src 'sha256-/HKSQzj/rb0GTCEM/YpE3vwikoINt2PP1V1DUtu1+7g='">
 <title>Complaint Closed · Chennai</title>
 <style>*{box-sizing:border-box}
 :root{--ink:#172f3f;--navy:#193849;--teal:#087667;--gold:#ffcb51;--paper:#fffae9;--shadow:0 4px 0 #112939,0 6px 14px #13273744;font-family:"Trebuchet MS",Arial,sans-serif;color:var(--ink)}
@@ -77687,7 +77687,7 @@ const issues=[
 const plans=[
   {x:[-15,0,16],z:[-16,0,15],side:1.55,
     names:['Library Lane','School Road','Garden Avenue','Tank Street','Anbu Main Road','Playground Road']},
-  {x:[-11,0,11],z:[-12,0,11],side:1.35,
+  {x:[-13,0,13],z:[-12,0,11],side:1.35,
     names:['Silk Street','Flower Road','Bangle Lane','Spice Lane','Bazaar Main Road','Clock Tower Road']},
   {x:[-19,0,15],z:[-14,0,18],side:1.45,
     names:['Bund Road','Canal Street','Lotus Lane','Lake View Road','Eri Main Road','Grove Street']},
@@ -78529,7 +78529,7 @@ function shoreline(g,w,d,port,slab){
     }
   }
 }
-function fillLot(g,id,landmark){
+function fillLot(g,id,landmark,requireBuilding){
   if(landmark){
     if(id===0){
       building(g,0,0,0,2,null);
@@ -78542,7 +78542,7 @@ function fillLot(g,id,landmark){
     return;
   }
   const chance=rand();
-  if(chance<[.19,.045,.29,.19,.16][id])return openSpace(g);
+  if(!requireBuilding&&chance<[.19,.045,.29,.19,.16][id])return openSpace(g);
   if(id===0||id===2){
     const bungalowLimit=id===0 ? .54 : .72;
     if(chance<bungalowLimit)return bungalow(g);
@@ -78551,9 +78551,9 @@ function fillLot(g,id,landmark){
     building(g,0,0,0,floors,shop);
     return;
   }
-  if(id===1&&chance<.23)return bazaar(g);
+  if(!requireBuilding&&id===1&&chance<.23)return bazaar(g);
   if(id===3&&chance<.85)return officeTower(g,4+Math.floor(rand()*7));
-  if(id===4&&chance<.47)return containers(g);
+  if(!requireBuilding&&id===4&&chance<.47)return containers(g);
   if(id===4&&chance<.84)return warehouse(g);
   const floors=1+Math.floor(rand()*(id===1?4:2));
   const shop=id===1||rand()<.36?Math.floor(rand()*shops.length):null;
@@ -78591,12 +78591,19 @@ function buildBlocks(id,slab){
       return shoreline(group(earth,column.mid,0,row.mid),w,d,id===4,slab);
     }
     const pitch=[4.25,3.55,5.15,5.8,5][id];
-    const nx=max(1,Math.round(w/pitch)),nz=max(1,Math.round(d/pitch));
+    let nx=max(1,Math.round(w/pitch)),nz=max(1,Math.round(d/pitch));
+    if(nx===1&&nz===1){
+      if(w>=d)nx=2;
+      else nz=2;
+    }
     for(let a=0;a<nx;a++)for(let b=0;b<nz;b++){
       const mark=central&&a===nx-1&&b===nz-1;
       const yaw=mark?0:b===0?pi:b===nz-1?0:a===0?-pi/2:pi/2;
       const lot=buildingPlot(column.mid+w*((a+.5)/nx-.5),row.mid+d*((b+.5)/nz-.5),w/nx,d/nz,yaw);
-      fillLot(lot,id,mark);
+      // Reserve opposite corners for real buildings. A market stall,
+      // a stack of containers or a green space cannot fill either slot.
+      const corner=(a===0&&b===nz-1)||(a===nx-1&&b===0);
+      fillLot(lot,id,mark,corner);
     }
     if(id===0||id===2||id===3){
       const left=streetPoint(V(column.mid-w/2+.1,0,row.mid+d/2-.18));
