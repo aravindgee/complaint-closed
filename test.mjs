@@ -3,10 +3,16 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 
 const source=readFileSync(new URL('sim.js',import.meta.url),'utf8');
-const sim=runInNewContext(source+'\n({advance, decide, election, motions, newTerm, work, activeJobs, term, districts})');
+const sim=runInNewContext(source+'\n({advance, decide, election, motions, newTerm, work, activeJobs, term, districts, loadTerm, modes, safety, streetScore, fileNumber, localVoices})');
 
 const ward=sim.newTerm();
-assert.equal(sim.activeJobs(ward),20);
+assert.equal(sim.activeJobs(ward),60);
+const numbers=ward.sites.flatMap((jobs,site)=>jobs.map((_,index)=>sim.fileNumber(site,index)));
+assert.equal(new Set(numbers).size,60);
+ward.sites.forEach((jobs,site)=>{
+  const cast=jobs.flatMap((job,type)=>sim.localVoices(site,type));
+  assert.equal(new Set(cast).size,24);
+});
 assert.ok(sim.work(ward,1,1));
 assert.equal(sim.work(ward,2,1),false,'only one crew per month');
 sim.advance(ward);
@@ -15,12 +21,38 @@ sim.decide(ward,2);
 assert.ok(ward.sites[0][1].banner);
 assert.equal(ward.sites[0][1].life,0);
 sim.work(ward,1,2);
-assert.equal(sim.activeJobs(ward),19);
+assert.equal(sim.activeJobs(ward),59);
 assert.equal(ward.busy,false);
 sim.advance(ward);
 sim.advance(ward);
-assert.equal(sim.activeJobs(ward),20);
+assert.equal(sim.activeJobs(ward),60);
 assert.equal(ward.trust,-6);
+
+const legacy=sim.newTerm();
+legacy.sites=legacy.sites.map(jobs=>jobs.slice(0,4));
+legacy.sites[0][2].life=14;
+delete legacy.mode;
+const expanded=sim.loadTerm(legacy);
+assert.equal(expanded.mode,1);
+assert.equal(expanded.sites[0][2].life,14);
+assert.equal(expanded.sites[0].length,12);
+assert.equal(sim.streetScore(expanded,0),46);
+for(const [index,mode] of sim.modes.entries()){
+  const s=sim.newTerm(index);
+  for(let i=0;i<12;i++){
+    s.busy=false;
+    s.cash=mode.cash;
+    const safety=sim.safety(s,0);
+    assert.ok(sim.work(s,i,1));
+    assert.equal(s.sites[0][i].life,mode.life);
+    assert.ok(sim.safety(s,0)>safety);
+  }
+  assert.equal(sim.streetScore(s,0),100);
+  assert.equal(sim.safety(s,0),100);
+  const before=s.cash;
+  sim.advance(s);
+  assert.equal(s.cash,before+mode.grant);
+}
 
 function campaign(repair){
   const s=sim.newTerm();

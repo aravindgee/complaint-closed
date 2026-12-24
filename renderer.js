@@ -74,10 +74,10 @@ function truck(g,x,z,c,dir,kind){
 let focus=V(0,0,0),angle=.54,zoom=1,span=32,anim=0;
 function position(){
  const ratio=innerWidth/innerHeight;
- span=max(19,16/ratio)/zoom;
+ span=max(35,28/ratio)/zoom;
  camera.left=-span*ratio/2;camera.right=span*ratio/2;camera.top=span/2;camera.bottom=-span/2;
  const target=focus.clone();target.y=.55;
- camera.position.copy(target).add(V(Math.sin(angle)*63,54,Math.cos(angle)*63));
+ camera.position.copy(target).add(V(Math.sin(angle)*63,66,Math.cos(angle)*63));
  camera.lookAt(target);camera.updateProjectionMatrix();camera.updateMatrixWorld();
 
  if(typeof updateMarker==='function')updateMarker();
@@ -86,10 +86,10 @@ function resize(){
  renderer.setPixelRatio(min(devicePixelRatio||1,innerWidth<640?2:1.4,1820/innerWidth));renderer.setSize(innerWidth,innerHeight,false);position();
 }
 function pan(x,y){
- focus.x=clamp(focus.x+(x*Math.cos(angle)+y*Math.sin(angle))*span/innerHeight,-9,9);
- focus.z=clamp(focus.z+(-x*Math.sin(angle)+y*Math.cos(angle))*span/innerHeight,-9,9);position();
+ focus.x=clamp(focus.x+(x*Math.cos(angle)+y*Math.sin(angle))*span/innerHeight,-24,24);
+ focus.z=clamp(focus.z+(-x*Math.sin(angle)+y*Math.cos(angle))*span/innerHeight,-24,24);position();
 }
-function dolly(factor){zoom=clamp(zoom*factor,.78,2.8);position()}
+function dolly(factor){zoom=clamp(zoom*factor,.68,3.9);position()}
 function walker(id){
  const g=group(scene);
  const {skin,coat,hair,style,details}=appearances[id];
@@ -107,8 +107,8 @@ function walker(id){
   if(details.includes('beard'))box(g,hair,0,.505,.062,.223,.085,.138);
  return g;
 }
-function freightCrane(x,z){
- const g=group(earth,x,0,z);
+function freightCrane(parent,x,z){
+ const g=group(parent,x,0,z);
  for(const s of [-1,1]){
   for(const t of [-1,1])post(g,amber,[s*1.43,0,t*1.11],[s*.69,4.61,t*.7],.134);
   box(g,slate,s*1.43,.26,0,.65,.52,2.95);

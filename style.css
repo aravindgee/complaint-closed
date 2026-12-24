@@ -116,3 +116,48 @@ p{line-height:1.46;margin:10px 0;font-weight:500}
  #camera{bottom:9px}#camera button{width:30px;height:30px}
  .marker span{display:none}
 }
+#close[hidden],.marker.compact span,.learning #quote{display:none}
+.marker.compact i{width:31px;height:31px;box-shadow:inset 0 0 0 2px var(--paper)}
+.marker.compact i svg{width:18px;height:18px}
+.marker.compact:hover span,.marker.highlight span,.marker.compact:focus-visible span{display:block}
+#coach:not([hidden]){display:flex;position:fixed;bottom:23px;left:20px;gap:12px;width:min(320px,calc(50vw - 290px));padding:15px;align-items:flex-start}
+#coach svg{width:47px;height:47px;border-radius:50%;border:2px solid var(--ink)}
+#coach strong,.lesson strong{display:block;font-size:17px;margin-top:6px}
+#coach p,.lesson p{font-size:14px;margin:4px 0 8px}
+#coach button,.lesson button,.skip{color:var(--teal);font-size:14px;text-decoration:underline;padding:6px 0}
+.lesson{background:#ffecac;padding:12px 14px;border-radius:12px}
+.other{font-size:14px;color:var(--teal);padding:4px}
+.skip{display:block;width:100%;margin-top:10px}
+.highlight{outline:4px solid #ffad19;outline-offset:1px}
+.marker.highlight{outline:none;filter:drop-shadow(0 0 8px #f69602);z-index:6}
+.marker.highlight i{background:#fa801e}
+.learning #markers .marker:not(.highlight){opacity:.33}
+.difficulty{display:flex;gap:7px}
+.difficulty button{border:2px solid #c4c4ae;border-radius:12px;background:#fffef6;flex:1;padding:14px 4px;color:var(--ink)}
+.difficulty button[aria-pressed=true]{background:#ffe5a2;border-color:var(--ink);box-shadow:0 3px var(--ink)}
+.difficulty b{display:block;margin:8px 0;font-size:15px}
+.difficulty span{font-size:13px;line-height:1.45;font-weight:600}
+.difficulty+p{margin:15px 0}
+nav button{width:71px}
+nav [data-action=people] svg{border-radius:50%}
+@media(max-width:1180px){
+ #coach:not([hidden]){width:300px;bottom:120px;left:12px}
+}
+@media(max-width:750px){
+ nav button{width:16.66%}
+ #coach:not([hidden]){bottom:92px;width:calc(100% - 20px);left:10px;padding:11px}
+ #coach svg{width:36px;height:36px}
+ .learning #camera{display:none}
+ .marker.compact i{width:26px;height:26px}
+ .marker.compact i svg{width:15px;height:15px}
+}
+@media(max-width:375px){
+ nav button{font-size:10px}
+ .difficulty b{font-size:13px}
+ .difficulty span{font-size:11px}
+}
+@media(max-height:540px){
+ #coach:not([hidden]){left:8px;bottom:8px;width:210px;display:block}
+ #coach svg{display:none}
+ #coach p{font-size:12px}
+}

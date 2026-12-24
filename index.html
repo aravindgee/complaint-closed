@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; script-src 'sha256-44RF3d2wsnq70NrCogr1dWhGbijk+h75/e/M8hGuQEs='; style-src 'sha256-TlfrplZlMNxoG4y0FVnDfe++givnCl1SbwI35cRNoYg='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; script-src 'sha256-jgK9xO2aOEyhoiYZcnttR5jy6ZZ5uA+qFuabqOZib6o='; style-src 'sha256-kFykzFy0iiUcqeacEFdJGeZHbEOsGiLcwqtDiHVz+UU='">
 <title>Complaint Closed · Chennai</title>
 <style>*{box-sizing:border-box}
 :root{--ink:#172f3f;--navy:#193849;--teal:#087667;--gold:#ffcb51;--paper:#fffae9;--shadow:0 4px 0 #112939,0 6px 14px #13273744;font-family:"Trebuchet MS",Arial,sans-serif;color:var(--ink)}
@@ -123,6 +123,51 @@ p{line-height:1.46;margin:10px 0;font-weight:500}
  #camera{bottom:9px}#camera button{width:30px;height:30px}
  .marker span{display:none}
 }
+#close[hidden],.marker.compact span,.learning #quote{display:none}
+.marker.compact i{width:31px;height:31px;box-shadow:inset 0 0 0 2px var(--paper)}
+.marker.compact i svg{width:18px;height:18px}
+.marker.compact:hover span,.marker.highlight span,.marker.compact:focus-visible span{display:block}
+#coach:not([hidden]){display:flex;position:fixed;bottom:23px;left:20px;gap:12px;width:min(320px,calc(50vw - 290px));padding:15px;align-items:flex-start}
+#coach svg{width:47px;height:47px;border-radius:50%;border:2px solid var(--ink)}
+#coach strong,.lesson strong{display:block;font-size:17px;margin-top:6px}
+#coach p,.lesson p{font-size:14px;margin:4px 0 8px}
+#coach button,.lesson button,.skip{color:var(--teal);font-size:14px;text-decoration:underline;padding:6px 0}
+.lesson{background:#ffecac;padding:12px 14px;border-radius:12px}
+.other{font-size:14px;color:var(--teal);padding:4px}
+.skip{display:block;width:100%;margin-top:10px}
+.highlight{outline:4px solid #ffad19;outline-offset:1px}
+.marker.highlight{outline:none;filter:drop-shadow(0 0 8px #f69602);z-index:6}
+.marker.highlight i{background:#fa801e}
+.learning #markers .marker:not(.highlight){opacity:.33}
+.difficulty{display:flex;gap:7px}
+.difficulty button{border:2px solid #c4c4ae;border-radius:12px;background:#fffef6;flex:1;padding:14px 4px;color:var(--ink)}
+.difficulty button[aria-pressed=true]{background:#ffe5a2;border-color:var(--ink);box-shadow:0 3px var(--ink)}
+.difficulty b{display:block;margin:8px 0;font-size:15px}
+.difficulty span{font-size:13px;line-height:1.45;font-weight:600}
+.difficulty+p{margin:15px 0}
+nav button{width:71px}
+nav [data-action=people] svg{border-radius:50%}
+@media(max-width:1180px){
+ #coach:not([hidden]){width:300px;bottom:120px;left:12px}
+}
+@media(max-width:750px){
+ nav button{width:16.66%}
+ #coach:not([hidden]){bottom:92px;width:calc(100% - 20px);left:10px;padding:11px}
+ #coach svg{width:36px;height:36px}
+ .learning #camera{display:none}
+ .marker.compact i{width:26px;height:26px}
+ .marker.compact i svg{width:15px;height:15px}
+}
+@media(max-width:375px){
+ nav button{font-size:10px}
+ .difficulty b{font-size:13px}
+ .difficulty span{font-size:11px}
+}
+@media(max-height:540px){
+ #coach:not([hidden]){left:8px;bottom:8px;width:210px;display:block}
+ #coach svg{display:none}
+ #coach p{font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -137,6 +182,7 @@ p{line-height:1.46;margin:10px 0;font-weight:500}
 <div id="camera" class="panel"></div>
 <button id="quote" class="paper"></button>
 <nav class="panel" aria-label="Ward desk"></nav>
+<aside id="coach" class="paper" hidden></aside>
 <div id="notice" role="status" hidden></div>
 <dialog aria-labelledby="heading"><div id="content"></div></dialog>
 <div id="error" hidden>Complaint Closed needs WebGL 2. Enable hardware acceleration and reopen the game.</div>
@@ -77611,6 +77657,11 @@ if(!$('#city').getContext('webgl2',{antialias:true,alpha:false,powerPreference:'
 const min=Math.min, max=Math.max;
 const clamp=(value,low=0,high=100)=>max(low,min(value,high));
 const term=60;
+const modes=[
+  {name:'Easy',title:'Model ward',cash:65,grant:10,life:40,ticket:35},
+  {name:'Standard',title:'First term',cash:44,grant:7,life:30,ticket:45},
+  {name:'Hard',title:'Budget cuts',cash:26,grant:5,life:22,ticket:55}
+];
 const districts=[
   ['Anbu Nagar','School gates','Parents want a safe crossing before the morning bell.',2,4],
   ['Bazaar Road','Flower market','Traders need customers to reach the stalls on foot.',1,6],
@@ -77622,8 +77673,43 @@ const issues=[
   ['Potholes','Road','Patch the holes','Relay the road',2,9],
   ['Blocked footpath','Walking','Clear the path','Protect with bollards',2,8],
   ['Unsafe crossing','Safety','Paint a zebra crossing','Build a raised crossing',3,11],
-  ['Clogged drain','Drainage','Clear the silt','Rebuild the drain',2,10]
+  ['Clogged drain','Drainage','Clear the silt','Rebuild the drain',2,10],
+  ['Dark street','Lighting','Replace the bulb','Fit a new LED pole',1,6],
+  ['Rubbish pile','Sanitation','Send a collection cart','Install covered bins',1,6],
+  ['No bus shelter','Transit','Put up a shade cloth','Build a covered stop',2,9],
+  ['Open manhole','Sewerage','Fit a temporary cover','Replace the frame and lid',2,7],
+  ['Building debris','Walking','Haul away the rubble','Fence the construction site',2,8],
+  ['Missing ramp','Access','Lay a portable ramp','Lower the kerb',1,6],
+  ['Speeding','Traffic','Add rumble strips','Build a speed table',2,9],
+  ['Leaking main','Water','Clamp the leak','Replace the pipe',3,10]
 ];
+// The middle street in each direction passes through the original junction.
+const plans=[
+  {x:[-15,0,16],z:[-16,0,15],side:1.55,
+    names:['Library Lane','School Road','Garden Avenue','Tank Street','Anbu Main Road','Playground Road']},
+  {x:[-11,0,11],z:[-12,0,11],side:1.35,
+    names:['Silk Street','Flower Road','Bangle Lane','Spice Lane','Bazaar Main Road','Clock Tower Road']},
+  {x:[-19,0,15],z:[-14,0,18],side:1.45,
+    names:['Bund Road','Canal Street','Lotus Lane','Lake View Road','Eri Main Road','Grove Street']},
+  {x:[-14,0,18],z:[-17,0,14],side:1.95,
+    names:['Campus Drive','Tech Avenue','Shuttle Road','Glasshouse Road','Link Road','Canteen Street']},
+  {x:[-18,0,13],z:[-16,0,16],side:1.75,
+    names:['Jetty Lane','Harbour Street','Ice Factory Road','Dock Road','Auction Road','Lorry Lane']}
+];
+// [column, row, outbound direction] clockwise from south towards east.
+const locations=[
+  [1,1,0],[1,1,1],[1,1,2],[1,1,3],
+  [0,1,2],[2,1,0],[1,0,1],[1,2,3],
+  [0,0,3],[2,0,2],[0,2,0],[2,2,1]
+];
+function streetName(site,index){
+  const [column,row,direction]=locations[index];
+  const names=plans[site].names;
+  return names[direction%2?row+3:column];
+}
+function fileNumber(site,index){
+  return index<4?101+site*4+index:121+site*8+index-4;
+}
 const residents=[
   ['Rafi','Auto driver','My suspension has resigned. Shall I send you its letter?','I got through with a full cup of tea. First time this year.','Same hole, new address. It’s moved half a metre.'],
   ['Valli','Flower seller','I need space for my flowers. My customers need space to walk. Can we have both?','They can stop for jasmine and still leave room for a pram.','The scooters are back. Shall I sell helmets too?'],
@@ -77632,7 +77718,23 @@ const residents=[
   ['Jaya','Delivery rider','Eight minutes to deliver. Six to get around that crater.','The curd arrived as curd today.','My customer just sent a map of the potholes. Again.'],
   ['Mani','Retired librarian','I came out for a walk. Halfway along I became traffic.','I made it to the library without stepping off the kerb.','I see the footpath has gone back to storing cars.'],
   ['Nila','Night-shift nurse','I can see the bus stop. Getting across is a different matter.','Drivers can see where to stop. I can finally catch that bus.','The crossing has disappeared before my next rotation.'],
-  ['Amudha','Tea stall owner','Two teas, one coffee and a boat for table three.','The lane is dry. I’ve put the stools back out.','There goes the bottom shelf again.']
+  ['Amudha','Tea stall owner','Two teas, one coffee and a boat for table three.','The lane is dry. I’ve put the stools back out.','There goes the bottom shelf again.'],
+  ['Selvi','Tailor','I recognise my lane by the one streetlight that never comes on.','I can see the keyhole when I get home.','My phone is back on torch duty.'],
+  ['Muthu','Fruit seller','The rubbish has its own postcode now.','The fruit stall smells of mangoes again.','The crows have booked a return visit.'],
+  ['Kavya','Student','We take turns standing in the shadow of the bus stop sign.','There’s room in the shade for my whole class.','My umbrella is the bus shelter again.'],
+  ['Iqbal','Cycle mechanic','I put a branch in the manhole. We need a lid before it takes root.','I can finally bring my warning branch home.','Who keeps borrowing this lid?'],
+  ['Chitra','Home nurse','A pile of bricks is between me and my patient’s gate.','I can take the trolley right in.','The bricks are back. This time there’s sand too.'],
+  ['Kannan','Accountant','My wheelchair gets me to the kerb. Then I have to ask for a lift.','I made the trip on my own today.','The edge has crumbled. I’m taking the long way round.'],
+  ['Devi','Crossing guard','Drivers treat this stretch like the last lap of a race.','I can get the children across before the next car arrives.','Everyone’s racing through again.'],
+  ['Gopi','Plumber','The street has running water. My flat would like some too.','We have pressure on the top floor again.','I can hear the leak from the third floor.'],
+  ['Thara','Bus conductor','The street is so dark I can’t see anyone waving for the bus.','I spotted the last passenger in time.','The light went out halfway through my shift.'],
+  ['Vasu','Bookseller','A stack of banana leaves just overtook my display of bestsellers.','I can put my books outside again.','My front step has become a collection point again.'],
+  ['Farida','Lab technician','I’ve had three showers today. Two of them waiting for a bus.','The whole queue stayed dry.','Another wet commute. I’m bringing a towel.'],
+  ['Suresh','School van driver','One wheel in that hole and I’ll have twelve parents calling.','I can drive straight to the school now.','The children spotted the hole before I did.'],
+  ['Renu','Dance teacher','Getting over the cement bags takes a running jump.','My youngest pupils can walk in now.','Someone’s turned the lane into an obstacle course again.'],
+  ['Kavin','New father','I have to lift the pram into traffic. Could we get a kerb ramp?','We made it all the way without waking the baby.','The pram caught on the broken kerb again.'],
+  ['Meera','Veterinarian','Nobody slows down for the turn beside my clinic.','Even the lorries slow down now.','The racing has started up again.'],
+  ['Palani','Canteen cook','We’ve got a fountain outside and a dry tap inside.','The rice is on. Thank you!','I’m carrying water from next door again.']
 ];
 // Each option changes the treasury (lakhs), public trust, party support and integrity.
 const motions=[
@@ -77667,11 +77769,35 @@ const motions=[
   ['The final newsletter','The printers want a headline. A colleague suggests “Every single complaint closed”.',[
     ['Print the actual numbers',0,1,-2,5],['Invite residents to write it',-3,4,1,2],['Go with the suggestion',0,-3,6,-8]]]
 ];
-function newTerm(){
-  return {month:0,site:0,cash:44,party:50,integrity:70,trust:0,busy:false,decision:null,
+function localVoices(site,type){
+  const pair=type<4?[type,type+4]:[type+4,type+12];
+  return (site+type)%2?pair.reverse():pair;
+}
+function newTerm(mode=1){
+  return {mode,month:0,site:0,cash:modes[mode].cash,party:50,integrity:70,trust:0,busy:false,decision:null,
     history:[], record:districts.map(()=>0), sites:districts.map((_,site)=>issues.map((_,type)=>({
-      life:0,closed:0,repairs:0,reported:false,person:type+4*((site+type)%2),banner:false,lasting:false
+      life:0,closed:0,repairs:0,reported:false,person:localVoices(site,type)[0],banner:false,lasting:false
     })))};
+}
+function loadTerm(data){
+  if(!Number.isInteger(data?.month)||data.sites?.length!==districts.length||
+     data.record?.length!==districts.length)return newTerm();
+  data.mode??=1;
+  if(data.sites.every(jobs=>jobs.length===issues.length))return data;
+  if(!data.sites.every(jobs=>jobs.length===4))return newTerm();
+  const expanded=newTerm();
+  data.sites.forEach((jobs,site)=>{
+    const original=jobs.slice();
+    const additions=expanded.sites[site].slice(4);
+    // A migrated ward starts with the same proportion of maintained streets.
+    additions.forEach((job,i)=>{
+      const previous=original[i%4];
+      job.life=previous.life;
+      job.lasting=!!previous.life&&previous.lasting;
+    });
+    jobs.push(...additions);
+  });
+  return data;
 }
 const openIssue=job=>!job.life&&!job.closed;
 const activeJobs=s=>s.sites.flat().filter(openIssue).length;
@@ -77679,7 +77805,7 @@ function streetScore(s,site){
   const condition=s.sites[site].map(job=>job.life?1:0);
   const priority=districts[site][3];
   const upkeep=condition.reduce((total,c)=>total+c,0);
-  return upkeep*18+condition[priority]*28;
+  return upkeep*72/condition.length+condition[priority]*28;
 }
 function trackRecord(s,site){
   return s.month?Math.round(s.record[site]/s.month):0;
@@ -77697,13 +77823,15 @@ function safety(s,site){
   if(!path.life)risk+=22;
   if(!crossing.life)risk+=30;
   if(!drain.life)risk+=wet?23:8;
-  return 100-risk;
+  const secondaryRisk=[10,5,5,15,7,8,12,6];
+  const other=secondaryRisk.reduce((sum,weight,i)=>sum+(s.sites[site][i+4].life?0:weight),0);
+  return 100-Math.round(.55*risk+.45*other);
 }
 function election(s){
   const votes=districts.map((district,i)=>neighbourhood(s,i)*district[4]);
   const voters=districts.reduce((sum,district)=>sum+district[4],0);
   const support=Math.round(votes.reduce((a,b)=>a+b,0)/voters);
-  const ticket=s.party>=45;
+  const ticket=s.party>=modes[s.mode].ticket;
   const poll=clamp(support-(ticket?0:6));
   return {support,ticket,poll,win:poll>50};
 }
@@ -77717,7 +77845,7 @@ function canWork(s,job){
 function work(s,type,option){
   const job=s.sites[s.site][type];
   if(!canWork(s,job)||![0,1,2].includes(option))return false;
-  const label=districts[s.site][0]+' · ';
+  const label=streetName(s.site,type)+' · ';
   if(option===2){
     job.closed=2;
     s.integrity=clamp(s.integrity-5);
@@ -77727,7 +77855,7 @@ function work(s,type,option){
     const price=issues[type][4+option];
     if(s.cash<price)return false;
     s.cash-=price;
-    job.life=option?30:5;
+    job.life=option?modes[s.mode].life:5;
     job.lasting=option===1;
     job.repairs++;
     job.banner=false;
@@ -77764,19 +77892,19 @@ function advance(s){
         if(--job.closed===0){
           job.reported=true;
           s.trust=max(-18,s.trust-2);
-          logNews(s,districts[site][0]+' · '+residents[job.person][0]+' reopened the file. Trust −2.');
+          logNews(s,streetName(site,type)+' · '+residents[job.person][0]+' reopened the file. Trust −2.');
         }
       }else if(job.life){
         let wear=1;
         if(rain&&(type===3||(!jobs[3].life&&type===0)))wear+=site===2?2:1;
         if(site===4&&type===0&&s.month%3===0)wear++;
         job.life=max(0,job.life-wear);
-        if(!job.life)logNews(s,districts[site][0]+' · '+issues[type][0]+' reported again.');
+        if(!job.life)logNews(s,streetName(site,type)+' · '+issues[type][0]+' reported again.');
       }
     });
   });
   if(s.month===term)return true;
-  s.cash+=7;
+  s.cash+=modes[s.mode].grant;
   if(s.month%12===9)logNews(s,'Monsoon begins. Unprotected roads and drains wear faster through December.');
   if(s.month%4===1)s.decision={card:Math.floor(s.month/4),site:s.site};
   return true;
@@ -77900,10 +78028,10 @@ function truck(g,x,z,c,dir,kind){
 let focus=V(0,0,0),angle=.54,zoom=1,span=32,anim=0;
 function position(){
  const ratio=innerWidth/innerHeight;
- span=max(19,16/ratio)/zoom;
+ span=max(35,28/ratio)/zoom;
  camera.left=-span*ratio/2;camera.right=span*ratio/2;camera.top=span/2;camera.bottom=-span/2;
  const target=focus.clone();target.y=.55;
- camera.position.copy(target).add(V(Math.sin(angle)*63,54,Math.cos(angle)*63));
+ camera.position.copy(target).add(V(Math.sin(angle)*63,66,Math.cos(angle)*63));
  camera.lookAt(target);camera.updateProjectionMatrix();camera.updateMatrixWorld();
 
  if(typeof updateMarker==='function')updateMarker();
@@ -77912,10 +78040,10 @@ function resize(){
  renderer.setPixelRatio(min(devicePixelRatio||1,innerWidth<640?2:1.4,1820/innerWidth));renderer.setSize(innerWidth,innerHeight,false);position();
 }
 function pan(x,y){
- focus.x=clamp(focus.x+(x*Math.cos(angle)+y*Math.sin(angle))*span/innerHeight,-9,9);
- focus.z=clamp(focus.z+(-x*Math.sin(angle)+y*Math.cos(angle))*span/innerHeight,-9,9);position();
+ focus.x=clamp(focus.x+(x*Math.cos(angle)+y*Math.sin(angle))*span/innerHeight,-24,24);
+ focus.z=clamp(focus.z+(-x*Math.sin(angle)+y*Math.cos(angle))*span/innerHeight,-24,24);position();
 }
-function dolly(factor){zoom=clamp(zoom*factor,.78,2.8);position()}
+function dolly(factor){zoom=clamp(zoom*factor,.68,3.9);position()}
 function walker(id){
  const g=group(scene);
  const {skin,coat,hair,style,details}=appearances[id];
@@ -77933,8 +78061,8 @@ function walker(id){
   if(details.includes('beard'))box(g,hair,0,.505,.062,.223,.085,.138);
  return g;
 }
-function freightCrane(x,z){
- const g=group(earth,x,0,z);
+function freightCrane(parent,x,z){
+ const g=group(parent,x,0,z);
  for(const s of [-1,1]){
   for(const t of [-1,1])post(g,amber,[s*1.43,0,t*1.11],[s*.69,4.61,t*.7],.134);
   box(g,slate,s*1.43,.26,0,.65,.52,2.95);
@@ -78070,71 +78198,6 @@ function lamp(g,x,z){
   box(g,slate,x-Math.sign(x)*.26,2.89,z,.65,.08,.088);
   box(g,cream,x-Math.sign(x)*.58,2.84,z,.48,.14,.23);
 }
-function landmark(id,side,edge){
-  const plaza=group(side,edge+2.75,0,edge+2.75,pi);
-  if(id===0){
-    building(plaza,0,0,0,2,null);
-    nameboard(plaza,'ANBU SCHOOL','#146650',1.75,2.35);
-    for(const x of [-1,1]){
-      box(plaza,0xf1ac31,x,.435,2.27,1.24,.87,.25);
-      box(plaza,cream,x,.88,2.27,1.34,.13,.32);
-    }
-  }else if(id===1){
-    for(const x of [-1.28,1.28])for(const z of [-1.28,1.28]){
-      const stall=group(plaza,x,0,z);
-      tube(stall,wood,0,.95,0,.06,1.9);
-      tube(stall,pick([red,amber,green]),0,1.77,0,1.33,.42,.21,8);
-      box(stall,wood,0,.34,0,1.69,.62,1.38);
-      for(let i=0;i<5;i++)box(stall,pick([red,amber,cream]),i*.32-.64,.74,0,.3,.2,1.18);
-    }
-  }else if(id===3){
-    box(plaza,glass,0,2.67,0,4.64,5.34,4.6);
-    for(let n=0;n<6;n++)box(plaza,white,0,n+0.33,0,4.82,.135,4.8);
-    nameboard(plaza,'TECH PARK','#114268',1.37,2.39);
-  }else{
-    const water=group(side,edge+9.7,0,edge+9.7);
-    box(water,0x54c1c9,0,.07,0,18.45,.08,18.45);
-    for(let i=0;i<95;i++)box(water,0xa2e5da,rand()*18-9,.13,rand()*18-9,.66,.015,.07);
-    if(id===4){
-      box(side,0xb7ae98,edge+3,.15,edge+2.6,6,.28,5.14);
-      freightCrane(-edge-3,-edge-2.6);
-    }
-    for(let i=0;i<5;i++){
-      const boat=group(water,rand()*7,.17,rand()*13-6,rand()*pi);
-      box(boat,clay,0,.12,0,2.3,.28,.82);
-      box(boat,white,0,.26,0,2.25,.11,.85);
-      box(boat,blue,.32,.48,0,.8,.42,.72);
-    }
-  }
-}
-function buildBlock(id,corner){
-  const side=group(earth,0,0,0,turn(corner));
-  const edge=roadWidth+1.27;
-  if(corner===2)landmark(id,side,edge);
-  for(let row=0;row<4;row++)for(let col=0;col<4;col++){
-    const x=edge+2.64+col*4.8, z=edge+2.64+row*4.8;
-    if(corner===2&&(id===2||id===4||col+row===0))continue;
-    const park=(col===1&&row===0&&corner===0)||(rand()<.22&&col+row>0);
-    if(park){
-      box(side,0x9cc962,x,.04,z,4.6,.08,4.6);
-      tree(side,x+1,z+1,1.5);
-      palm(side,x-1,z-.6,1.2);
-      continue;
-    }
-    const yaw=col===0&&row>0?-pi/2:pi;
-    const levels=id===3?pick([2,3,4,6]):pick([1,1,2,2,3]);
-    const stall=(row===0||col===0)&&(id===1||rand()<.61);
-    building(side,x,z,yaw,corner===0?1:levels,stall?Math.floor(rand()*shops.length):null);
-  }
-  for(let i=0;i<5;i++){
-    const z=edge+.6+i*4.7;
-    const plant=i%2?tree:palm;
-    plant(side,edge+.16,z,.85+rand()*.4);
-    if(i)tree(side,z,edge+.27,.95+rand()*.35);
-  }
-  lamp(side,roadWidth+.92,roadWidth+2.14);
-  lamp(side,roadWidth+.92,roadWidth+11);
-}
 function buildTown(id){
   if(neighbourhoodId===id)return;
   neighbourhoodId=id;
@@ -78145,40 +78208,26 @@ function buildTown(id){
   for(const object of [...crowd,...traffic])remove(object);
   crowd.length=traffic.length=0;
   box(earth,0xdabe8d,0,-.18,0,115,.34,115);
-  for(let i=0;i<4;i++)buildBlock(id,i);
-  for(let i=0;i<16;i++){
-    const car=i%7===0?bus():i%3===1?rickshaw():truck(scene,0,0,pick([red,blue,cream,white]),0,id===4);
-    car.scale.setScalar(1.17);
-    traffic.push(car);
-    const citizen=walker(residentAt(i));
-    citizen.scale.setScalar(1.16);
-    crowd.push(citizen);
-  }
+  roadNetwork(id);
+  buildBlocks(id);
+  populateStreet(id);
   batch(earth);
-}
-function residentAt(i){
-  return state.sites[state.site][i%4].person;
 }
 function buildRoads(){
   if(streets)remove(streets);
   streets=group(scene);
   const w=roadWidth;
   const jobs=state.sites[state.site];
-  box(streets,asphalt,0,0,0,w*2,.1,w*2);
-  for(let i=0;i<4;i++){
-    const arm=group(streets,0,0,0,turn(i));
+  for(let i=0;i<jobs.length;i++){
+    const {x,z,dir,w:width,cross}=jobPlacement(i);
+    const arm=group(streets,x,0,z,turn(dir));
+    if(i>=4){
+      secondaryIssue(arm,i,jobs[i],width,cross+2.5);
+      continue;
+    }
     const fixed=jobs[i].life>0;
     const lasting=fixed&&jobs[i].lasting;
-    box(arm,i===0&&lasting?0x384451:asphalt,0,0,w+14,w*2,.1,28);
-    for(let j=0;j<17;j++)box(arm,cream,0,.06,w+1.85+j*1.55,.075,.012,.82);
-    for(const side of [-1,1]){
-      box(arm,white,side*(w-.17),.06,w+14,.05,.01,28);
-      box(arm,kerb,side*(w+.62),.083,w+14,1.24,.18,28);
-      for(let j=0;j<27;j++){
-        box(arm,j%2?0x353d44:0xfaf3d4,side*(w+.06),.133,w+.52+j,.12,.15,.98);
-        box(arm,0xbba47d,side*(w+.63),.175,w+j,.94,.01,.022);
-      }
-    }
+    if(i===0&&lasting)box(arm,0x384451,0,.052,5.15,w*1.8,.011,4.45);
     if(i===0&&!lasting){
       for(const [x,z,r] of [[-.64,5.1,.57],[-1.07,6.36,.27],[.64,4.5,.37],[-.21,4.12,.15]]){
         if(fixed){
@@ -78227,26 +78276,6 @@ function buildRoads(){
   }
   batch(streets);
 }
-function moveStreet(time){
-  const jobs=state.sites[state.site];
-  crowd.forEach((person,i)=>{
-    const type=i%4;
-    const phase=time*.19+i*1.54;
-    const z=8.1+4.83*Math.sin(phase);
-    const displaced=type===1&&!jobs[1].life&&i<8&&z>3.36&&z<8.36;
-    const x=displaced?roadWidth-.39:roadWidth+.51;
-    person.position.copy(address(type,i<8?-x:x,displaced?.06:.18,z));
-    person.rotation.y=turn(type)+(Math.cos(phase)<0?pi:0);
-    person.position.y+=.052*Math.abs(Math.sin(time*5+i));
-  });
-  // Alternating platoons leave a clear interval at the centre of the junction.
-  traffic.forEach((vehicle,i)=>{
-    const lane=i%4;
-    const phase=(time*2.4+Math.floor(i/4)*16+(lane%2)*8)%64;
-    vehicle.position.copy(address(lane,roadWidth*.45,.077,32-phase));
-    vehicle.rotation.y=turn(lane);
-  });
-}
 function homeView(){
   angle=.54;
   focus.set(0,0,0);
@@ -78256,6 +78285,7 @@ function homeView(){
 const surface=$('#city');
 let drag=null;
 surface.onpointerdown=e=>{
+  if(lesson)return;
   drag={x:e.clientX,y:e.clientY,d:0};
   surface.setPointerCapture(e.pointerId);
 };
@@ -78269,30 +78299,519 @@ surface.onpointercancel=()=>drag=null;
 surface.onpointerup=e=>{
   const tap=drag&&drag.d<6;
   drag=null;
-  if(!tap)return;
+  if(!tap||lesson)return;
   const ray=new T.Raycaster();
   ray.setFromCamera(new T.Vector2(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight),camera);
   const hit=ray.intersectObjects(crowd,true)[0];
   if(hit){
     const i=crowd.indexOf(hit.object.parent);
-    if(i>=0)return openWork(i%4);
+    if(i>=0){
+      const {file,person}=crowd[i].userData;
+      return openWork(file,person);
+    }
   }
   const point=ray.ray.intersectPlane(new T.Plane(V(0,1,0),0),V());
-  if(point&&min(Math.abs(point.x),Math.abs(point.z))<roadWidth+1.3){
-    openWork(Math.abs(point.x)>Math.abs(point.z)?(point.x>0?1:3):(point.z>0?0:2));
+  if(!point)return;
+  let nearest=-1,distance=3;
+  for(const i of locations.keys()){
+    const gap=markerPoint(i).distanceTo(point);
+    if(gap<distance){
+      nearest=i;
+      distance=gap;
+    }
   }
+  if(nearest>=0)openWork(nearest);
 };
 surface.onwheel=e=>{
   e.preventDefault();
-  dolly(Math.exp(-e.deltaY*.0013));
+  if(!lesson)dolly(Math.exp(-e.deltaY*.0013));
 };
+
+// Buildings are drawn in a standard lot, then fitted to each block's frontage.
+function bungalow(g){
+  const wall=pick([cream,0xffb276,0xd0edcc,0xf6b6a1]);
+  box(g,wall,0,.74,0,3.45,1.48,2.85);
+  for(const side of [-1,1]){
+    box(g,glass,side*1.05,.81,1.44,.72,.71,.055);
+    box(g,glass,side*1.74,.81,.25,.05,.66,.94);
+    box(g,clay,0,1.83,side*.83,3.95,.19,1.89).rotation.x=side*.46;
+    for(let i=-5;i<=5;i++)box(g,0xaf4328,i*.351,1.94,side*.83,.036,.055,1.89).rotation.x=side*.46;
+    tube(g,cream,side*.8,.58,1.99,.071,1.16);
+  }
+  box(g,wood,0,.56,1.447,.63,1.12,.08);
+  box(g,0xcc693e,0,1.21,1.86,1.98,.13,.89);
+  box(g,cream,0,.08,1.89,1.98,.16,.88);
+}
+function officeTower(g,floors){
+  const tint=pick([0x31709a,0x2f858c,0x3c587b]);
+  const h=floors*1.06;
+  box(g,tint,0,h/2,0,3.69,h,3.53);
+  for(let i=0;i<=floors;i++)box(g,white,0,i*1.06,0,3.86,.143,3.73);
+  for(let j=-2;j<=2;j++)for(const sign of [-1,1]){
+    box(g,0x9fcee0,j*.76,h/2,sign*1.79,.06,h,.09);
+    box(g,0x9fcee0,sign*1.86,h/2,j*.76,.09,h,.06);
+  }
+  box(g,iron,0,h+.3,0,2.15,.6,1.68);
+  box(g,cream,0,1.03,2,2.1,.12,.74);
+}
+function warehouse(g){
+  const roof=pick([0x437cac,0x378c97,0xc35a3d]);
+  box(g,0xe0d3b8,0,.92,0,3.64,1.84,3.6);
+  for(const side of [-1,1]){
+    box(g,roof,side*.94,2.07,0,2.07,.14,3.98).rotation.z=-side*.29;
+    box(g,slate,side*.85,.72,1.82,1.44,1.44,.05);
+    for(let j=0;j<5;j++)box(g,iron,side*.85,.22+j*.24,1.86,1.44,.034,.06);
+  }
+}
+function containers(g){
+  for(let j=-1;j<=1;j++){
+    const h=1+Math.floor(rand()*3);
+    for(let n=0;n<h;n++){
+      const c=pick([clay,amber,0x318ba3,0x208266]);
+      box(g,c,j*1.29,n*.94+.47,0,1.21,.93,3.63);
+      for(const side of [-1,1]){
+        box(g,slate,j*1.29,n*.94+.46,1.82,.035,.87,.035);
+        box(g,cream,j*1.29+side*.39,n*.94+.46,1.82,.045,.87,.035);
+      }
+    }
+  }
+}
+function bazaar(g){
+  for(const x of [-1.05,1.05])for(const z of [-1.05,1.05]){
+    const stall=group(g,x,0,z);
+    tube(stall,wood,0,.95,0,.06,1.9);
+    tube(stall,pick([red,amber,green]),0,1.77,0,1.12,.42,.21,8);
+    box(stall,wood,0,.34,0,1.69,.62,1.38);
+    for(let i=0;i<5;i++)box(stall,pick([red,amber,cream]),i*.32-.64,.74,0,.3,.2,1.18);
+  }
+}
+function openSpace(g){
+  box(g,0x97c464,0,.008,0,4.58,.044,4.58);
+  tree(g,1.1,1.1,1.28);
+  if(rand()<.63)palm(g,-1,-.85,.88);
+  else tree(g,-1.25,-1,1.09);
+  box(g,0xf9e3a9,0,.04,0,.5,.04,4.58);
+}
+function shoreline(g,w,d,port){
+  box(g,0x51b8c1,0,.02,0,w-.35,.1,d-.35);
+  for(let i=0;i<61;i++)box(g,0x9ee1da,(rand()-.5)*(w-1.5),.085,(rand()-.5)*(d-.6),.65,.014,.072);
+  if(port){
+    box(g,0xb7ae98,0,.1,d/2-2,w,.26,4.2);
+    freightCrane(g,0,d/2-2);
+    for(const x of [-4,0,4]){
+      const boat=group(g,x,.14,-1.6,pi/2);
+      box(boat,clay,0,.15,0,3.62,.3,1.25);
+      box(boat,white,0,.33,0,3.7,.12,1.28);
+      box(boat,blue,.42,.68,0,1.18,.61,1.06);
+      post(boat,wood,[-.8,.24,0],[-.8,1.66,0],.04);
+    }
+  }else{
+    for(let i=0;i<10;i++){
+      const x=(rand()-.5)*(w-1);
+      tube(g,leaf,x,.09,(rand()-.5)*(d-1),.39,.035,1,8);
+    }
+    for(const x of [-4,0,4])palm(g,x,d/2-.21,.87);
+  }
+}
+function fillLot(g,id,landmark){
+  if(landmark){
+    if(id===0){
+      building(g,0,0,0,2,null);
+      nameboard(g,'ANBU SCHOOL','#146650',1.75,2.35);
+    }else if(id===1)bazaar(g);
+    else if(id===3){
+      officeTower(g,5);
+      nameboard(g,'TECH PARK','#114268',1.37,1.92);
+    }
+    return;
+  }
+  const chance=rand();
+  if(chance<[.34,.045,.58,.19,.16][id])return openSpace(g);
+  if(id===0&&chance<.76||id===2&&chance<.94)return bungalow(g);
+  if(id===1&&chance<.23)return bazaar(g);
+  if(id===3&&chance<.85)return officeTower(g,4+Math.floor(rand()*7));
+  if(id===4&&chance<.47)return containers(g);
+  if(id===4&&chance<.84)return warehouse(g);
+  const floors=1+Math.floor(rand()*(id===1?4:2));
+  const shop=id===1||rand()<.36?Math.floor(rand()*shops.length):null;
+  building(g,0,0,0,floors,shop);
+}
+function buildBlocks(id){
+  const plan=plans[id];
+  const bounds=axis=>[-32,...axis,32].slice(1).map((end,i)=>{
+    const start=i===0?-32:axis[i-1];
+    const a=start+streetWidth(start)+1.27;
+    const b=end-streetWidth(end)-1.27;
+    return {mid:(a+b)/2,length:b-a};
+  });
+  const columns=bounds(plan.x), rows=bounds(plan.z);
+  columns.forEach((column,x)=>rows.forEach((row,z)=>{
+    const block=group(earth,column.mid,0,row.mid);
+    const w=column.length,d=row.length;
+    const central=x===1&&z===1;
+    if(central&&(id===2||id===4))return shoreline(block,w,d,id===4);
+    const pitch=[5,3.55,6,5.8,5][id];
+    const nx=max(1,Math.round(w/pitch)),nz=max(1,Math.round(d/pitch));
+    for(let a=0;a<nx;a++)for(let b=0;b<nz;b++){
+      const mark=central&&a===nx-1&&b===nz-1;
+      const yaw=mark?0:b===0?pi:b===nz-1?0:a===0?-pi/2:pi/2;
+      const lot=group(block,w*((a+.5)/nx-.5),0,d*((b+.5)/nz-.5),yaw);
+      const scale=min(w/nx,d/nz,5.9)/4.72;
+      lot.scale.set(scale,min(1.15,scale),scale);
+      fillLot(lot,id,mark);
+    }
+    if(id===0||id===2||id===3){
+      palm(block,-w/2+.1,d/2-.18,.83);
+      tree(block,w/2-.11,-d/2+.1,1);
+    }
+  }));
+}
+
+function streetWidth(coord){
+  return coord===0?roadWidth:plans[neighbourhoodId].side;
+}
+function jobPlacement(index){
+  const [col,row,dir]=locations[index];
+  const layout=plans[state.site];
+  const x=layout.x[col],z=layout.z[row];
+  const w=streetWidth(dir%2?z:x);
+  const cross=streetWidth(dir%2?x:z);
+  return {x,z,w,dir,cross};
+}
+function markerPoint(i){
+  const {x,z,w,dir,cross}=jobPlacement(i);
+  const along=[5.35,5.6,3.25,5.3][i]??cross+2.5;
+  const across=[-.57,-w-.41,0,-w+.4][i]??([7,10].includes(i)?0:-w-.39);
+  return address(dir,across,.36,along).add(V(x,0,z));
+}
+function roadNetwork(id){
+  const layout=plans[id];
+  for(let axis=0;axis<2;axis++){
+    const roads=axis?layout.z:layout.x;
+    const junctions=axis?layout.x:layout.z;
+    for(const coord of roads){
+      const width=streetWidth(coord);
+      const road=group(earth,axis?0:coord,0,axis?coord:0,axis*pi/2);
+      box(road,asphalt,0,-axis*.002,0,width*2,.1,100);
+      let start=-50;
+      for(const crossing of [...junctions,50]){
+        const end=crossing-streetWidth(crossing);
+        const mid=(start+end)/2;
+        const len=end-start;
+        for(let j=start+1;j<end-.55;j+=1.56)box(road,cream,0,.059,j,.07,.01,.75);
+        for(const sign of [-1,1]){
+          box(road,white,sign*(width-.15),.058,mid,.05,.01,len);
+          box(road,kerb,sign*(width+.62),.082,mid,1.24,.18,len);
+          const steps=Math.floor(len);
+          for(let j=0;j<steps;j++){
+            const z=start+len*(j+.5)/steps;
+            box(road,j%2?0x35404a:cream,sign*(width+.06),.132,z,.12,.15,len/steps);
+          }
+        }
+        start=crossing+streetWidth(crossing);
+      }
+    }
+  }
+  for(const x of layout.x)for(const z of layout.z){
+    const w=streetWidth(x),d=streetWidth(z);
+    lamp(earth,x+w+.96,z+d+1);
+    if(x===0&&z===0)continue;
+    for(let i=-3;i<=3;i++)box(earth,white,x+i*w*.236,.069,z+d+.51,.16,.012,.68);
+  }
+}
+function secondaryIssue(g,i,job,w,offset){
+  const fixed=job.life>0;
+  const lasting=fixed&&job.lasting;
+  const kerbside=-w-.57;
+  const spot=group(g,0,0,offset);
+  if(i===4){
+    if(fixed){
+      lamp(spot,kerbside,0);
+      box(spot,lantern,kerbside+.58,2.745,0,.45,.058,.22);
+      if(lasting)box(spot,blue,kerbside,3.1,0,.73,.06,.55);
+    }else{
+      tube(spot,slate,kerbside,1.32,0,.066,2.48);
+      box(spot,ink,kerbside+.18,2.34,0,.63,.18,.23).rotation.z=-.76;
+    }
+  }else if(i===5||i===8){
+    if(!fixed)for(let n=0;n<11;n++){
+      const x=kerbside+Math.sin(n*5)*.3;
+      const z=n*.225-1;
+      if(i===5)piece(spot,ball,[green,ink,cream][n%3],x,.45,z,.29,.36,.32);
+      else box(spot,n%2?clay:iron,x,.34+n%3*.105,z,.49,.28,.36).rotation.y=n;
+    }
+    if(lasting)for(const side of [-1,1]){
+      box(spot,i===5?green:amber,-w-1,.52,.52*side,.42,.72,.97);
+      box(spot,slate,-w-1,.91,.52*side,.46,.1,.99);
+    }
+  }else if(i===6){
+    tube(spot,slate,kerbside,1.06,1.51,.046,2);
+    box(spot,blue,kerbside,1.85,1.51,.09,.52,.6);
+    if(fixed){
+      for(const side of [-1,1])tube(spot,slate,-w-1,.97,side*1.15,.064,1.64);
+      box(spot,lasting?green:amber,kerbside,1.85,0,1.43,.13,2.83);
+      if(lasting)box(spot,wood,-w-.95,.56,0,.45,.18,2.31);
+    }
+  }else if(i===7){
+    tube(spot,iron,-.57,.074,0,.56,.044);
+    tube(spot,fixed?slate:0x181721,-.57,.101,0,.467,.019);
+    if(fixed)for(let n=-2;n<=2;n++)box(spot,iron,-.57,.116,n*.145,.65,.017,.036);
+    else for(const z of [-.75,.75])tube(spot,0xe25624,-.54,.38,z,.19,.67,.18);
+  }else if(i===9){
+    if(fixed){
+      box(spot,lasting?cream:wood,-w+.09,.18,0,.85,.069,1.46).rotation.z=-.25;
+      for(let j=-2;j<=2;j++)box(spot,amber,-w-.71,.192,j*.251,.56,.035,.17);
+    }else box(spot,slate,-w-.11,.267,0,.25,.28,1.53);
+  }else if(i===10){
+    if(fixed){
+      if(lasting)box(spot,slate,0,.105,0,w*1.86,.121,1.36);
+      for(let j=-2;j<=2;j++)box(spot,amber,0,lasting?.17:.078,j*.251,w*1.85,.023,.093);
+    }else{
+      tube(spot,iron,kerbside,.8,0,.05,1.55);
+      box(spot,red,kerbside,1.51,0,.63,.63,.071).rotation.z=.785;
+    }
+  }else if(i===11){
+    tube(spot,blue,kerbside,.62,0,.092,.91);
+    box(spot,iron,kerbside+.17,1.05,0,.51,.15,.19);
+    if(!fixed){
+      tube(spot,cyan,kerbside+.4,.59,0,.064,.89);
+      for(let j=0;j<4;j++)tube(spot,0x42b7d6,-w+.25,.097,j*.52-.7,.72,.023,1,9);
+    }
+  }
+}
+
+function twoWheeler(scooter){
+  const bike=group(scene);
+  const colour=pick([red,white,0x197db9,amber,0x76bfb2,ink]);
+  for(const z of [-.39,.39]){
+    tube(bike,ink,0,.183,z,.18,.104,1,10).rotation.z=pi/2;
+    tube(bike,iron,0,.183,z,.09,.116,1,9).rotation.z=pi/2;
+  }
+  box(bike,colour,0,.345,.07,.29,.235,.69);
+  box(bike,ink,0,.49,.193,.29,.092,.46);
+  box(bike,colour,0,.48,-.352,.302,scooter?.38:.23,.18).rotation.x=-.18;
+  box(bike,cream,0,.58,-.449,.147,.105,.044);
+  box(bike,ink,0,.68,-.3,.49,.044,.06);
+  const coat=pick([cream,red,green,blue,0x865794]);
+  box(bike,coat,0,.7,.065,.32,.4,.24).rotation.x=-.2;
+  for(const side of [-1,1]){
+    post(bike,coat,[side*.143,.82,.025],[side*.197,.68,-.29],.059);
+    box(bike,slate,side*.137,.432,-.054,.092,.29,.165);
+  }
+  tube(bike,ink,0,1.035,0,.186,.292,1,8);
+  box(bike,glass,0,1.032,-.145,.262,.122,.062);
+  if(!scooter)box(bike,colour,0,.719,.393,.4,.38,.38);
+  return bike;
+}
+function populateStreet(id){
+  const plan=plans[id];
+  for(let axis=0;axis<2;axis++){
+    const roads=axis?plan.z:plan.x;
+    for(const road of roads)for(const dir of [-1,1]){
+      const width=streetWidth(road);
+      const dense=id===1||id===3;
+      const sideTraffic=dense?5:id===2?2:3;
+      const count=road===0?(dense?6:5):sideTraffic;
+      for(let j=0;j<count;j++){
+        const kind=(j+(dir>0?1:0)+axis)%5;
+        let vehicle;
+        if(kind<2)vehicle=twoWheeler(kind===0);
+        else if(kind===4&&road===0&&dir===1)vehicle=bus();
+        else if(kind===4&&id!==4)vehicle=rickshaw();
+        else vehicle=truck(scene,0,0,pick([red,blue,cream,white,iron]),0,id===4&&kind===3);
+        vehicle.scale.setScalar(kind<2?1.12:1.16);
+        vehicle.rotation.y=axis*pi/2+(dir>0?pi:0);
+        const side=dir*width*(kind<2?.63:.44);
+        // Give perpendicular streams different slots at every crossing.
+        const slot=Math.floor(j*6/count)*16+axis*8+rand()*1.7;
+        vehicle.userData={axis,road,dir,side,slot};
+        traffic.push(vehicle);
+      }
+    }
+  }
+  for(const [i,job] of state.sites[id].entries()){
+    const path=jobPlacement(i);
+    const secondVoice=localVoices(id,i)[1];
+    addWalker(path,i,job.person,-1);
+    addWalker(path,i,secondVoice,1);
+  }
+}
+function addWalker(path,file,person,side){
+  const citizen=walker(person);
+  citizen.scale.setScalar(1.16);
+  citizen.userData={...path,file,person,side,speed:.21+rand()*.14,phase:rand()*2*pi};
+  crowd.push(citizen);
+}
+// Map equally timed blocks to the different lengths of the local streets.
+function travel(axis,distance){
+  const sign=Math.sign(distance);
+  const edge=Math.abs(axis[sign<0?0:2]);
+  const d=Math.abs(distance);
+  return sign*(d<16?d*edge/16:edge+d-16);
+}
+function moveStreet(time){
+  const plan=plans[state.site];
+  const jobs=state.sites[state.site];
+  for(const person of crowd){
+    const {x,z,dir,w,cross,speed,phase,side,file}=person.userData;
+    const t=time*speed+phase;
+    const along=cross+3.55+2.1*Math.sin(t);
+    const blocked=side<0&&[1,5,8].includes(file)&&!jobs[file].life;
+    const detour=blocked?clamp(min(along-cross-1.45,7.4-along)*1.48,0,1):0;
+    const lateral=side*(w+.54)+detour*.9;
+    person.position.copy(address(dir,lateral,.18-detour*.11,along));
+    person.position.x+=x;
+    person.position.z+=z;
+    person.rotation.y=turn(dir)+(Math.cos(t)<0?pi:0);
+    person.position.y+=.046*Math.abs(Math.sin(time*5+phase));
+  }
+  for(const vehicle of traffic){
+    const {axis,road,dir,side,slot}=vehicle.userData;
+    const offset=dir*((time*2.82+slot+48)%96-48);
+    const along=travel(axis?plan.x:plan.z,offset);
+    if(axis)vehicle.position.set(along,.077,road+side);
+    else vehicle.position.set(road-side,.077,along);
+  }
+}
 
 const appearances=[
   look(2,2,'curls black moustache'),look(3,0,'bun black studs'),
   look(1,4,'bob black round'),look(6,1,'short black beard'),
   look(4,3,'cap black'),look(2,6,'receding grey square moustache'),
-  look(3,5,'wave black studs'),look(6,7,'bun grey square')
+  look(3,5,'wave black studs'),look(6,7,'bun grey square'),
+  look(3,1,'bob black studs'),look(6,0,'cap black moustache'),
+  look(2,6,'wave brown round'),look(1,3,'short black beard square'),
+  look(4,7,'bun black'),look(2,1,'swept black square'),
+  look(6,2,'bun silver studs'),look(3,5,'curls grey beard'),
+  look(1,0,'bun black round'),look(2,7,'short silver moustache'),
+  look(3,2,'scarf black round'),look(4,1,'wave black moustache'),
+  look(6,4,'wave black studs'),look(3,6,'curls black beard'),
+  look(2,5,'bob grey square'),look(1,7,'cap black beard'),
+  look(2,2,'bun black square studs'),look(4,3,'curls black round'),
+  look(3,4,'swept grey beard'),look(1,0,'bob brown round'),
+  look(6,1,'short grey square moustache')
 ];
+const officials=[
+  ['Kayal','Ward engineer',()=>state.busy?'The crew is out. We can take another job next month.':'I have a crew ready. Red pins are the complaints we can work on.'],
+  ['Iniyan','Party organiser',()=>state.party<modes[state.mode].ticket?'Head office is getting restless. Have you considered a very large birthday card?':'We have the ticket. Now we need the votes.'],
+  ['Dhevan','Works contractor',()=>state.cash<10?'Your budget is running low. I can do a patch for now.':'I can quote for the whole job or for a patch. Guess which one gets me another contract.'],
+  ['Malar','Local reporter',()=>state.sites.flat().some(job=>job.closed)?'The dashboard says closed. My photographer says otherwise.':'I’m collecting stories from all five neighbourhoods. Which one should I visit first?'],
+  ['Balan','Municipal auditor',()=>state.integrity<60?'There’s a suspiciously short gap between complaint and closure.':'Every receipt is here. Even the one for the receipt book.']
+];
+const speakers=[1,0,1,4,2,3,0,4,0,1,4,2,1,3,3];
+function staffCard(id,message){
+  const [name,title,comment]=officials[id];
+  return '<div class="person">'+portrait(residents.length+id)+'<div><small>'+name+' · '+title+'</small><p>“'+(message||comment())+'”</p></div></div>';
+}
+function people(){
+  const neighbours=state.sites[state.site].map((job,i)=>{
+    const [first,second]=localVoices(state.site,i);
+    return '<button class="row" data-action="job'+i+'">'+portrait(first,job.life?1:-1)+
+      '<span>'+residents[first][0]+' &amp; '+residents[second][0]+'<span>'+streetName(state.site,i)+' · '+issues[i][0]+'</span></span>'+icon('right')+'</button>';
+  }).join('');
+  show('Ward directory','People',officials.map((_,id)=>staffCard(id)).join('')+
+    '<h3>'+currentSite()+'</h3>'+neighbours);
+}
+
+let chosenMode=1;
+let practice=null;
+let choosing=false;
+let lesson=0;
+const lessons=[
+  null,
+  ['job2','Hear Uma’s complaint','Choose the red pin at the unsafe crossing by Anbu School.'],
+  ['work21','Send the crew','Build the raised crossing for ₹11 lakh. It’s a local priority, so it matters more to voters here.'],
+  ['next','Check the crossing','The stripes and signals are in place. Advance one month to free the crew and receive your next grant.'],
+  ['vote','Take a council vote','Choose any response. A cutout can block a footpath. Party support affects your ticket.'],
+  ['sites','Inspect the ward','Open Sites to compare all five neighbourhoods. They share the same budget and crew.'],
+  ['site1','Visit Bazaar Road','Select Bazaar Road. The busy market has narrow streets and its own set of complaints.'],
+  ['files','Find the local priority','Open Files to see all twelve complaints, including those beyond the screen.'],
+  ['job1','Talk to a resident','Open Blocked footpath. A paper closure frees the crew but the resident will reopen the case.'],
+  ['finish','You’re in charge','Check Election for your forecast and People to meet the ward team. Win over half the vote after 60 months.']
+];
+function setup(mode=1){
+  choosing=true;
+  chosenMode=mode;
+  const cards=modes.map(({name,title,cash,grant},i)=>
+    '<button data-action="mode'+i+'" aria-pressed="'+(mode===i)+'"><small>'+name+'</small><b>'+title+'</b><span>₹'+cash+'L start<br>₹'+grant+'L / month</span></button>'
+  ).join('');
+  const selected=modes[mode];
+  const resume=hasTerm?main('resume','Resume · '+currentSite()+' · '+dateLabel(state.month)):'';
+  show('Chennai · Civic strategy','Complaint Closed',
+    '<p>Five neighbourhoods, one crew and 60 months to win re-election.</p>'+resume+
+    '<h3>'+(hasTerm?'New term · Choose difficulty':'Choose difficulty')+'</h3>'+
+    '<div class="difficulty">'+cards+'</div><p class="note">Lasting repairs get '+selected.life+' durability points. Keep party support at '+selected.ticket+' or higher for a ticket.</p>'+
+    main('guided','Start with the crash course')+'<button class="skip" data-action="play">Play without tutorial</button>');
+  $('#close').hidden=true;
+}
+function start(guided){
+  if(hasTerm&&choosing){
+    choosing=false;
+    show('New term','Replace your saved term?','<p>The current save will be replaced by a new '+modes[chosenMode].name.toLowerCase()+' game.</p>'+
+      main(guided?'guided':'play','Replace save and start')+row('choose','Back to difficulty'));
+    return;
+  }
+  choosing=false;
+  hasTerm=true;
+  state=newTerm(chosenMode);
+  render(true);
+  if(guided)teach(1);
+}
+function resume(){
+  choosing=false;
+  if(state.decision)decision();
+  else if(state.month>=term)electionPage();
+}
+function replay(){
+  practice=state;
+  state=newTerm(state.mode);
+  render(true);
+  teach(1);
+}
+function teach(step){
+  lesson=step;
+  $('#coach').hidden=true;
+  document.querySelectorAll('.highlight').forEach(el=>el.classList.remove('highlight'));
+  document.body.classList.toggle('learning',!!step);
+  if(!step)return;
+  const [action,title,description]=lessons[step];
+  const finish=action==='finish';
+  const skip=practice?'Return to my term':finish?'Finish crash course':'Skip tutorial';
+  const html='<div class="eyebrow">'+(practice?'Practice':'Crash course')+' · '+step+' / '+(lessons.length-1)+'</div><strong>'+title+'</strong><p>'+description+'</p>'+
+    '<button data-action="skip">'+skip+'</button>';
+  if(dialog.open){
+    const note=document.createElement('div');
+    note.className='lesson';
+    note.innerHTML=html;
+    $('#heading').after(note);
+    for(const el of dialog.querySelectorAll('button')){
+      el.disabled=el.disabled||!permitted(el.dataset.action);
+    }
+    $('#close').hidden=true;
+  }else{
+    const coach=$('#coach');
+    coach.innerHTML=portrait(residents.length)+'<div>'+html+'</div>';
+    coach.hidden=false;
+  }
+  const area=dialog.open?dialog:document;
+  for(const el of area.querySelectorAll('button[data-action]')){
+    if(el.dataset.action.startsWith(action))el.classList.add('highlight');
+  }
+}
+function permitted(action){
+  const target=lessons[lesson][0];
+  return action==='skip'||action===target||(target==='vote'&&action.startsWith('vote'));
+}
+function skipTutorial(){
+  teach(0);
+  if(practice){
+    state=practice;
+    practice=null;
+    render(true);
+    resume();
+  }
+}
+
 const drawings={
   folder:'<path fill="#ffbf30" d="M2 9h17l5 6h21v27H2Z"/><path fill="#fff9dd" d="M9 6h29v29H9z"/><path fill="#ffc138" d="M2 18h44l-4 24H6Z"/><path stroke-width="5" d="m15 29 6 6 12-12"/>',
   cash:'<path fill="#47be8e" d="M3 8h42v31H3z"/><path fill="#b2e897" d="M8 12h32v22H8z"/><circle r="9" cx="24" cy="23" fill="#fff3b4"/><path d="M21 19h7m-7 3h7m-5-3q6 6-2 6l5 4"/>',
@@ -78316,11 +78835,14 @@ function icon(key){
   return svg('<path stroke="currentColor" stroke-width="'+(key==='alert'?8:4.3)+'" stroke-linecap="round" stroke-linejoin="round" d="'+lines[key]+'" fill="none"/>');
 }
 const storageKey='complaint-closed:term-2';
-let saved=true;
+let saved=true,hasTerm=false;
 function restore(){
   try{
     const data=JSON.parse(localStorage.getItem(storageKey));
-    if(data?.sites?.length===5&&data.record?.length===5&&data.sites.every(jobs=>jobs.length===4)&&Number.isInteger(data.month))return data;
+    if(data){
+      hasTerm=true;
+      return loadTerm(data);
+    }
   }catch{saved=false}
   return newTerm();
 }
@@ -78370,9 +78892,17 @@ function renderDesk(){
   }).join('');
 }
 function updateMarker(){
+  const labels=[];
   document.querySelectorAll('.marker').forEach((element,i)=>{
-    const x=[-.57,-roadWidth-.41,0,-roadWidth+.4][i];
-    const p=address(i,x,.36,[5.35,5.6,3.25,5.3][i]).project(camera);
+    const p=markerPoint(i).project(camera);
+    const distance=Math.hypot(p.x*innerWidth/innerHeight,p.y);
+    const left=(p.x+1)*innerWidth/2;
+    const top=(1-p.y)*innerHeight/2;
+    const overlaps=labels.some(label=>Math.abs(left-label.left)<121&&Math.abs(top-label.top)<65);
+    const compact=overlaps||distance>.59||(i>=4&&zoom<1.3);
+    if(!compact)labels.push({left,top});
+    element.classList.toggle('compact',compact);
+    element.title=streetName(state.site,i)+' · '+issues[i][0];
     element.style.left=(p.x+1)*50+'%';
     element.style.top=(1-p.y)*50+'%';
   });
@@ -78391,6 +78921,7 @@ function render(reset=false){
   renderDesk();
   if(reset)homeView();
   updateMarker();
+  if(!hasTerm||practice)return;
   try{
     localStorage.setItem(storageKey,JSON.stringify(state));
     saved=true;
@@ -78402,11 +78933,16 @@ function show(section,title,content){
   if(!dialog.open)dialog.showModal();
   dialog.scrollTop=0;
 }
-function openWork(type){
-  const job=state.sites[state.site][type];
+function openWork(type,speaker){
+  const report=state.sites[state.site][type];
+  const job=speaker===undefined?report:{...report,person:speaker};
   const [label,topic,patch,rebuild,cheap,cost]=issues[type];
   const [name,role]=residents[job.person];
   let html='<div class="person">'+portrait(job.person,job.life?1:-1)+'<div><small>'+name+' · '+role+'</small><p>“'+quote(job)+'”</p></div></div>';
+  if(!lesson){
+    const other=localVoices(state.site,type).find(person=>person!==job.person);
+    html+='<button class="other" data-action="voice-'+type+'-'+other+'">Hear '+residents[other][0]+' · '+residents[other][1]+' →</button>';
+  }
   html+='<p><strong>'+status(job)+'</strong> · '+topic+(districts[state.site][3]===type?' · Local priority':'')+'</p>';
   if(state.month===term)html+=main('election','See results');
   else if(state.decision)html+=main('next','Resolve the council vote first');
@@ -78417,22 +78953,23 @@ function openWork(type){
     const action='work'+type;
     html+='<div class="summary">₹'+state.cash+' lakh available · One job this month</div>'+
       row(action+'0',patch,'Quick fix · 5 durability','₹'+cheap+'L',state.cash<cheap)+
-      row(action+'1',rebuild,'Lasting repair · 30 durability','₹'+cost+'L',state.cash<cost)+
+      row(action+'1',rebuild,'Lasting repair · '+modes[state.mode].life+' durability','₹'+cost+'L',state.cash<cost)+
       row(action+'2','Close on paper','Party +3 · Integrity −5 · Reopens in 2 months. Crew stays available.','Free');
   }
-  show(currentSite()+' · File '+(101+state.site*4+type),job.banner?'Party cutout':label,html);
+  if(!lesson)html+=row('locate'+type,'Show on map',streetName(state.site,type));
+  show(streetName(state.site,type)+' · File '+fileNumber(state.site,type),job.banner?'Party cutout':label,html);
 }
 function files(){
   const [name,place,detail]=districts[state.site];
   const risk=safety(state,state.site);
-  const rows=state.sites[state.site].map((job,i)=>'<button class="row" data-action="job'+i+'">'+portrait(job.person,job.life?1:-1)+'<span>'+issues[i][0]+'<span>'+residents[job.person][0]+' · '+status(job)+'</span></span>'+icon('right')+'</button>').join('');
+  const rows=state.sites[state.site].map((job,i)=>'<button class="row" data-action="job'+i+'">'+portrait(job.person,job.life?1:-1)+'<span>'+issues[i][0]+'<span>'+streetName(state.site,i)+' · '+status(job)+'</span></span>'+icon('right')+'</button>').join('');
   show(name,place,'<p>'+detail+'</p><div class="summary">Street safety '+risk+'/100 · Approval '+neighbourhood(state,state.site)+'%</div>'+rows+siteButton());
 }
 function sites(){
-  show('Chennai · Five neighbourhoods','The ward','<p>One crew and a shared budget. Choose a junction to visit.</p>'+districts.map(([name,place],i)=>row('site'+i,name+(i===state.site?' · Here':''),place+' · '+state.sites[i].filter(openIssue).length+' open','Safety '+safety(state,i)+'/100')).join(''));
+  show('Chennai · Five neighbourhoods','The ward','<p>One crew and a shared budget. Select a neighbourhood to visit.</p>'+districts.map(([name,place],i)=>row('site'+i,name+(i===state.site?' · Here':''),place+' · '+state.sites[i].filter(openIssue).length+' open','Safety '+safety(state,i)+'/100')).join(''));
 }
 function budget(){
-  show('Ward accounts','₹'+state.cash+' lakh available','<p>The ward receives ₹7 lakh each month. One crew can finish one repair each month. Unspent funds carry over.</p><p>Quick fixes last up to 5 months. Lasting repairs can hold for 30. Drains wear faster from October to December, especially in Eri Colony. A clogged drain also damages the road. Lorries accelerate wear in Harbour Street.</p>'+main('files','Review local files'));
+  show('Ward accounts','₹'+state.cash+' lakh available','<p>The ward receives ₹'+modes[state.mode].grant+' lakh each month. One crew can finish one repair each month. Unspent funds carry over.</p><p>Quick fixes last up to 5 months. Lasting repairs can hold for '+modes[state.mode].life+'. Drains wear faster from October to December, especially in Eri Colony. A clogged drain also damages the road. Lorries accelerate wear in Harbour Street.</p>'+main('files','Review local files'));
 }
 function decision(){
   const [title,question,options]=motions[state.decision.card];
@@ -78441,20 +78978,20 @@ function decision(){
     if(extra)changes.push('Blocks footpath');
     return row('vote'+i,name,changes.join(' · '),'',state.cash+cash<0);
   });
-  show('Council vote · '+districts[state.decision.site][0],title,'<p>'+question+'</p>'+rows.join('')+'<p class="note">₹'+state.cash+'L available · Party '+state.party+' · Integrity '+state.integrity+'</p>');
+  show('Council vote · '+districts[state.decision.site][0],title,staffCard(speakers[state.decision.card],question)+rows.join('')+'<p class="note">₹'+state.cash+'L available · Party '+state.party+' · Integrity '+state.integrity+'</p>');
 }
 function electionPage(){
   const {ticket,poll,win}=election(state);
   const ended=state.month===term;
   const result=ended?(win?'Re-elected!':'Seat lost'):'Election forecast';
   const seats=districts.map(([name,,,priority,weight],i)=>row('site'+i,name,issues[priority][1]+' · '+weight+'k voters · Record '+trackRecord(state,i)+'%',neighbourhood(state,i)+'%')).join('');
-  show(ended?'Final count':(term-state.month)+' months to polling day',result,'<div class="summary">'+(ticket?'Party ticket':'Independent')+' · '+poll+'% '+(ended?'vote share':'projected vote')+'<br>Party '+state.party+' · Integrity '+state.integrity+' · Trust '+state.trust+'</div><p>Win over 50% of the vote. Voters weigh current repairs and your monthly record. Each area’s priority counts extra. Trust and integrity affect all five areas.</p><p class="note">Below 45 party support, running independently costs 6 points. The count weights each area by its voters.</p>'+seats+(ended?main('reset','Start another term'):''));
+  show(ended?'Final count':(term-state.month)+' months to polling day',result,'<div class="summary">'+(ticket?'Party ticket':'Independent')+' · '+poll+'% '+(ended?'vote share':'projected vote')+'<br>Party '+state.party+' · Integrity '+state.integrity+' · Trust '+state.trust+'</div><p>Win over 50% of the vote. Voters weigh current repairs and your monthly record. Each area’s priority counts extra. Trust and integrity affect all five areas.</p><p class="note">Below '+modes[state.mode].ticket+' party support, running independently costs 6 points. The count weights each area by its voters.</p>'+seats+(ended?main('reset','Start another term'):''));
 }
 function guide(){
-  show('Chennai · Civic strategy','Complaint Closed','<p>You’re the new councillor. Keep five neighbourhoods on your side for 60 months and win re-election.</p><p><b>1.</b> Tap a red pin or pedestrian to hear a complaint. Spend your monthly crew on a repair or close the file on paper.</p><p><b>2.</b> Change neighbourhoods at the top. Check Files for local priorities. Select Next month to refresh your crew and collect ₹7 lakh.</p><p><b>3.</b> Vote on council motions. Watch your party support and approval under Election.</p><p class="note">Drag to pan · Scroll to zoom · R to rotate · Space for next month · Esc to dismiss</p><p class="note">'+(saved?'Autosaved in this browser.':'Storage unavailable. Keep this tab open.')+' People, neighbourhoods and political events are fictional.</p>'+main('close','Back to the ward')+row('reset','New term','Replace the current save'));
+  show('Chennai · '+modes[state.mode].name,'Complaint Closed','<p>You’re the new councillor. Keep five neighbourhoods on your side for 60 months and win re-election.</p><p><b>1.</b> Tap a red pin or pedestrian to hear a complaint. Spend your monthly crew on a repair or close the file on paper.</p><p><b>2.</b> Change neighbourhoods at the top. Check Files for local priorities. Select Next month to refresh your crew and collect ₹'+modes[state.mode].grant+' lakh.</p><p><b>3.</b> Vote on council motions. Watch your party support and approval under Election.</p><p class="note">Drag to pan · Scroll to zoom · R to rotate · Space for next month · Esc to dismiss</p><p class="note">'+(saved?'Autosaved in this browser.':'Storage unavailable. Keep this tab open.')+' People, neighbourhoods and political events are fictional.</p>'+main('close','Back to the ward')+row('replay','Replay crash course','Practice without changing your save')+row('reset','New term','Choose difficulty'));
 }
 function journal(){
-  show('Ward journal','The Madras Murmur',state.history.length?'':'<p>New councillor inherits twenty open complaints, one crew and a very full inbox.</p>');
+  show('Ward journal','The Madras Murmur',state.history.length?'':'<p>New councillor inherits sixty open complaints, one crew and a very full inbox.</p>');
   for(const entry of state.history){
     const line=document.createElement('p');
     const date=document.createElement('small');
@@ -78483,15 +79020,33 @@ const actions={
   plus:()=>dolly(1.21),minus:()=>dolly(1/1.21),centre:homeView,
   rotate:()=>{angle+=pi/2;position()},
   news:journal,
-  reset:()=>show('New game','Replace your term?','<p>Your current ward progress will be erased.</p>'+main('restart','Replace save and restart')+row('close','Keep current save')),
-  restart:()=>{state=newTerm();render(true)}
+  people,resume,replay,reset:()=>setup(state.mode),choose:()=>setup(chosenMode),
+  guided:()=>start(true),play:()=>start(false)
 };
 function act(action){
+  if(lesson&&!permitted(action))return;
+  const before=lesson;
+  perform(action);
+  if(before&&lesson)teach(before+1);
+}
+function perform(action){
   if(dialog.open)dialog.close();
+  if(action==='skip')return skipTutorial();
+  if(action.startsWith('voice-')){
+    const [,file,person]=action.split('-');
+    return openWork(Number(file),Number(person));
+  }
+  if(action.startsWith('mode'))return setup(Number(action.slice(4)));
+  if(action.startsWith('locate')){
+    focus.copy(markerPoint(Number(action.slice(6))));
+    zoom=1.95;
+    position();
+    return;
+  }
   if(actions[action])return actions[action]();
   if(action.startsWith('site'))return visit(+action[4]);
-  if(action.startsWith('job'))return openWork(+action[3]);
-  const completed=action.startsWith('work')&&work(state,+action[4],+action[5]);
+  if(action.startsWith('job'))return openWork(Number(action.slice(3)));
+  const completed=action.startsWith('work')&&work(state,Number(action.slice(4,-1)),Number(action.at(-1)));
   const voted=action.startsWith('vote')&&decide(state,+action[4]);
   if(completed||voted){
     render();
@@ -78501,10 +79056,14 @@ function act(action){
 document.addEventListener('click',e=>{
   const target=e.target.closest('button[data-action]');
   if(target)act(target.dataset.action);
-  else if(e.target===dialog)dialog.close();
+  else if(e.target===dialog&&!lesson&&!choosing)dialog.close();
+});
+dialog.addEventListener('cancel',e=>{
+  if(choosing||lesson)e.preventDefault();
+  if(lesson)act('skip');
 });
 addEventListener('keydown',e=>{
-  if(dialog.open||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(lesson||dialog.open||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;
   if(e.key.toLowerCase()==='r')actions.rotate();
   if(e.code==='Space'&&document.activeElement.tagName!=='BUTTON'){
     e.preventDefault();
@@ -78513,15 +79072,14 @@ addEventListener('keydown',e=>{
 });
 $('#logo').innerHTML=icon('folder');
 $('#camera').innerHTML=button('plus','plus','Zoom in')+button('minus','minus','Zoom out')+button('rotate','rotate','Rotate')+button('centre','zoom','Centre view');
-$('nav').innerHTML=[['files','Files'],['map','Sites','sites'],['vote','Election','election'],['news','Journal'],['help','Guide']].map(([key,label,action])=>'<button data-action="'+(action||key)+'">'+icon(key)+label+'</button>').join('');
+$('nav').innerHTML=[['files','Files'],['map','Sites','sites'],['people','People'],['vote','Election','election'],['news','Journal'],['help','Guide']].map(([key,label,action])=>'<button data-action="'+(action||key)+'">'+(key==='people'?portrait(residents.length,1):icon(key))+label+'</button>').join('');
 resize();
 render(true);
 addEventListener('resize',()=>{
   resize();
   renderer.render(scene,camera);
 });
-if(state.decision)decision();
-else if(state.month===term)electionPage();
+setup(state.mode);
 let lastFrame=0;
 function frame(now){
   requestAnimationFrame(frame);

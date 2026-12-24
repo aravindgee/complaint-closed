@@ -121,71 +121,6 @@ function lamp(g,x,z){
   box(g,slate,x-Math.sign(x)*.26,2.89,z,.65,.08,.088);
   box(g,cream,x-Math.sign(x)*.58,2.84,z,.48,.14,.23);
 }
-function landmark(id,side,edge){
-  const plaza=group(side,edge+2.75,0,edge+2.75,pi);
-  if(id===0){
-    building(plaza,0,0,0,2,null);
-    nameboard(plaza,'ANBU SCHOOL','#146650',1.75,2.35);
-    for(const x of [-1,1]){
-      box(plaza,0xf1ac31,x,.435,2.27,1.24,.87,.25);
-      box(plaza,cream,x,.88,2.27,1.34,.13,.32);
-    }
-  }else if(id===1){
-    for(const x of [-1.28,1.28])for(const z of [-1.28,1.28]){
-      const stall=group(plaza,x,0,z);
-      tube(stall,wood,0,.95,0,.06,1.9);
-      tube(stall,pick([red,amber,green]),0,1.77,0,1.33,.42,.21,8);
-      box(stall,wood,0,.34,0,1.69,.62,1.38);
-      for(let i=0;i<5;i++)box(stall,pick([red,amber,cream]),i*.32-.64,.74,0,.3,.2,1.18);
-    }
-  }else if(id===3){
-    box(plaza,glass,0,2.67,0,4.64,5.34,4.6);
-    for(let n=0;n<6;n++)box(plaza,white,0,n+0.33,0,4.82,.135,4.8);
-    nameboard(plaza,'TECH PARK','#114268',1.37,2.39);
-  }else{
-    const water=group(side,edge+9.7,0,edge+9.7);
-    box(water,0x54c1c9,0,.07,0,18.45,.08,18.45);
-    for(let i=0;i<95;i++)box(water,0xa2e5da,rand()*18-9,.13,rand()*18-9,.66,.015,.07);
-    if(id===4){
-      box(side,0xb7ae98,edge+3,.15,edge+2.6,6,.28,5.14);
-      freightCrane(-edge-3,-edge-2.6);
-    }
-    for(let i=0;i<5;i++){
-      const boat=group(water,rand()*7,.17,rand()*13-6,rand()*pi);
-      box(boat,clay,0,.12,0,2.3,.28,.82);
-      box(boat,white,0,.26,0,2.25,.11,.85);
-      box(boat,blue,.32,.48,0,.8,.42,.72);
-    }
-  }
-}
-function buildBlock(id,corner){
-  const side=group(earth,0,0,0,turn(corner));
-  const edge=roadWidth+1.27;
-  if(corner===2)landmark(id,side,edge);
-  for(let row=0;row<4;row++)for(let col=0;col<4;col++){
-    const x=edge+2.64+col*4.8, z=edge+2.64+row*4.8;
-    if(corner===2&&(id===2||id===4||col+row===0))continue;
-    const park=(col===1&&row===0&&corner===0)||(rand()<.22&&col+row>0);
-    if(park){
-      box(side,0x9cc962,x,.04,z,4.6,.08,4.6);
-      tree(side,x+1,z+1,1.5);
-      palm(side,x-1,z-.6,1.2);
-      continue;
-    }
-    const yaw=col===0&&row>0?-pi/2:pi;
-    const levels=id===3?pick([2,3,4,6]):pick([1,1,2,2,3]);
-    const stall=(row===0||col===0)&&(id===1||rand()<.61);
-    building(side,x,z,yaw,corner===0?1:levels,stall?Math.floor(rand()*shops.length):null);
-  }
-  for(let i=0;i<5;i++){
-    const z=edge+.6+i*4.7;
-    const plant=i%2?tree:palm;
-    plant(side,edge+.16,z,.85+rand()*.4);
-    if(i)tree(side,z,edge+.27,.95+rand()*.35);
-  }
-  lamp(side,roadWidth+.92,roadWidth+2.14);
-  lamp(side,roadWidth+.92,roadWidth+11);
-}
 function buildTown(id){
   if(neighbourhoodId===id)return;
   neighbourhoodId=id;
@@ -196,40 +131,26 @@ function buildTown(id){
   for(const object of [...crowd,...traffic])remove(object);
   crowd.length=traffic.length=0;
   box(earth,0xdabe8d,0,-.18,0,115,.34,115);
-  for(let i=0;i<4;i++)buildBlock(id,i);
-  for(let i=0;i<16;i++){
-    const car=i%7===0?bus():i%3===1?rickshaw():truck(scene,0,0,pick([red,blue,cream,white]),0,id===4);
-    car.scale.setScalar(1.17);
-    traffic.push(car);
-    const citizen=walker(residentAt(i));
-    citizen.scale.setScalar(1.16);
-    crowd.push(citizen);
-  }
+  roadNetwork(id);
+  buildBlocks(id);
+  populateStreet(id);
   batch(earth);
-}
-function residentAt(i){
-  return state.sites[state.site][i%4].person;
 }
 function buildRoads(){
   if(streets)remove(streets);
   streets=group(scene);
   const w=roadWidth;
   const jobs=state.sites[state.site];
-  box(streets,asphalt,0,0,0,w*2,.1,w*2);
-  for(let i=0;i<4;i++){
-    const arm=group(streets,0,0,0,turn(i));
+  for(let i=0;i<jobs.length;i++){
+    const {x,z,dir,w:width,cross}=jobPlacement(i);
+    const arm=group(streets,x,0,z,turn(dir));
+    if(i>=4){
+      secondaryIssue(arm,i,jobs[i],width,cross+2.5);
+      continue;
+    }
     const fixed=jobs[i].life>0;
     const lasting=fixed&&jobs[i].lasting;
-    box(arm,i===0&&lasting?0x384451:asphalt,0,0,w+14,w*2,.1,28);
-    for(let j=0;j<17;j++)box(arm,cream,0,.06,w+1.85+j*1.55,.075,.012,.82);
-    for(const side of [-1,1]){
-      box(arm,white,side*(w-.17),.06,w+14,.05,.01,28);
-      box(arm,kerb,side*(w+.62),.083,w+14,1.24,.18,28);
-      for(let j=0;j<27;j++){
-        box(arm,j%2?0x353d44:0xfaf3d4,side*(w+.06),.133,w+.52+j,.12,.15,.98);
-        box(arm,0xbba47d,side*(w+.63),.175,w+j,.94,.01,.022);
-      }
-    }
+    if(i===0&&lasting)box(arm,0x384451,0,.052,5.15,w*1.8,.011,4.45);
     if(i===0&&!lasting){
       for(const [x,z,r] of [[-.64,5.1,.57],[-1.07,6.36,.27],[.64,4.5,.37],[-.21,4.12,.15]]){
         if(fixed){
@@ -278,26 +199,6 @@ function buildRoads(){
   }
   batch(streets);
 }
-function moveStreet(time){
-  const jobs=state.sites[state.site];
-  crowd.forEach((person,i)=>{
-    const type=i%4;
-    const phase=time*.19+i*1.54;
-    const z=8.1+4.83*Math.sin(phase);
-    const displaced=type===1&&!jobs[1].life&&i<8&&z>3.36&&z<8.36;
-    const x=displaced?roadWidth-.39:roadWidth+.51;
-    person.position.copy(address(type,i<8?-x:x,displaced?.06:.18,z));
-    person.rotation.y=turn(type)+(Math.cos(phase)<0?pi:0);
-    person.position.y+=.052*Math.abs(Math.sin(time*5+i));
-  });
-  // Alternating platoons leave a clear interval at the centre of the junction.
-  traffic.forEach((vehicle,i)=>{
-    const lane=i%4;
-    const phase=(time*2.4+Math.floor(i/4)*16+(lane%2)*8)%64;
-    vehicle.position.copy(address(lane,roadWidth*.45,.077,32-phase));
-    vehicle.rotation.y=turn(lane);
-  });
-}
 function homeView(){
   angle=.54;
   focus.set(0,0,0);
@@ -307,6 +208,7 @@ function homeView(){
 const surface=$('#city');
 let drag=null;
 surface.onpointerdown=e=>{
+  if(lesson)return;
   drag={x:e.clientX,y:e.clientY,d:0};
   surface.setPointerCapture(e.pointerId);
 };
@@ -320,20 +222,30 @@ surface.onpointercancel=()=>drag=null;
 surface.onpointerup=e=>{
   const tap=drag&&drag.d<6;
   drag=null;
-  if(!tap)return;
+  if(!tap||lesson)return;
   const ray=new T.Raycaster();
   ray.setFromCamera(new T.Vector2(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight),camera);
   const hit=ray.intersectObjects(crowd,true)[0];
   if(hit){
     const i=crowd.indexOf(hit.object.parent);
-    if(i>=0)return openWork(i%4);
+    if(i>=0){
+      const {file,person}=crowd[i].userData;
+      return openWork(file,person);
+    }
   }
   const point=ray.ray.intersectPlane(new T.Plane(V(0,1,0),0),V());
-  if(point&&min(Math.abs(point.x),Math.abs(point.z))<roadWidth+1.3){
-    openWork(Math.abs(point.x)>Math.abs(point.z)?(point.x>0?1:3):(point.z>0?0:2));
+  if(!point)return;
+  let nearest=-1,distance=3;
+  for(const i of locations.keys()){
+    const gap=markerPoint(i).distanceTo(point);
+    if(gap<distance){
+      nearest=i;
+      distance=gap;
+    }
   }
+  if(nearest>=0)openWork(nearest);
 };
 surface.onwheel=e=>{
   e.preventDefault();
-  dolly(Math.exp(-e.deltaY*.0013));
+  if(!lesson)dolly(Math.exp(-e.deltaY*.0013));
 };

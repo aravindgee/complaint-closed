@@ -1,0 +1,112 @@
+function streetWidth(coord){
+  return coord===0?roadWidth:plans[neighbourhoodId].side;
+}
+function jobPlacement(index){
+  const [col,row,dir]=locations[index];
+  const layout=plans[state.site];
+  const x=layout.x[col],z=layout.z[row];
+  const w=streetWidth(dir%2?z:x);
+  const cross=streetWidth(dir%2?x:z);
+  return {x,z,w,dir,cross};
+}
+function markerPoint(i){
+  const {x,z,w,dir,cross}=jobPlacement(i);
+  const along=[5.35,5.6,3.25,5.3][i]??cross+2.5;
+  const across=[-.57,-w-.41,0,-w+.4][i]??([7,10].includes(i)?0:-w-.39);
+  return address(dir,across,.36,along).add(V(x,0,z));
+}
+function roadNetwork(id){
+  const layout=plans[id];
+  for(let axis=0;axis<2;axis++){
+    const roads=axis?layout.z:layout.x;
+    const junctions=axis?layout.x:layout.z;
+    for(const coord of roads){
+      const width=streetWidth(coord);
+      const road=group(earth,axis?0:coord,0,axis?coord:0,axis*pi/2);
+      box(road,asphalt,0,-axis*.002,0,width*2,.1,100);
+      let start=-50;
+      for(const crossing of [...junctions,50]){
+        const end=crossing-streetWidth(crossing);
+        const mid=(start+end)/2;
+        const len=end-start;
+        for(let j=start+1;j<end-.55;j+=1.56)box(road,cream,0,.059,j,.07,.01,.75);
+        for(const sign of [-1,1]){
+          box(road,white,sign*(width-.15),.058,mid,.05,.01,len);
+          box(road,kerb,sign*(width+.62),.082,mid,1.24,.18,len);
+          const steps=Math.floor(len);
+          for(let j=0;j<steps;j++){
+            const z=start+len*(j+.5)/steps;
+            box(road,j%2?0x35404a:cream,sign*(width+.06),.132,z,.12,.15,len/steps);
+          }
+        }
+        start=crossing+streetWidth(crossing);
+      }
+    }
+  }
+  for(const x of layout.x)for(const z of layout.z){
+    const w=streetWidth(x),d=streetWidth(z);
+    lamp(earth,x+w+.96,z+d+1);
+    if(x===0&&z===0)continue;
+    for(let i=-3;i<=3;i++)box(earth,white,x+i*w*.236,.069,z+d+.51,.16,.012,.68);
+  }
+}
+function secondaryIssue(g,i,job,w,offset){
+  const fixed=job.life>0;
+  const lasting=fixed&&job.lasting;
+  const kerbside=-w-.57;
+  const spot=group(g,0,0,offset);
+  if(i===4){
+    if(fixed){
+      lamp(spot,kerbside,0);
+      box(spot,lantern,kerbside+.58,2.745,0,.45,.058,.22);
+      if(lasting)box(spot,blue,kerbside,3.1,0,.73,.06,.55);
+    }else{
+      tube(spot,slate,kerbside,1.32,0,.066,2.48);
+      box(spot,ink,kerbside+.18,2.34,0,.63,.18,.23).rotation.z=-.76;
+    }
+  }else if(i===5||i===8){
+    if(!fixed)for(let n=0;n<11;n++){
+      const x=kerbside+Math.sin(n*5)*.3;
+      const z=n*.225-1;
+      if(i===5)piece(spot,ball,[green,ink,cream][n%3],x,.45,z,.29,.36,.32);
+      else box(spot,n%2?clay:iron,x,.34+n%3*.105,z,.49,.28,.36).rotation.y=n;
+    }
+    if(lasting)for(const side of [-1,1]){
+      box(spot,i===5?green:amber,-w-1,.52,.52*side,.42,.72,.97);
+      box(spot,slate,-w-1,.91,.52*side,.46,.1,.99);
+    }
+  }else if(i===6){
+    tube(spot,slate,kerbside,1.06,1.51,.046,2);
+    box(spot,blue,kerbside,1.85,1.51,.09,.52,.6);
+    if(fixed){
+      for(const side of [-1,1])tube(spot,slate,-w-1,.97,side*1.15,.064,1.64);
+      box(spot,lasting?green:amber,kerbside,1.85,0,1.43,.13,2.83);
+      if(lasting)box(spot,wood,-w-.95,.56,0,.45,.18,2.31);
+    }
+  }else if(i===7){
+    tube(spot,iron,-.57,.074,0,.56,.044);
+    tube(spot,fixed?slate:0x181721,-.57,.101,0,.467,.019);
+    if(fixed)for(let n=-2;n<=2;n++)box(spot,iron,-.57,.116,n*.145,.65,.017,.036);
+    else for(const z of [-.75,.75])tube(spot,0xe25624,-.54,.38,z,.19,.67,.18);
+  }else if(i===9){
+    if(fixed){
+      box(spot,lasting?cream:wood,-w+.09,.18,0,.85,.069,1.46).rotation.z=-.25;
+      for(let j=-2;j<=2;j++)box(spot,amber,-w-.71,.192,j*.251,.56,.035,.17);
+    }else box(spot,slate,-w-.11,.267,0,.25,.28,1.53);
+  }else if(i===10){
+    if(fixed){
+      if(lasting)box(spot,slate,0,.105,0,w*1.86,.121,1.36);
+      for(let j=-2;j<=2;j++)box(spot,amber,0,lasting?.17:.078,j*.251,w*1.85,.023,.093);
+    }else{
+      tube(spot,iron,kerbside,.8,0,.05,1.55);
+      box(spot,red,kerbside,1.51,0,.63,.63,.071).rotation.z=.785;
+    }
+  }else if(i===11){
+    tube(spot,blue,kerbside,.62,0,.092,.91);
+    box(spot,iron,kerbside+.17,1.05,0,.51,.15,.19);
+    if(!fixed){
+      tube(spot,cyan,kerbside+.4,.59,0,.064,.89);
+      for(let j=0;j<4;j++)tube(spot,0x42b7d6,-w+.25,.097,j*.52-.7,.72,.023,1,9);
+    }
+  }
+}
