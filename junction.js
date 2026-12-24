@@ -11,15 +11,16 @@ function nameboard(g,text,colour,y,z){
   const key=text+colour;
   if(!signs.has(key)){
     const canvas=document.createElement('canvas');
-    canvas.width=512;
-    canvas.height=96;
+    // Keep the texture cache small even with a whole market of unique signs.
+    canvas.width=320;
+    canvas.height=60;
     const ctx=canvas.getContext('2d');
     ctx.fillStyle=colour;
-    ctx.fillRect(0,0,512,96);
+    ctx.fillRect(0,0,canvas.width,canvas.height);
     ctx.fillStyle='#fff5d9';
     ctx.textAlign='center';
-    ctx.font='900 64px sans-serif';
-    ctx.fillText(text,256,71,490);
+    ctx.font='900 40px sans-serif';
+    ctx.fillText(text,canvas.width/2,44,canvas.width-14);
     const map=new T.CanvasTexture(canvas);
     map.colorSpace=T.SRGBColorSpace;
     signs.set(key,new T.MeshBasicMaterial({map}));
@@ -39,11 +40,6 @@ function palm(g,x,z,scale=1){
   }
   for(let i=-1;i<=1;i++)tube(trunk,0xb48028,.2*i+.28,3,.14,.136,.24);
 }
-const shops=[
-  ['மலர் • FLOWERS','#ac3456'],['TEA KADAI','#087766'],['ANBU STORES','#236493'],
-  ['பால் • MILK','#3175ad'],['HOT CHIPS','#bd4528'],['MEDICALS +','#17836b'],
-  ['TIFFIN ROOM','#b93d25'],['BOOKS','#7363a6']
-];
 function building(g,x,z,yaw,levels,shop){
   const home=group(g,x,0,z,yaw);
   const colour=pick([0xffb479,0xf9db92,0xf48f73,0x7bcfc3,0xffeacf,0xf7b2ab,0x82c3dd]);
@@ -73,7 +69,7 @@ function building(g,x,z,yaw,levels,shop){
   for(const y of [.21,.59,.89])tube(home,slate,.93,height+y,-.8,.49,.042);
   tube(home,tank,.93,height+.98,-.8,.26,.125);
   if(shop!==null){
-    nameboard(home,...shops[shop],1.78,levels>1?2.34:1.84);
+    nameboard(home,...shop,1.78,levels>1?2.34:1.84);
     const stripe=pick([red,amber,0x009b89,0x378ad0]);
     for(let i=-5;i<=5;i++){
       const c=i%2?stripe:white;

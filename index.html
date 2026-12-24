@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; script-src 'sha256-NjSYCy8vT3m4LhbkhGLlU+5rsHNbQQIlZ8pHyeN8gf8='; style-src 'sha256-/HKSQzj/rb0GTCEM/YpE3vwikoINt2PP1V1DUtu1+7g='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; script-src 'sha256-BA3vp8fO0YXcr6H2JLz/wPQn12githi++1Ncbi7JP8I='; style-src 'sha256-/HKSQzj/rb0GTCEM/YpE3vwikoINt2PP1V1DUtu1+7g='">
 <title>Complaint Closed · Chennai</title>
 <style>*{box-sizing:border-box}
 :root{--ink:#172f3f;--navy:#193849;--teal:#087667;--gold:#ffcb51;--paper:#fffae9;--shadow:0 4px 0 #112939,0 6px 14px #13273744;font-family:"Trebuchet MS",Arial,sans-serif;color:var(--ink)}
@@ -78092,15 +78092,16 @@ function nameboard(g,text,colour,y,z){
   const key=text+colour;
   if(!signs.has(key)){
     const canvas=document.createElement('canvas');
-    canvas.width=512;
-    canvas.height=96;
+    // Keep the texture cache small even with a whole market of unique signs.
+    canvas.width=320;
+    canvas.height=60;
     const ctx=canvas.getContext('2d');
     ctx.fillStyle=colour;
-    ctx.fillRect(0,0,512,96);
+    ctx.fillRect(0,0,canvas.width,canvas.height);
     ctx.fillStyle='#fff5d9';
     ctx.textAlign='center';
-    ctx.font='900 64px sans-serif';
-    ctx.fillText(text,256,71,490);
+    ctx.font='900 40px sans-serif';
+    ctx.fillText(text,canvas.width/2,44,canvas.width-14);
     const map=new T.CanvasTexture(canvas);
     map.colorSpace=T.SRGBColorSpace;
     signs.set(key,new T.MeshBasicMaterial({map}));
@@ -78120,11 +78121,6 @@ function palm(g,x,z,scale=1){
   }
   for(let i=-1;i<=1;i++)tube(trunk,0xb48028,.2*i+.28,3,.14,.136,.24);
 }
-const shops=[
-  ['மலர் • FLOWERS','#ac3456'],['TEA KADAI','#087766'],['ANBU STORES','#236493'],
-  ['பால் • MILK','#3175ad'],['HOT CHIPS','#bd4528'],['MEDICALS +','#17836b'],
-  ['TIFFIN ROOM','#b93d25'],['BOOKS','#7363a6']
-];
 function building(g,x,z,yaw,levels,shop){
   const home=group(g,x,0,z,yaw);
   const colour=pick([0xffb479,0xf9db92,0xf48f73,0x7bcfc3,0xffeacf,0xf7b2ab,0x82c3dd]);
@@ -78154,7 +78150,7 @@ function building(g,x,z,yaw,levels,shop){
   for(const y of [.21,.59,.89])tube(home,slate,.93,height+y,-.8,.49,.042);
   tube(home,tank,.93,height+.98,-.8,.26,.125);
   if(shop!==null){
-    nameboard(home,...shops[shop],1.78,levels>1?2.34:1.84);
+    nameboard(home,...shop,1.78,levels>1?2.34:1.84);
     const stripe=pick([red,amber,0x009b89,0x378ad0]);
     for(let i=-5;i<=5;i++){
       const c=i%2?stripe:white;
@@ -78600,6 +78596,29 @@ function buildHarbour(plan,ground){
   for(const z of [-27,-12,6,25])fishingBoat(edge+17,z,white,z*.27);
 }
 
+const bazaarNames=['MALLI','KAVI','RANI','THENI','RUBY','KILI','RAJA','DEVI','SELVAM','VANI','POOJA','SUDHA'];
+const bazaarTrades=['SILKS','BANGLES','SWEETS','SPICES','BAGS','SAREES','BEADS','JEWELS','TEXTILES','TAILORS','FRUITS','GARLANDS'];
+const shopNames=[
+  ['BELL BOOKS','SCHOOL BAGS','ANBU STORES','GARDEN BAKERY','பால் • MILK','UNIFORMS','PENCIL BOX','NAGAR MEDICALS','CYCLE WORKS'],
+  ['மலர் • FLOWERS',...bazaarNames.flatMap(name=>bazaarTrades.map(trade=>name+' '+trade))],
+  ['ERI NURSERY','LOTUS DAIRY','BUND TEA','LAKE TIFFIN','CANAL CYCLES','ERI RICE MILL'],
+  ['BYTE CAFE','SHIFT TIFFIN','CAMPUS PRINT','LINK LAPTOPS','CODE COFFEE','TECH MOBILES'],
+  ['JETTY TEA','DOCK DIESEL','KADAL NETS','PORT ICE','HARBOUR TYRES','MEEN FRY']
+];
+const shopColours=['#ac3456','#087766','#236493','#3175ad','#bd4528','#17836b','#b93d25','#7363a6'];
+
+// Start a fresh draw on each visit. Use one random value per shop so changing
+// the catalogue never changes the buildings, traffic or pedestrians.
+function shopPicker(id){
+  const available=shopNames[id].slice();
+  return ()=>{
+    if(!available.length)available.push(...shopNames[id]);
+    const roll=rand();
+    const [name]=available.splice(Math.floor(roll*available.length),1);
+    return [name,shopColours[Math.floor(roll*shopColours.length)]];
+  };
+}
+
 // Buildings are drawn in a standard lot, then fitted to each block's frontage.
 function bungalow(g){
   const wall=pick([cream,0xffb276,0xd0edcc,0xf6b6a1]);
@@ -78680,7 +78699,7 @@ function canal(g,w,d,slab){
     palm(earth,pos.x,pos.z,.87);
   }
 }
-function fillLot(g,id,landmark,requireBuilding){
+function fillLot(g,id,landmark,requireBuilding,pickShop){
   if(landmark)return landmarks[id](g);
   const chance=rand();
   if(!requireBuilding&&chance<[.19,.045,.29,.19,.16][id])return openSpace(g);
@@ -78688,7 +78707,7 @@ function fillLot(g,id,landmark,requireBuilding){
     const bungalowLimit=id===0 ? .54 : .72;
     if(chance<bungalowLimit)return bungalow(g);
     const floors=chance>.92?3:2;
-    const shop=rand()<.22?Math.floor(rand()*shops.length):null;
+    const shop=rand()<.22?pickShop():null;
     building(g,0,0,0,floors,shop);
     return;
   }
@@ -78697,7 +78716,7 @@ function fillLot(g,id,landmark,requireBuilding){
   if(!requireBuilding&&id===4&&chance<.47)return containers(g);
   if(id===4&&chance<.84)return warehouse(g);
   const floors=1+Math.floor(rand()*(id===1?4:2));
-  const shop=id===1||rand()<.36?Math.floor(rand()*shops.length):null;
+  const shop=id===1||rand()<.36?pickShop():null;
   building(g,0,0,0,floors,shop);
 }
 // Fit rigid buildings to the local block axes. The footprint shrinks at
@@ -78718,6 +78737,7 @@ function buildingPlot(x,z,w,d,yaw){
 }
 function buildBlocks(id,slab){
   const plan=plans[id];
+  const pickShop=shopPicker(id);
   const bounds=axis=>[-32,...axis,32].slice(1).map((end,i)=>{
     const start=i===0?-32:axis[i-1];
     const a=start+streetWidth(start)+1.27;
@@ -78744,7 +78764,7 @@ function buildBlocks(id,slab){
       // Reserve opposite corners for real buildings. A market stall,
       // a stack of containers or a green space cannot fill either slot.
       const corner=(a===0&&b===nz-1)||(a===nx-1&&b===0);
-      fillLot(lot,id,mark,corner);
+      fillLot(lot,id,mark,corner,pickShop);
     }
     if(id===0||id===2||id===3){
       const left=streetPoint(V(column.mid-w/2+.1,0,row.mid+d/2-.18));

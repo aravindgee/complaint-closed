@@ -5,6 +5,22 @@ import {runInNewContext} from 'node:vm';
 const source=readFileSync(new URL('sim.js',import.meta.url),'utf8');
 const sim=runInNewContext(source+'\n({advance, decide, election, motions, newTerm, work, activeJobs, term, districts, loadTerm, modes, safety, streetScore, fileNumber, localVoices})');
 
+const shopSource=readFileSync(new URL('shops.js',import.meta.url),'utf8');
+const {shopNames,shopPicker}=runInNewContext(shopSource+'\n({shopNames,shopPicker})',{rand:()=>.5});
+const signs=new Set();
+sim.districts.forEach((_,id)=>{
+  const pickShop=shopPicker(id);
+  const revisit=shopPicker(id);
+  for(let i=0;i<shopNames[id].length;i++){
+    const [name]=pickShop();
+    assert.equal(name,revisit()[0]);
+    assert.ok(shopNames[id].includes(name));
+    assert.ok(!signs.has(name),'Repeated storefront '+name);
+    signs.add(name);
+  }
+});
+assert.ok(shopNames[0].includes('ANBU STORES'));
+
 const ward=sim.newTerm();
 assert.equal(sim.activeJobs(ward),60);
 const numbers=ward.sites.flatMap((jobs,site)=>jobs.map((_,index)=>sim.fileNumber(site,index)));
@@ -74,4 +90,4 @@ function campaign(repair){
 }
 assert.ok(campaign(true).win);
 assert.equal(campaign(false).win,false,'council votes alone cannot win the election');
-console.log('Complaint, crew, council and election checks passed.');
+console.log('Shop, complaint, crew, council and election checks passed.');

@@ -78,7 +78,7 @@ function canal(g,w,d,slab){
     palm(earth,pos.x,pos.z,.87);
   }
 }
-function fillLot(g,id,landmark,requireBuilding){
+function fillLot(g,id,landmark,requireBuilding,pickShop){
   if(landmark)return landmarks[id](g);
   const chance=rand();
   if(!requireBuilding&&chance<[.19,.045,.29,.19,.16][id])return openSpace(g);
@@ -86,7 +86,7 @@ function fillLot(g,id,landmark,requireBuilding){
     const bungalowLimit=id===0 ? .54 : .72;
     if(chance<bungalowLimit)return bungalow(g);
     const floors=chance>.92?3:2;
-    const shop=rand()<.22?Math.floor(rand()*shops.length):null;
+    const shop=rand()<.22?pickShop():null;
     building(g,0,0,0,floors,shop);
     return;
   }
@@ -95,7 +95,7 @@ function fillLot(g,id,landmark,requireBuilding){
   if(!requireBuilding&&id===4&&chance<.47)return containers(g);
   if(id===4&&chance<.84)return warehouse(g);
   const floors=1+Math.floor(rand()*(id===1?4:2));
-  const shop=id===1||rand()<.36?Math.floor(rand()*shops.length):null;
+  const shop=id===1||rand()<.36?pickShop():null;
   building(g,0,0,0,floors,shop);
 }
 // Fit rigid buildings to the local block axes. The footprint shrinks at
@@ -116,6 +116,7 @@ function buildingPlot(x,z,w,d,yaw){
 }
 function buildBlocks(id,slab){
   const plan=plans[id];
+  const pickShop=shopPicker(id);
   const bounds=axis=>[-32,...axis,32].slice(1).map((end,i)=>{
     const start=i===0?-32:axis[i-1];
     const a=start+streetWidth(start)+1.27;
@@ -142,7 +143,7 @@ function buildBlocks(id,slab){
       // Reserve opposite corners for real buildings. A market stall,
       // a stack of containers or a green space cannot fill either slot.
       const corner=(a===0&&b===nz-1)||(a===nx-1&&b===0);
-      fillLot(lot,id,mark,corner);
+      fillLot(lot,id,mark,corner,pickShop);
     }
     if(id===0||id===2||id===3){
       const left=streetPoint(V(column.mid-w/2+.1,0,row.mid+d/2-.18));
