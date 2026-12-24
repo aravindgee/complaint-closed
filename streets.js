@@ -1,3 +1,15 @@
+const streetPalettes=[
+  // Anbu Nagar — sandy lanes and red oxide edging
+  {main:0x535962,side:0x6b6865,ground:0xdabe8d,path:0xe9c693,trim:0xba6c50,kerb:[cream,0x41434a],line:cream},
+  // Bazaar Road — terracotta paving and marigold borders
+  {main:0x564953,side:0x705c60,ground:0xdba77c,path:0xd88469,trim:0xffca63,kerb:[0xffefd1,0x833b38],line:0xffca63},
+  // Eri Colony — sage verges and pale stone along the water
+  {main:0x465d5c,side:0x607371,ground:0xb1be85,path:0xd9d7ab,trim:0x609e83,kerb:[white,0x256464],line:cream},
+  // Tech Corridor — blue granite and a turquoise paving strip
+  {main:0x35465f,side:0x4c6179,ground:0xa2b8b9,path:0xc7d4db,trim:0x35aaa9,kerb:[white,0x203550],line:white},
+  // Harbour Street — worn concrete and black-and-yellow quay kerbs
+  {main:0x48494a,side:0x646361,ground:0xae9f8d,path:0xb9afa1,trim:0x81786e,kerb:[amber,0x292c30],line:0xffc54a}
+];
 function streetWidth(coord){
   return coord===0?roadWidth:plans[neighbourhoodId].side;
 }
@@ -20,26 +32,33 @@ function markerPoint(i){
 }
 function roadNetwork(id,slab){
   const layout=plans[id];
+  const colours=streetPalettes[id];
+  const trimOffset=1.06,trimWidth=.17;
   for(let axis=0;axis<2;axis++){
+    // Let one strip fill the corner and end the other flush against it.
+    const inset=trimOffset+(axis?1:-1)*trimWidth/2;
     const roads=axis?layout.z:layout.x;
     const junctions=axis?layout.x:layout.z;
     for(const coord of roads){
       const width=streetWidth(coord);
       const road=group(earth,axis?0:coord,0,axis?coord:0,axis*pi/2);
-      slab(road,asphalt,0,-axis*.002,0,width*2,.1,100);
+      // Keep the main road surface continuous through side-street junctions.
+      const main=coord===0;
+      slab(road,main?colours.main:colours.side,0,(main?0:-.004)-axis*.002,0,width*2,.1,100);
       let start=-50;
       for(const crossing of [...junctions,50]){
         const end=crossing-streetWidth(crossing);
         const mid=(start+end)/2;
         const len=end-start;
-        for(let j=start+1;j<end-.55;j+=1.56)slab(road,cream,0,.059,j,.07,.01,.75);
+        for(let j=start+1;j<end-.55;j+=1.56)slab(road,colours.line,0,.059,j,.07,.01,.75);
         for(const sign of [-1,1]){
           slab(road,white,sign*(width-.15),.058,mid,.05,.01,len);
-          slab(road,kerb,sign*(width+.62),.082,mid,1.24,.18,len);
+          slab(road,colours.path,sign*(width+.62),.082,mid,1.24,.18,len);
+          slab(road,colours.trim,sign*(width+trimOffset),.174,mid,trimWidth,.008,len-2*inset);
           const steps=Math.floor(len);
           for(let j=0;j<steps;j++){
             const z=start+len*(j+.5)/steps;
-            slab(road,j%2?0x35404a:cream,sign*(width+.06),.132,z,.12,.15,len/steps);
+            slab(road,colours.kerb[j%2],sign*(width+.09),.132,z,.18,.15,len/steps);
           }
         }
         start=crossing+streetWidth(crossing);

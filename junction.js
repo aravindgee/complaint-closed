@@ -1,6 +1,6 @@
 const earth=group(scene);
 const crowd=[], traffic=[], signs=new Map();
-const asphalt=0x505963, kerb=0xe5c99d, leaf=0x389764;
+const leaf=0x389764;
 const widths=[2.05,1.95,2,2.4,2.25];
 let roadWidth, streets, neighbourhoodId=-1;
 const turn=type=>type*pi/2;
@@ -133,7 +133,7 @@ function buildTown(id){
   earth.clear();
   for(const object of [...crowd,...traffic])remove(object);
   crowd.length=traffic.length=0;
-  box(earth,0xdabe8d,0,-.18,0,115,.34,115);
+  box(earth,streetPalettes[id].ground,0,-.18,0,115,.34,115);
   const surface=streetSurface();
   roadNetwork(id,surface.slab);
   buildBlocks(id,surface.slab);
