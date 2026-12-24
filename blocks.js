@@ -63,45 +63,23 @@ function openSpace(g){
   else tree(g,-1.25,-1,1.09);
   box(g,0xf9e3a9,0,.04,0,.5,.04,4.58);
 }
-function shoreline(g,w,d,port,slab){
+function canal(g,w,d,slab){
   slab(g,0x51b8c1,0,.02,0,w-.35,.1,d-.35);
   for(let i=0;i<61;i++)slab(g,0x9ee1da,(rand()-.5)*(w-1.5),.085,(rand()-.5)*(d-.6),.65,.014,.072);
-  if(port){
-    slab(g,0xb7ae98,0,.1,d/2-2,w,.26,4.2);
-    const dock=streetPoint(V(g.position.x,0,g.position.z+d/2-2));
-    freightCrane(earth,dock.x,dock.z);
-    for(const x of [-4,0,4]){
-      const pos=streetPoint(V(g.position.x+x,0,g.position.z-1.6));
-      const boat=group(earth,pos.x,.14,pos.z,pi/2);
-      box(boat,clay,0,.15,0,3.62,.3,1.25);
-      box(boat,white,0,.33,0,3.7,.12,1.28);
-      box(boat,blue,.42,.68,0,1.18,.61,1.06);
-      post(boat,wood,[-.8,.24,0],[-.8,1.66,0],.04);
-    }
-  }else{
-    for(let i=0;i<10;i++){
-      const x=(rand()-.5)*(w-1);
-      const pos=streetPoint(V(g.position.x+x,0,g.position.z+(rand()-.5)*(d-1)));
-      tube(earth,leaf,pos.x,.09,pos.z,.39,.035,1,8);
-    }
-    for(const x of [-4,0,4]){
-      const pos=streetPoint(V(g.position.x+x,0,g.position.z+d/2-.21));
-      palm(earth,pos.x,pos.z,.87);
-    }
+  for(let i=0;i<10;i++){
+    const x=(rand()-.5)*(w-1);
+    const pos=streetPoint(V(g.position.x+x,0,g.position.z+(rand()-.5)*(d-1)));
+    tube(earth,leaf,pos.x,.09,pos.z,.39,.035,1,8);
+  }
+  // Stone steps descend from the bund to the water.
+  for(let j=0;j<5;j++)slab(g,j%2?0xc6a281:0xe1bd95,0,.09+j*.09,d/2-1.8+j*.34,4.5,.14,.35);
+  for(const x of [-4,4]){
+    const pos=streetPoint(V(g.position.x+x,0,g.position.z+d/2-.21));
+    palm(earth,pos.x,pos.z,.87);
   }
 }
 function fillLot(g,id,landmark,requireBuilding){
-  if(landmark){
-    if(id===0){
-      building(g,0,0,0,2,null);
-      nameboard(g,'ANBU SCHOOL','#146650',1.75,2.35);
-    }else if(id===1)bazaar(g);
-    else if(id===3){
-      officeTower(g,5);
-      nameboard(g,'TECH PARK','#114268',1.37,1.92);
-    }
-    return;
-  }
+  if(landmark)return landmarks[id](g);
   const chance=rand();
   if(!requireBuilding&&chance<[.19,.045,.29,.19,.16][id])return openSpace(g);
   if(id===0||id===2){
@@ -148,9 +126,9 @@ function buildBlocks(id,slab){
   columns.forEach((column,x)=>rows.forEach((row,z)=>{
     const w=column.length,d=row.length;
     const central=x===1&&z===1;
-    if(central&&(id===2||id===4)){
-      return shoreline(group(earth,column.mid,0,row.mid),w,d,id===4,slab);
-    }
+    if(id===4&&x===columns.length-1)return; // Open sea beyond the quay.
+    if(id===2&&central)return canal(group(earth,column.mid,0,row.mid),w,d,slab);
+    const landmarkBlock=id===2?x===1&&z===2:id===4?x===2&&z===1:central;
     const pitch=[4.25,3.55,5.15,5.8,5][id];
     let nx=max(1,Math.round(w/pitch)),nz=max(1,Math.round(d/pitch));
     if(nx===1&&nz===1){
@@ -158,7 +136,7 @@ function buildBlocks(id,slab){
       else nz=2;
     }
     for(let a=0;a<nx;a++)for(let b=0;b<nz;b++){
-      const mark=central&&a===nx-1&&b===nz-1;
+      const mark=landmarkBlock&&a===nx-1&&b===(id===2?0:nz-1);
       const yaw=mark?0:b===0?pi:b===nz-1?0:a===0?-pi/2:pi/2;
       const lot=buildingPlot(column.mid+w*((a+.5)/nx-.5),row.mid+d*((b+.5)/nz-.5),w/nx,d/nz,yaw);
       // Reserve opposite corners for real buildings. A market stall,

@@ -8,7 +8,7 @@ if(hash(lib,'hex')!=='2980c5831824f46d79a39a93feb70dd851538ce5b5480a6463883b3190
 const code=['/*',read('vendor/Three-LICENSE.txt'),'*/','const THREE={};(function(exports){',lib,'})(THREE);',
 "const $=id=>document.querySelector(id);",
 "if(!$('#city').getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'})){$('#error').hidden=false;throw Error('WebGL 2 is unavailable')}",
-...['sim.js','portraits.js','renderer.js','junction.js','layout.js','blocks.js','streets.js','traffic.js','people.js','tutorial.js','interface.js'].map(read)].join('\n');
+...['sim.js','portraits.js','renderer.js','junction.js','layout.js','landmarks.js','blocks.js','streets.js','traffic.js','people.js','tutorial.js','interface.js'].map(read)].join('\n');
 const style=read('style.css');
 const policy="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; script-src 'sha256-"+hash(code)+"'; style-src 'sha256-"+hash(style)+"'";
 if(/<\/script/i.test(code))throw Error('Unexpected script tag');

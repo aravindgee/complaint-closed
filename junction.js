@@ -133,7 +133,8 @@ function buildTown(id){
   earth.clear();
   for(const object of [...crowd,...traffic])remove(object);
   crowd.length=traffic.length=0;
-  box(earth,streetPalettes[id].ground,0,-.18,0,115,.34,115);
+  if(id===4)buildHarbour(plans[id],streetPalettes[id].ground);
+  else box(earth,streetPalettes[id].ground,0,-.18,0,115,.34,115);
   const surface=streetSurface();
   roadNetwork(id,surface.slab);
   buildBlocks(id,surface.slab);
@@ -210,9 +211,10 @@ function buildRoads(){
   batch(streets);
 }
 function homeView(){
-  angle=.54;
-  focus.set(0,0,0);
-  zoom=1;
+  const port=neighbourhoodId===4;
+  angle=port ? .37 : .54;
+  focus.set(port?9.5:0,0,neighbourhoodId===3?-3.2:0);
+  zoom=port ? .8 : 1;
   position();
 }
 const surface=$('#city');

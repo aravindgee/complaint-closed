@@ -26,6 +26,8 @@ function populateStreet(id){
   for(let axis=0;axis<2;axis++){
     const roads=axis?plan.z:plan.x;
     for(const road of roads)for(const dir of [-1,1]){
+      // Traffic on the quay comes from the three approach roads.
+      if(id===4&&axis===0&&road===plan.x[2])continue;
       const width=streetWidth(road);
       const dense=id===1||id===3;
       const sideTraffic=dense?5:id===2?2:3;
@@ -41,7 +43,8 @@ function populateStreet(id){
 
         const side=dir*width*(kind<2?.63:.44);
         // Give perpendicular streams different slots at every crossing.
-        const slot=Math.floor(j*6/count)*16+axis*8+rand()*1.7;
+        const stagger=id===4&&axis&&road<0?4:0;
+        const slot=Math.floor(j*6/count)*16+axis*8+stagger+rand()*1.7;
         vehicle.userData={axis,road,dir,side,slot};
         traffic.push(vehicle);
       }
@@ -67,6 +70,19 @@ function travel(axis,distance){
   const d=Math.abs(distance);
   return sign*(d<16?d*edge/16:edge+d-16);
 }
+const quayBend=2.6;
+function turnAtQuay(vehicle,quay,along){
+  const {road,side,dir}=vehicle.userData;
+  const sign=road>0?1:-1;
+  const bend=quayBend;
+  const radius=bend-sign*side;
+  const distance=along-quay+bend;
+  const angle=min(pi/2,distance/bend);
+  const beyond=max(0,distance-bend*pi/2);
+  vehicle.position.set(quay-bend+radius*Math.sin(angle),.077,
+    road+sign*(bend-radius*Math.cos(angle)+beyond));
+  vehicle.rotation.y=pi/2-sign*angle+(dir>0?pi:0);
+}
 function moveStreet(time){
   const plan=plans[state.site];
   const jobs=state.sites[state.site];
@@ -88,6 +104,10 @@ function moveStreet(time){
     const {axis,road,dir,side,slot}=vehicle.userData;
     const offset=dir*((time*2.82+slot+48)%96-48);
     const along=travel(axis?plan.x:plan.z,offset);
+    if(state.site===4&&axis&&along>plan.x[2]-quayBend){
+      turnAtQuay(vehicle,plan.x[2],along);
+      continue;
+    }
     if(axis)vehicle.position.set(along,.077,road+side);
     else vehicle.position.set(road-side,.077,along);
     vehicle.rotation.y=streetHeading(vehicle.position,axis*pi/2)+(dir>0?pi:0);

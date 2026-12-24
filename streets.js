@@ -14,7 +14,7 @@ function streetWidth(coord){
   return coord===0?roadWidth:plans[neighbourhoodId].side;
 }
 function jobPlacement(index){
-  const [col,row,dir]=locations[index];
+  const [col,row,dir]=fileLocation(state.site,index);
   const layout=plans[state.site];
   const x=layout.x[col],z=layout.z[row];
   const w=streetWidth(dir%2?z:x);
@@ -39,14 +39,16 @@ function roadNetwork(id,slab){
     const inset=trimOffset+(axis?1:-1)*trimWidth/2;
     const roads=axis?layout.z:layout.x;
     const junctions=axis?layout.x:layout.z;
+    const toQuay=id===4&&axis===1;
+    const limit=toQuay?layout.x[2]+layout.side:50;
     for(const coord of roads){
       const width=streetWidth(coord);
       const road=group(earth,axis?0:coord,0,axis?coord:0,axis*pi/2);
       // Keep the main road surface continuous through side-street junctions.
       const main=coord===0;
-      slab(road,main?colours.main:colours.side,0,(main?0:-.004)-axis*.002,0,width*2,.1,100);
+      slab(road,main?colours.main:colours.side,0,(main?0:-.004)-axis*.002,(limit-50)/2,width*2,.1,limit+50);
       let start=-50;
-      for(const crossing of [...junctions,50]){
+      for(const crossing of toQuay?junctions:[...junctions,50]){
         const end=crossing-streetWidth(crossing);
         const mid=(start+end)/2;
         const len=end-start;

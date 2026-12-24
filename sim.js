@@ -47,8 +47,12 @@ const locations=[
   [0,1,2],[2,1,0],[1,0,1],[1,2,3],
   [0,0,3],[2,0,2],[0,2,0],[2,2,1]
 ];
+function fileLocation(site,index){
+  // The water main runs inland from the last junction on the quay.
+  return site===4&&index===11?[2,2,3]:locations[index];
+}
 function streetName(site,index){
-  const [column,row,direction]=locations[index];
+  const [column,row,direction]=fileLocation(site,index);
   const names=plans[site].names;
   return names[direction%2?row+3:column];
 }

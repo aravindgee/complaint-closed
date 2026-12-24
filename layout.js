@@ -32,7 +32,7 @@ const streetPlans=[
   // Tech Corridor: a long spine intersected by a diagonal link road.
   {axis:'z',roads:[straight,diagonal(-.23),diagonal(-.07)]},
   // Harbour Street: square quay blocks and a curving lorry approach.
-  {axis:'x',roads:[straight,straight,sweep(-11,10,3.35)]}
+  {axis:'x',roads:[sweep(-11,10,3.35),straight,straight]}
 ];
 
 // Apply the same map to paving, plots, moving traffic and complaint pins.
