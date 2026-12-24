@@ -1,48 +1,53 @@
-// Offsets along each street at seven-unit intervals. Adjacent streets share
-// some turns, but their different alignments leave irregular building plots.
-const alignments=[
-  [1,-1.1,-2.5,.4,0,2.5,.2,-1.7,-1.1],
-  [-2,.1,2.2,2,0,-.8,1.9,.1,2],
-  [1.3,2.2,-.3,-1.5,0,-1.9,-2.4,.5,1.7],
-  [-2.1,.8,1.2,-1.8,0,1.6,-.6,.4,2.5],
-  [1.8,.1,-1.1,1.7,0,.4,2.6,1,-1.8],
-  [.3,-2.1,.6,1.6,0,2.3,1.7,-1.1,-1.7]
-];
+// Each district has a family of straight streets as a visual reference.
+// Across them, a through road can cut diagonally or follow a single bend.
+const straight=()=>0;
+function diagonal(slope){
+  return along=>{
+    // Ease the outlying approaches back to parallel before the map edge.
+    const excess=max(0,Math.abs(along)-18);
+    const length=min(Math.abs(along),18)+4*Math.tanh(excess/4);
+    return Math.sign(along)*length*slope;
+  };
+}
+function sweep(start,end,shift){
+  return along=>shift*T.MathUtils.smoothstep(along,start,end);
+}
+const marketApproach=sweep(2,22,3.3);
+function canalBank(z){
+  // Bow out alongside the water, meeting the original road at the bridge.
+  if(z<=-16||z>=0)return 0;
+  return 2.15*Math.sin(pi*z/16)**2;
+}
+
+// Profiles are ordered west to east for vertical roads, north to south
+// for horizontal roads. A positive offset moves a road east or south.
 const streetPlans=[
-  {vertical:[2,0,5],horizontal:[4,1,3],strength:1},
-  {vertical:[5,3,2],horizontal:[0,4,1],strength:.82},
-  {vertical:[3,2,4],horizontal:[1,0,5],strength:1.05},
-  {vertical:[4,1,0],horizontal:[5,2,3],strength:.75},
-  {vertical:[0,5,1],horizontal:[2,3,4],strength:.92}
+  // Anbu Nagar: regular school blocks with a diagonal boundary avenue.
+  {axis:'x',roads:[sweep(1,19,1.8),straight,diagonal(-.16)]},
+  // Bazaar Road: the shopping lanes turn to follow the main diagonal
+  // at opposite ends of the bazaar, leaving room for the shop fronts.
+  {axis:'z',roads:[x=>-marketApproach(-x),diagonal(.21),marketApproach]},
+  // Eri Colony: canal frontage and a straight residential approach.
+  {axis:'x',roads:[diagonal(-.12),canalBank,straight]},
+  // Tech Corridor: a long spine intersected by a diagonal link road.
+  {axis:'z',roads:[straight,diagonal(-.23),diagonal(-.07)]},
+  // Harbour Street: square quay blocks and a curving lorry approach.
+  {axis:'x',roads:[straight,straight,sweep(-11,10,3.35)]}
 ];
 
-function bend(profile,along){
-  const knots=alignments[profile];
-  const point=clamp(along/7+4,0,knots.length-1);
-  const i=Math.round(point);
-  const distance=point-i;
-  const incoming=knots[i]-knots[max(0,i-1)];
-  const outgoing=knots[min(knots.length-1,i+1)]-knots[i];
-  // Round off the elbow over the last fifth of each straight approach.
-  const radius=.2;
-  if(distance<=-radius)return knots[i]+distance*incoming;
-  if(distance>=radius)return knots[i]+distance*outgoing;
-  const transition=(distance+radius)**2/(4*radius);
-  return knots[i]+distance*incoming+transition*(outgoing-incoming);
-}
-function offsetAt(roads,profiles,across,along){
-  const side=across<0?0:2;
-  const weight=clamp(across/roads[side],0,1);
-  return T.MathUtils.lerp(bend(profiles[1],along),bend(profiles[side],along),weight);
-}
-// Keep simulation addresses in the original street coordinates. Apply the
-// same continuous mapping to the ground, pedestrians, vehicles and pins.
+// Apply the same map to paving, plots, moving traffic and complaint pins.
+// Change the spacing in the land between roads, keeping each kerb parallel
+// to its own centreline even when the street next to it runs at an angle.
 function streetPoint(point){
-  const {x,z}=point;
-  const plan=plans[neighbourhoodId];
-  const alignment=streetPlans[neighbourhoodId];
-  point.x+=alignment.strength*offsetAt(plan.x,alignment.vertical,x,z);
-  point.z+=alignment.strength*offsetAt(plan.z,alignment.horizontal,z,x);
+  const {axis,roads}=streetPlans[neighbourhoodId];
+  const centres=plans[neighbourhoodId][axis];
+  const across=point[axis];
+  const along=axis==='x'?point.z:point.x;
+  const side=across<0?0:2;
+  const start=streetWidth(0)+1.24;
+  const end=Math.abs(centres[side])-streetWidth(centres[side])-1.24;
+  const weight=clamp((Math.abs(across)-start)/(end-start),0,1);
+  point[axis]+=T.MathUtils.lerp(roads[1](along),roads[side](along),weight);
   return point;
 }
 function streetHeading(point,yaw){
