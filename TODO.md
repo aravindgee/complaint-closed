@@ -83,6 +83,6 @@ Original achievement targets
 ## Earlier choices to preserve
 
 - [x] Keep **Complaint Closed**, the Chennai ward councillor premise and the 60-month campaign. Earlier real-estate, water, traffic-only and contractor-only games were alternate pitches.
-- [x] Keep **do you know who my dad is?**, **Mayoral Aspirations** and **Suyachi Candidate**. Earlier five-mode labels and proposed starting statistics were superseded.
+- [x] Use **Political Heir**, **MLA Aspirant** and **Independent Candidate**. See [the career design](CAREERS.md) for the revised difficulty brief.
 - [x] Preserve the difficulty chooser and crash course, five district palettes and landmarks, distinct shop names, mixed urban density, multiple buildings per developed block, mixed straight/curved/diagonal roads, cars, two-wheelers and separate pedestrians.
 - [x] Keep the game self-contained and offline. Rebuild the tracked HTML after changing source files.
