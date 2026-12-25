@@ -6,18 +6,31 @@ Run a fictional Chennai ward for five years. Sixty complaints, five neighbourhoo
 
 Open [index.html](index.html) in a desktop or mobile browser with WebGL 2. It works offline. The game remembers one term in browser storage when available.
 
-Choose your difficulty and start with the guided crash course or jump straight in. The opening course advances your term. Select the logo to replay it on a temporary ward or start a new term.
+Acknowledge the fiction and entertainment disclaimer, then choose a difficulty. Every career opens with a briefing about the election, its political challenges and your starting budget. The guided crash course plays your first quarter. Select the logo to replay it on a temporary ward or start a new term.
+
+## Plan a quarter
+
+Win over 50% of the vote after 20 quarters. Each quarter covers three months, with one repair crew shared by all five neighbourhoods.
+
+1. Select **Plan quarter** or press Space. Tap a month, choose a neighbourhood and select a quick fix or lasting repair. You can also queue work directly from a complaint.
+2. **Fill empty months** suggests jobs, starting with local priorities. Review costs, change a job or clear a slot. The estimate includes grants up to the last month of the quarter. Empty slots leave the crew idle.
+3. Select **Run quarter**. The game pauses for council votes and the year-five manifesto. It resumes automatically after your choice unless you select **Keep the plan paused after voting**. If a repair becomes unavailable or too expensive, change or clear it to continue.
+4. Tap the green report to review repairs, reopened files, finances and changes in voter support. **Journal → Quarters** keeps the quarterly reports.
+
+You can run just the current month to make calls, hold meetings or adjust the plan between jobs. Grants, wear, permits and inspections still apply monthly. October through December bring extra wear. Older saves resume in their current month.
+
+## Around the ward
 
 - **City** lets you change neighbourhoods, switch map layers or pause traffic and pedestrians with Reduced motion. The normal map highlights three urgent files. Zoom in to see more. Drag to pan, scroll to zoom and press R to rotate.
 - **Inbox** lists required decisions, local priorities and resident stories. Select a pin or a pedestrian to hear a complaint. Use **All local files → Show on map** to locate a distant complaint. Quick fixes last up to five months. A paper closure gets reviewed after two months.
 - **Career** tracks your vote forecast, nomination, yearly objectives and standing. Select a year for its report, a metric to see what changed or **Up next** for the calendar. The **Ward directory** lists officials, political contacts and residents.
 - **Journal** lets you review spending, decisions, audits and achievements. Older saves begin recording monthly comparisons when you first open them in this version.
 
-Expand **This month** to check your crew, political call and ward meeting. Select **Next month** to receive a grant and free up the crew. The monthly briefing shows changes since the previous month began. Select **What changed?** for a breakdown or tap the date to reopen the briefing. Resolve council votes to keep time moving. October through December bring extra wear.
+Expand **This quarter** to check queued repairs, your monthly political call and the ward meeting. Tap the date to see the monthly briefing, then **What changed?** for a breakdown.
 
 Use **Inbox → Political requests** for one call each month without consuming the repair crew. Media affects approval. Goodwill of 65 or more lowers lasting repair costs by ₹1 lakh. Below 35, costs rise by ₹1 lakh. Suspect contracts can trigger blacklisting and support losses at audit.
 
-In February of year five, publish five promises. Keep each service working in at least three neighbourhoods at the election. Each promise kept adds a point and each one broken costs a point. Win over 50% of the vote weighted by population and turnout after 60 months. A win unlocks a fresh term with selected career statistics carried forward.
+In February of year five, publish five promises. Keep each service working in at least three neighbourhoods at the election. Each promise kept adds a point and each one broken costs a point. Win over 50% of the vote weighted by population and turnout after 20 quarters. A win unlocks a fresh term with selected career statistics carried forward.
 
 ## Street voices
 

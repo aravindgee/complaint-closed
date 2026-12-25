@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 
-const source=['sim.js','politics.js','careers.js','community.js','progress.js'].map(file=>readFileSync(new URL(file,import.meta.url),'utf8')).join('\n');
-const sim=runInNewContext(source+'\n({advance, decide, election, motions, newTerm, work, activeJobs, term, districts, loadTerm, modes, safety, streetScore, fileNumber, localVoices, needsManifesto, publish, callContact, handleBanner, contractPrice, nextTerm, cast, streetEvent, repairLife, motionFor, nomination, volunteerAction, campaignReach, permitDelayed, endorsed, independent, careerChoice, stories, storyType, localMeeting, storyScore, calendarEvents, recordProgress, scheduledVote})');
+const source=['sim.js','politics.js','careers.js','community.js','progress.js','quarters.js'].map(file=>readFileSync(new URL(file,import.meta.url),'utf8')).join('\n');
+const sim=runInNewContext(source+'\n({advance, decide, election, motions, newTerm, work, activeJobs, term, districts, loadTerm, modes, safety, streetScore, fileNumber, localVoices, needsManifesto, publish, callContact, handleBanner, contractPrice, nextTerm, cast, streetEvent, repairLife, motionFor, nomination, volunteerAction, campaignReach, permitDelayed, endorsed, independent, careerChoice, stories, storyType, localMeeting, storyScore, calendarEvents, recordProgress, scheduledVote, runPlan, fillPlan, estimatePlan, schedule})');
 
 const shopSource=readFileSync(new URL('shops.js',import.meta.url),'utf8');
 const {shopNames,shopPicker}=runInNewContext(shopSource+'\n({shopNames,shopPicker})',{rand:()=>.5});
@@ -206,6 +206,90 @@ for(const join of [false,true]){
   assert.equal(sim.volunteerAction(saved,'canvass'),!join);
 }
 
+// A queued quarter must follow the same budget, wear, votes and history as manual play.
+for(const mode of [0,1,2]){
+  const s=sim.newTerm(mode);
+  const manual=sim.newTerm(mode);
+  sim.recordProgress(s);
+  sim.recordProgress(manual);
+  const first={site:0,type:2,option:1};
+  assert.ok(sim.schedule(s,0,first));
+  assert.equal(sim.schedule(s,1,first),false);
+  assert.equal(sim.schedule(s,3,first),false);
+  sim.fillPlan(s);
+  assert.equal(s.plan.jobs[0],first);
+  assert.equal(Object.keys(s.plan.jobs).length,3);
+  const jobs=Object.values(s.plan.jobs);
+  const finalCash=sim.estimatePlan(s)[2].cash;
+  assert.equal(sim.runPlan(s),'decision');
+  assert.equal(s.month,1);
+  assert.equal(s.plan.until,3);
+  const loaded=sim.loadTerm(JSON.parse(JSON.stringify(s)));
+  assert.ok(sim.decide(loaded,3));
+  sim.recordProgress(loaded);
+  assert.equal(sim.runPlan(loaded,loaded.plan.until),'complete');
+  assert.equal(loaded.month,3);
+  assert.equal(loaded.cash,finalCash-5+sim.modes[mode].grant);
+  for(const job of jobs){
+    if(manual.decision){assert.ok(sim.decide(manual,3));sim.recordProgress(manual)}
+    manual.site=job.site;
+    assert.ok(sim.work(manual,job.type,job.option));
+    manual.site=0;
+    assert.ok(sim.advance(manual));
+  }
+  assert.deepEqual(JSON.parse(JSON.stringify(loaded)),JSON.parse(JSON.stringify(manual)));
+}
+
+const blocked=sim.newTerm();
+assert.ok(sim.schedule(blocked,1,{site:0,type:1,option:1}));
+assert.equal(sim.runPlan(blocked),'decision');
+assert.ok(sim.decide(blocked,2)); // Flex Babu blocks the scheduled footpath.
+const balance=blocked.cash;
+assert.equal(sim.runPlan(blocked),'blocked');
+assert.equal(blocked.month,1);
+assert.equal(blocked.cash,balance);
+assert.ok(blocked.plan.jobs[1]);
+delete blocked.plan.jobs[1];
+blocked.cash=0;
+assert.ok(sim.schedule(blocked,1,{site:2,type:2,option:1}));
+assert.equal(sim.runPlan(blocked),'blocked');
+assert.equal(blocked.cash,0);
+delete blocked.plan;
+const midQuarter=sim.loadTerm(blocked);
+assert.equal(sim.runPlan(midQuarter,2),'complete');
+assert.equal(midQuarter.month,2);
+assert.equal(sim.runPlan(midQuarter),'complete');
+assert.equal(midQuarter.month,3);
+
+for(const mode of [0,1,2]){
+  const s=sim.newTerm(mode);
+  let votes=0;
+  for(let q=0;q<20;q++){
+    assert.equal(s.month,q*3);
+    sim.fillPlan(s);
+    for(let i=0;i<8;i++){
+      if(s.decision){
+        const options=sim.motionFor(s,s.decision.card)[2];
+        assert.ok(sim.decide(s,options.findIndex(choice=>choice[1]>=0)));
+        votes++;
+      }
+      if(sim.needsManifesto(s))assert.ok(sim.publish(s,[0,1,2,3,4]));
+      const status=sim.runPlan(s);
+      if(status==='complete')break;
+      if(status==='blocked'){
+        delete s.plan.jobs[s.month];
+        sim.fillPlan(s);
+      }
+    }
+    assert.equal(s.month,(q+1)*3);
+    assert.equal(Object.keys(s.plan.jobs).length,0);
+    assert.ok(s.cash>=0);
+  }
+  assert.equal(votes,24);
+  assert.equal(s.politics.pledges.length,5);
+  assert.equal(Object.keys(s.months).length,61);
+}
+
 function campaign(repair,mode){
   const s=sim.newTerm(mode);
   let votes=0;
@@ -239,4 +323,4 @@ for(const mode of [0,1,2]){
   assert.equal(result.ticket,mode!==2);
   assert.equal(campaign(false,mode).win,false,'council votes alone cannot win the election');
 }
-console.log('Shop, resident, complaint, crew, council, calendar, progress and election checks passed.');
+console.log('Shop, resident, complaint, crew, council, calendar, quarter, progress and election checks passed.');

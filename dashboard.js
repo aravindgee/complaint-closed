@@ -20,11 +20,11 @@ function tracker(){
   const item=(action,text,used,sub)=>'<button data-action="'+action+'"><span class="tick '+(used?'checked':'')+'">'+(used?'✓':'')+'</span>'+text+'<small>'+(used?'Done':sub)+'</small></button>';
   const open=s.sites[s.site].filter(openIssue).length;
   const hasMeeting=s.community.lastMeeting===s.month;
-  const label=done?'Election results':required||'This month';
+  const label=done?'Election results':required||'This quarter';
   $('#tracker').innerHTML='<button data-action="fold" aria-expanded="'+!folded+'"><b>'+label+'</b><span>'+(folded?'＋':'−')+'</span></button>'+
     (folded?'':'<div class="tasks">'+(done?item('election','Final count',false,'View'):(
       (required?'<button class="required" data-action="next">Required now '+icon('right')+'</button>':'')+
-      item('inbox','Repair crew',s.busy,'Ready')+item('politics','Political call',s.politics.call===s.month,'Optional')+
+      item('plan','Repair plan',false,Object.keys(s.plan.jobs).length+' queued')+item('politics','Political call',s.politics.call===s.month,'Optional')+
       item('voices','Ward meeting',hasMeeting,s.community.responses.every(Boolean)?'All set':'Optional')+
       '<button data-action="briefing" class="recap">Briefing · '+open+' open here '+icon('right')+'</button>'))+'</div>');
 }
@@ -32,8 +32,8 @@ function renderDesk(){
   const s=state,result=election(s),last=s.month===term;
   const stats=[['cash','Budget','₹'+s.cash+'L','budget'],['poll','Approval',result.support+'%','stat-approval'],['vote',last?'Vote share':'Forecast',result.poll+'%','career']];
   $('#stats').innerHTML=stats.map(([key,label,value,page])=>'<button class="metric" data-action="'+page+'">'+icon(key)+'<span><small>'+label+'</small><b>'+value+'</b></span></button>').join('');
-  const next=last?'Results':s.decision?'Vote now':needsManifesto(s)?'Manifesto':'Next month';
-  $('#calendar').innerHTML='<button class="date" data-action="briefing"><small>'+dateLabel(s.month)+'</small><b>'+(last?'Term ended':term-s.month+' mo left')+'</b></button><button class="next" data-action="next">'+next+icon('right')+'</button>';
+  const next=last?'Results':s.decision?'Vote now':needsManifesto(s)?'Manifesto':'Plan quarter';
+  $('#calendar').innerHTML='<button class="date" data-action="briefing"><small>'+dateLabel(s.month)+'</small><b>'+(last?'Term ended':'Q'+(1+Math.floor(s.month/3))+' of 20')+'</b></button><button class="next" data-action="next">'+next+icon('right')+'</button>';
   $('#location').innerHTML=button('prev','left','Previous neighbourhood')+'<button data-action="sites">'+currentSite()+icon('down')+'</button>'+button('forward','right','Next neighbourhood');
   $('#layer').innerHTML=icon('layers')+layers[layer][0];
   document.querySelector('nav [data-action=inbox]').classList.toggle('attention',!!pending());

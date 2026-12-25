@@ -226,6 +226,7 @@ h3{margin:18px 0 8px;font-size:17px}
 .briefStats span{font-size:13px;margin-left:5px;color:var(--gold);font-weight:800}
 .event{font-size:14px;padding:11px 0;border-bottom:1px solid #dbd2b9;margin:0;line-height:1.5}
 .event small{color:var(--teal)}
+.tabs{flex-wrap:wrap}
 .years,.tabs{display:flex;gap:3px;margin:12px 0}
 .years button,.tabs button,.layerGrid button{flex:1;padding:10px 2px;border-radius:9px;background:#efe7d1;font-size:13px}
 .years small{font-size:10px;letter-spacing:0}
@@ -272,4 +273,40 @@ h3{margin:18px 0 8px;font-size:17px}
  #tracker,#camera{bottom:10px}
  #tracker .tasks{max-height:130px;overflow:auto}
  #coach:not([hidden]){bottom:85px}
+}
+
+.disclaimer,.planLine,.slot,.pick,.areas{display:flex;align-items:center;gap:10px}
+.disclaimer{background:var(--navy);color:var(--paper);padding:15px;border-radius:12px}
+.disclaimer svg{width:48px;height:48px}
+.disclaimer strong{font-size:19px;line-height:1.2;text-wrap:balance}
+.planLine{justify-content:space-between;font-size:14px;margin:14px 0}
+.planLine>:last-child{text-align:right}
+.slot,.quarterReport,.suggest{width:100%;border-radius:11px}
+.slot{border:1.5px solid #d8cfb6;background:#fffdf4;margin:7px 0;padding:10px;text-align:left}
+.slot strong{display:grid;place-items:center;background:var(--navy);width:43px;height:42px;flex-shrink:0;color:var(--paper);border-radius:8px;font-size:14px}
+.slot span,.pick span{flex:1}
+.slot b,.pick b{color:var(--teal);font-size:14px}
+.slot small,.pick small{font-size:13px;text-transform:none;letter-spacing:0;font-weight:600;margin:3px 0 0}
+.slot em,.planWarning{display:block;color:#932f16;font-weight:bold;font-size:14px;font-style:normal}
+.slot:has(em),.planWarning{background:#ffe2c4}
+.planWarning{padding:10px;border-radius:9px}
+.suggest,.areas button,.pick button{border:1.5px solid var(--teal);color:var(--teal);padding:10px}
+.quarterReport{background:#d2eee0;color:#094b46;padding:11px 12px;text-align:left;font-size:14px;line-height:1.45}
+.quarterReport small{color:#116358;letter-spacing:.4px}
+.quarterReport b{float:right}
+.quarterReport span{display:inline-block;margin-right:6px}
+.quarterReport+.quarterReport{margin-top:7px}
+.learning .slot:disabled{opacity:.85}
+.areas{margin:14px 0 10px;flex-wrap:wrap;gap:5px}
+.areas button,.pick button{border-radius:8px;font-size:13px;padding:9px}
+.areas button[aria-pressed=true]{background:var(--teal);color:white}
+.pick{border-bottom:1px solid #d8cfb6;padding:11px 0;font-weight:800;gap:6px}
+.pick button{width:72px;padding:9px 3px;background:#fffdf4}
+.pick button small{color:var(--ink)}
+@media(max-width:400px){
+ .slot,.pick{font-size:14px;gap:6px}
+ .slot small,.pick small,.planLine{font-size:12px}
+ .pick button{width:61px}
+ #calendar .next{padding:7px 5px}
+ #calendar .next svg{display:none}
 }

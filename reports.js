@@ -138,13 +138,17 @@ function monthPage(m,recap=false){
 }
 function journal(filter='all'){
   const p=state.politics;
-  const tabs=[['all','News'],['actions','Decisions'],['accounts','Finances'],['awards','Awards']];
+  const tabs=[['all','News'],['actions','Decisions'],['quarters','Quarters'],['accounts','Finances'],['awards','Awards']];
   const links='<div class="tabs">'+tabs.map(([id,title])=>'<button data-action="journal-'+id+'" aria-pressed="'+(filter===id)+'">'+title+'</button>').join('')+'</div>';
   let content='';
   if(filter==='awards')content='<h3>'+p.badges.length+' of 13 achievements</h3>'+p.badges.map(b=>'<p class="event">'+safeText(b)+'</p>').join('')+'<p class="note">Try three VIP routes or six consecutive months without potholes.</p>';
   else if(filter==='accounts')content=Object.entries(state.months).reverse().map(([month,r])=>row('month-'+month,dateLabel(+month),
     'Grant ₹'+(r.grant||0)+'L · Balance ₹'+r.start.cash+'L → ₹'+r.latest.cash+'L',icon('right'))).join('');
   else if(filter==='actions')content=historyRows(state.history);
+  else if(filter==='quarters')content=Object.keys(state.months).reverse().filter(m=>+m>0&&+m%3===0).map(m=>{
+    const report=quarterSummary(+m);
+    return report?(+m%12===0||+m===quarterStart(state.month)?'<h3>Year '+Math.ceil(m/12)+'</h3>':'')+report:'';
+  }).join('')||'<p class="note">Finish a full quarter to see your report here.</p>';
   else content=Object.keys(state.months).reverse().filter(m=>+m>0&&+m%12===0).map(m=>row('year-'+(m/12-1),'Year '+m/12+' report','Performance and audit',icon('right'))).join('')+historyRows(p.headlines);
   show('Journal · '+dateLabel(state.month),'The Madras Murmur',links+row('month-'+state.month,'This month','Changes and the decisions behind them',icon('right'))+
     (content||'<p class="note">New councillor inherits sixty complaints and one crew.</p>'));

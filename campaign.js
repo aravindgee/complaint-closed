@@ -48,7 +48,9 @@ function decision(){
   const {site,card}=state.decision;
   const [title,question,options,who]=motionFor(state,card);
   const rows=options.map((choice,i)=>row('vote'+i,choice[0],impact(careerChoice(state,choice,card)),'',state.cash+choice[1]<0));
-  show('Council vote · '+districts[site][0],title,politicalCard(who,question)+rows.join('')+politicalStats());
+  show('Council vote · '+monthNames[state.month%12]+' · '+districts[site][0],title,politicalCard(who,question)+
+    (state.plan.until?'<p class="note">Your plan resumes after this decision.</p>':'')+rows.join('')+politicalStats()+
+    (state.plan.until?'<button class="skip" data-action="pause">Keep the plan paused after voting</button>':''));
 }
 let draft=[];
 function manifesto(){
@@ -97,7 +99,7 @@ function electionPage(){
     p.pledges.length?row('manifesto','Manifesto',kept+' of 5 promises met',icon('right')):'';
   show(ended?'Final count · Term '+p.terms:(term-state.month)+' months to polling day',title,
     '<div class="poll">'+poll+'% <span>'+(ended?'vote share':'projected')+'</span></div>'+politicalStats()+
-    '<p><b>'+status+'</b></p>'+pledgeLink+
+    '<p><b>'+status+'</b></p>'+pledgeLink+(ended?quarterSummary():'')+
     (ended?(win?main('continueTerm','Serve another term'):'')+row('reset','Start fresh','Choose a difficulty'):
       '<p class="note">'+campaignGuide()+' Win over 50% of votes, weighted by population and turnout.</p>'+
       row('politics','Political contacts',independent(state)?'Organise volunteers and crowdfund repairs':'Call Flex Babu, Kandasamy and the ward regulars',icon('right'))) +
@@ -141,11 +143,13 @@ function campaignAction(action){
     if(publish(state,draft)){
       draft=[];
       render();
-      electionPage();
+      if(state.plan.until)return drivePlan(state.plan.until);
+      planner();
     }
   }else if(action.startsWith('count'))counting(+action.slice(5));
   else if(action==='continueTerm'){
     state=nextTerm(state);
     render(true);
+    introduction(false);
   }
 }

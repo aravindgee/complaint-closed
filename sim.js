@@ -97,7 +97,7 @@ function newCommunity(){
   return {responses:districts.map(()=>null),lastMeeting:-1};
 }
 function newTerm(mode=1){
-  return {community:newCommunity(),politics:newPolitics(mode),mode,month:0,site:0,cash:modes[mode].cash,party:modes[mode].party,integrity:70,trust:0,busy:false,decision:null,
+  return {plan:{jobs:{},until:null},community:newCommunity(),politics:newPolitics(mode),mode,month:0,site:0,cash:modes[mode].cash,party:modes[mode].party,integrity:70,trust:0,busy:false,decision:null,
     history:[], record:districts.map(()=>0), sites:districts.map((_,site)=>issues.map((_,type)=>({
       life:0,closed:0,repairs:0,reported:false,person:localVoices(site,type)[0],banner:false,lasting:false
     })))};
@@ -106,6 +106,7 @@ function loadTerm(data){
   if(!Number.isInteger(data?.month)||data.sites?.length!==districts.length||
      data.record?.length!==districts.length)return newTerm();
   data.mode??=1;
+  data.plan??={jobs:{},until:null};
   data.community??=newCommunity();
   const legacyHard=data.mode===2&&data.politics?.volunteers===undefined;
   data.politics={...newPolitics(data.mode),...data.politics};
@@ -188,6 +189,7 @@ function work(s,type,option){
   }else{
     const price=option?contractPrice(s,type):issues[type][4];
     if(s.cash<price||(option===1&&permitDelayed(s,type)))return false;
+    monthRecord(s).crew={site:s.site,type,option,price};
     s.cash-=price;
     job.life=option?repairLife:5;
     job.lasting=option===1;
