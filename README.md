@@ -10,16 +10,28 @@ Open [index.html](index.html) in a desktop or mobile browser with WebGL 2. It wo
 - Select a pin or a pedestrian to hear a complaint. **People** lists the ward team and the two residents who speak about each file. Quick fixes last up to five months. A paper closure gets reviewed after two months.
 - Use **Sites** to switch neighbourhoods. Each has nine intersections. Open **Files** and select **Show on map** to find a distant complaint. The budget and crew are shared.
 - Select **Next month** to receive a grant and free up the crew. Resolve council votes to keep time moving. October through December bring extra wear.
-- Check **Election** for voter support. Residents weigh current repairs, the monthly record, trust and integrity. Below the party threshold you run independently with a six-point penalty. Win more than half the weighted vote after 60 months.
+- Open **People → Political contacts** to use one call per month without consuming the repair crew. Media affects approval. Goodwill of 65 or more lowers lasting repair costs by ₹1 lakh. Below 35, costs rise by ₹1 lakh. Suspect contracts can trigger blacklisting and support losses at audit.
+- Open **Journal** to review spending, audits and achievements. **Election** shows the current forecast, opposition attacks and neighbourhood results.
+- In February of year five, publish five promises. Keep each service working in at least three neighbourhoods at the election. Each promise kept adds a point and each one broken costs a point. Win over 50% of the vote weighted by population and turnout after 60 months. A win unlocks a fresh term with selected career statistics carried forward.
 - Drag to pan, scroll to zoom, and press R to rotate. Use **Guide** to restart.
 
-| Difficulty | Starting cash | Monthly grant | Lasting repair points | Party threshold |
-| --- | ---: | ---: | ---: | ---: |
-| do you know who my dad is? (Easy) | ₹65 lakh | ₹10 lakh | 40 | 35 |
-| Mayoral Aspirations (Standard) | ₹44 lakh | ₹7 lakh | 30 | 45 |
-| Suyachi Candidate (Hard) | ₹26 lakh | ₹5 lakh | 22 | 55 |
+## Careers
 
-Existing saves use Standard rules. When an older four-file neighbourhood expands, its additional streets inherit the same proportion of working repairs to preserve local approval.
+| Career | Starting cash | Monthly grant | Starting support | Nomination |
+| --- | ---: | ---: | --- | --- |
+| Political Heir (Easy) | ₹65 lakh | ₹10 lakh | 68 party | 35 points |
+| MLA Aspirant (Standard) | ₹44 lakh | ₹7 lakh | 50 party | 45 points |
+| Independent Candidate (Hard) | ₹26 lakh | ₹5 lakh | 15 volunteers | Guaranteed ballot place |
+
+Every career starts new lasting repairs at 30 points. The monsoon and freight rules apply equally. Older saves retain existing repair points and any party ticket already awarded. Saves without a difficulty use Standard.
+
+**Political Heir** faces family favours and inherited scandals. **MLA Aspirant** needs to impress party leadership while serving the ward. For both, the ticket score includes party support, approval, integrity, disputed contracts and the last election. Missing the threshold means standing independently with a six-point penalty.
+
+**Independent Candidate** starts with the Tiffin Box symbol. Open Political contacts to canvass or crowdfund. Both use the monthly call. Canvassing costs ₹1 lakh and adds four volunteers and one recognition level, up to three levels. Donations are available every three months and rise with volunteer numbers. A lasting repair gains a volunteer. Closing a file on paper loses three.
+
+Independents start with a campaign adjustment of −12. Recover one point per 15 volunteers, recognition level and local endorsement. Each neighbourhood endorses you while at least three services work, including its priority. Each quarter’s last month delays non-priority lasting work unless the neighbourhood endorses you or goodwill reaches 50. In year five Thalaivar offers a party ticket. Accepting ends the volunteer campaign and costs trust, integrity and media support.
+
+See [career design notes](CAREERS.md) for playtesting goals and future ideas.
 
 The cast, political events, neighbourhoods, costs and scoring rules are fictional.
 

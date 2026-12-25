@@ -170,3 +170,6 @@ nav [data-action=people] svg{border-radius:50%}
 .publish{position:sticky;top:0;z-index:1}
 .publish:disabled{background:#f6eaca;opacity:1}
 .headline{font-size:18px;font-weight:900;border-top:2px solid var(--ink);padding-top:10px}
+.tiffin{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;white-space:nowrap}
+.tiffin svg{width:2em;height:2em}
+.difficulty button{min-width:0;overflow-wrap:anywhere}

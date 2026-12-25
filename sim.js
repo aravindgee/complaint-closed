@@ -2,10 +2,14 @@
 const min=Math.min, max=Math.max;
 const clamp=(value,low=0,high=100)=>max(low,min(value,high));
 const term=60;
+const repairLife=30;
 const modes=[
-  {name:'Easy',title:'do you know who my dad is?',cash:65,grant:10,life:40,ticket:35},
-  {name:'Standard',title:'Mayoral Aspirations',cash:44,grant:7,life:30,ticket:45},
-  {name:'Hard',title:'Suyachi Candidate',cash:26,grant:5,life:22,ticket:55}
+  {name:'Easy',title:'Political Heir',cash:65,grant:10,ticket:35,party:68,goodwill:60,
+    pitch:'Your family can secure a ticket. They also want contracts, plaques and a very large pair of scissors.'},
+  {name:'Standard',title:'MLA Aspirant',cash:44,grant:7,ticket:45,party:50,goodwill:50,
+    pitch:'Keep the ward happy and earn a ticket from Thalaivar. Lose the nomination and campaign on your own.'},
+  {name:'Hard',title:'Independent Candidate',cash:26,grant:5,ticket:null,party:0,goodwill:40,
+    pitch:'Your ballot place is guaranteed. Build a volunteer team, raise donations and win local endorsements.'}
 ];
 const districts=[
   ['Anbu Nagar','School gates','Parents want a safe crossing before the morning bell.',2,4],
@@ -90,7 +94,7 @@ function localVoices(site,type){
   return (site+type)%2?pair.reverse():pair;
 }
 function newTerm(mode=1){
-  return {politics:newPolitics(),mode,month:0,site:0,cash:modes[mode].cash,party:50,integrity:70,trust:0,busy:false,decision:null,
+  return {politics:newPolitics(mode),mode,month:0,site:0,cash:modes[mode].cash,party:modes[mode].party,integrity:70,trust:0,busy:false,decision:null,
     history:[], record:districts.map(()=>0), sites:districts.map((_,site)=>issues.map((_,type)=>({
       life:0,closed:0,repairs:0,reported:false,person:localVoices(site,type)[0],banner:false,lasting:false
     })))};
@@ -99,9 +103,15 @@ function loadTerm(data){
   if(!Number.isInteger(data?.month)||data.sites?.length!==districts.length||
      data.record?.length!==districts.length)return newTerm();
   data.mode??=1;
-  data.politics={...newPolitics(),...data.politics};
+  const legacyHard=data.mode===2&&data.politics?.volunteers===undefined;
+  data.politics={...newPolitics(data.mode),...data.politics};
+  if(legacyHard){
+    // Honour tickets already awarded in pre-career saves.
+    data.politics.joined=data.politics.ticket===true;
+    if(!data.politics.joined)data.party=0;
+  }
   if(data.month>=49&&data.politics.ticket===null&&!data.decision)
-    data.politics.ticket=data.party>=modes[data.mode].ticket;
+    data.politics.ticket=!independent(data)&&data.party>=modes[data.mode].ticket;
   if(data.sites.every(jobs=>jobs.length===issues.length))return data;
   if(!data.sites.every(jobs=>jobs.length===4))return newTerm();
   const expanded=newTerm();
@@ -151,7 +161,6 @@ function election(s){
 }
 function logNews(s,message){
   s.history.unshift({month:s.month,text:message});
-
 }
 function canWork(s,job){
   return !s.busy&&!s.decision&&!needsManifesto(s)&&s.month<term&&openIssue(job);
@@ -166,17 +175,20 @@ function work(s,type,option){
     s.politics.paper++;
     remember(s,s.site,type);
     s.integrity=clamp(s.integrity-5);
-    s.party=clamp(s.party+3);
+    changeSupport(s,independent(s)?-3:3);
     logNews(s,label+'File closed. The inspector will return in two months.');
   }else{
     const price=option?contractPrice(s,type):issues[type][4];
-    if(s.cash<price)return false;
+    if(s.cash<price||(option===1&&permitDelayed(s,type)))return false;
     s.cash-=price;
-    job.life=option?modes[s.mode].life:5;
+    job.life=option?repairLife:5;
     job.lasting=option===1;
     job.repairs++;
     job.sign=false;
-    if(option)s.politics.repairs++;
+    if(option){
+      s.politics.repairs++;
+      if(independent(s))changeSupport(s,1);
+    }
     job.banner=false;
     s.busy=true;
     logNews(s,label+issues[type][2+option]+' · ₹'+price+'L spent.');
@@ -185,11 +197,12 @@ function work(s,type,option){
   return true;
 }
 function decide(s,index){
-  const choice=s.decision&&motions[s.decision.card][2][index];
+  const motion=s.decision&&motionFor(s,s.decision.card);
+  const choice=motion&&motion[2][index];
   if(!choice||s.cash+choice[1]<0)return false;
   const {site,card}=s.decision;
-  politicalEffect(s,site,choice);
-  logNews(s,cast[motions[card][3]][0]+' · '+choice[0]+' · '+districts[site][0]+' · ₹'+choice[1]+'L'+(choice[5]?' · '+effects[choice[5]]:''));
+  politicalEffect(s,site,careerChoice(s,choice,card));
+  logNews(s,cast[motion[3]][0]+' · '+choice[0]+' · '+districts[site][0]+' · ₹'+choice[1]+'L'+(choice[5]?' · '+effects[choice[5]]:''));
   s.decision=null;
   if(s.month>=49&&s.politics.ticket===null)s.politics.ticket=nomination(s).ticket;
   return true;
@@ -222,7 +235,7 @@ function advance(s){
   if(s.month===term)return true;
   s.cash+=modes[s.mode].grant;
   if(s.month%12===9)logNews(s,'Monsoon begins. Unprotected roads and drains wear faster through December.');
-  const card=extraVotes[s.month]??(s.month%4===1?Math.floor(s.month/4):null);
+  const card=careerVotes[s.month]??extraVotes[s.month]??(s.month%4===1?Math.floor(s.month/4):null);
   if(card!==null)s.decision={card,site:s.site};
   return true;
 }

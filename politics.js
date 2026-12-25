@@ -61,8 +61,9 @@ const motions=[
 const extraVotes={10:15,14:16,23:17,35:18,56:19,59:20};
 const promises=['Smooth roads','Clear footpaths','Safe crossings','Working drains','Lit streets','Waste collection','Bus shelters','Covered manholes','Debris removal','Accessible ramps','Traffic calming','Reliable water'];
 const parties=['People’s Progress Collective','Urban Renewal Front','Citizens’ Welfare Alliance','Tomorrow Movement','Independent Residents Forum'];
-function newPolitics(){
-  return {media:50,goodwill:50,ticket:null,pledges:[],scandals:0,blacklisted:false,
+function newPolitics(mode){
+  return {volunteers:15,joined:false,outreach:0,fundMonth:-3,symbol:'Tiffin Box',
+    media:50,goodwill:modes[mode].goodwill,ticket:null,pledges:[],scandals:0,blacklisted:false,
     headlines:[],events:[],badges:[],failures:[],terms:1,previous:null,
     paper:0,repairs:0,routes:0,ribbons:0,transfers:0,controversies:0,smooth:0,call:-1};
 }
@@ -76,6 +77,7 @@ function publish(s,choices){
   return true;
 }
 function nomination(s){
+  if(independent(s))return {score:null,ticket:false};
   const p=s.politics;
   const popularity=Math.round(districts.reduce((sum,_,i)=>sum+neighbourhood(s,i),0)/5);
   const score=s.party+Math.round((popularity-50)/5+(s.integrity-60)/6)+
@@ -94,7 +96,7 @@ function rival(s,site){
     ['Local strongman',parties[1],!s.sites[site][districts[site][3]].life?4:0,'They forgot our priority. We remember.'],
     ['Independent',parties[4],s.integrity<55||p.scandals?4:0,'Ask for the invoices before you vote.'],
     ['Celebrity','Dinesh Live',p.media<45?3:0,'My drone has seen more of this ward than the councillor.'],
-    ['Your own deputy','Iniyan’s campaign',s.party<45?3:0,'I know the ward. I wrote the speeches.']
+    ['Your own deputy','Iniyan’s campaign',supportLevel(s)<45?3:0,'I know the ward. I wrote the speeches.']
   ];
   const [name,group,penalty,quote]=attacks[(site+p.terms-1)%attacks.length];
   const memory=old?'Year '+(Math.floor(old.month/12)+1)+' · '+issues[old.type][0]+' on '+streetName(site,old.type)+'.':'';
@@ -104,13 +106,14 @@ function countVotes(s){
   const p=s.politics;
   const {ticket}=nomination(s);
   const kept=p.pledges.filter(i=>fulfilled(s,i)>=3).length;
+  const campaign=independent(s)?campaignReach(s):ticket?0:-6;
   const pledgeScore=p.pledges.length?kept*2-5:0;
   const rows=districts.map((d,i)=>{
     const approval=neighbourhood(s,i);
     const turnout=clamp(52+Math.round(trackRecord(s,i)/4)+i*2);
     const opposition=rival(s,i);
     const votes=d[4]*10*turnout;
-    const share=clamp(approval+pledgeScore-(ticket?0:6)-(s.month>=49?opposition.loss:0));
+    const share=clamp(approval+pledgeScore+campaign-(s.month>=49?opposition.loss:0));
     return {approval,turnout,opposition,votes,share};
   });
   const total=rows.reduce((n,r)=>n+r.votes,0);
@@ -119,6 +122,7 @@ function countVotes(s){
   return {rows,ticket,poll,support:Math.round(average('approval')),kept,win:poll>50};
 }
 const effects={
+ join:'Ticket guaranteed · volunteer campaign ends',
  banner:'Blocks footpath',flags:'Party flags',ribbon:'Inauguration',vip:'Repairs local road',roads:'Patches ward roads',
  clean:'Clears ward rubbish',protest:'Street protest',review:'Exposes suspect deals',deal:'Audit risk',cover:'Fixes manhole',
  tv:'TV crew',blame:'TV crew',bus:'Adds a shelter',transfer:'Engineer transferred',credit:'Rival banners',
@@ -141,7 +145,12 @@ function politicalEffect(s,site,choice){
   const p=s.politics;
   s.cash+=cash;
   s.trust=clamp(s.trust+trust,-18,10);
-  s.party=clamp(s.party+party);
+  changeSupport(s,party);
+  if(effect==='join'){
+    p.joined=true;
+    p.ticket=true;
+    s.party=50;
+  }
   s.integrity=clamp(s.integrity+integrity);
   p.media=clamp(p.media+media);
   p.goodwill=clamp(p.goodwill+goodwill);
@@ -180,7 +189,7 @@ function callContact(s,i){
   const call=calls[i],p=s.politics;
   if(!call||p.call===s.month||s.decision||needsManifesto(s)||s.month>=term||s.cash+call[2]<0||
     (i===0&&s.sites[s.site][1].banner)||(i===1&&(p.blacklisted||s.sites[s.site][0].life)))return false;
-  politicalEffect(s,s.site,call.slice(1));
+  politicalEffect(s,s.site,careerChoice(s,call.slice(1)));
   p.call=s.month;
   logNews(s,cast[call[0]][0]+' · '+call[1]+' in '+districts[s.site][0]+' · ₹'+(-call[2])+'L.');
   return true;
@@ -194,10 +203,10 @@ function handleBanner(s,action){
     job.ignored=true;
   }else{
     if(action==='move')s.cash--;
-    else s.party=clamp(s.party-8);
+    else changeSupport(s,independent(s)?2:-8);
     Object.assign(job,{banner:false,life:job.covered||0,covered:0,ignored:false});
   }
-  logNews(s,'Flex Babu · '+({remove:'Cutout removed. Party −8.',move:'Moved to private land for ₹1L.',ignore:'Banner stays. Safety −5.'})[action]);
+  logNews(s,'Flex Babu · '+({remove:independent(s)?'Cutout removed. Volunteers +2.':'Cutout removed. Party −8.',move:'Moved to private land for ₹1L.',ignore:'Banner stays. Safety −5.'})[action]);
   return true;
 }
 function award(s,title){
@@ -232,11 +241,11 @@ function audit(s){
   const loss=min(12,p.scandals*3);
   if(loss){
     p.media=clamp(p.media-loss);
-    s.party=clamp(s.party-loss);
+    changeSupport(s,-loss);
     p.blacklisted=true;
     p.scandals=0;
     p.controversies++;
-    logNews(s,'RTI Ravi publishes the bids. Kandasamy blacklisted. Media and party −'+loss+' each.');
+    logNews(s,'RTI Ravi publishes the bids. Kandasamy blacklisted. Media and '+supportLabel(s).toLowerCase()+' −'+loss+' each.');
   }else logNews(s,'Annual audit · No outstanding tender complaints.');
 }
 function politicalMonth(s){
