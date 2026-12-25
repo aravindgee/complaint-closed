@@ -191,7 +191,7 @@ function callContact(s,i){
     (i===0&&s.sites[s.site][1].banner)||(i===1&&(p.blacklisted||s.sites[s.site][0].life)))return false;
   politicalEffect(s,s.site,careerChoice(s,call.slice(1)));
   p.call=s.month;
-  logNews(s,cast[call[0]][0]+' · '+call[1]+' in '+districts[s.site][0]+' · ₹'+(-call[2])+'L.');
+  logNews(s,cast[call[0]][0]+' · '+call[1]+' in '+districts[s.site][0]+' · ₹'+(-call[2])+'L.',i===0?'file-'+s.site+'-1':i===1?'contracts':'call');
   return true;
 }
 function handleBanner(s,action){
@@ -206,7 +206,7 @@ function handleBanner(s,action){
     else changeSupport(s,independent(s)?2:-8);
     Object.assign(job,{banner:false,life:job.covered||0,covered:0,ignored:false});
   }
-  logNews(s,'Flex Babu · '+({remove:independent(s)?'Cutout removed. Volunteers +2.':'Cutout removed. Party −8.',move:'Moved to private land for ₹1L.',ignore:'Banner stays. Safety −5.'})[action]);
+  logNews(s,'Flex Babu · '+({remove:independent(s)?'Cutout removed. Volunteers +2.':'Cutout removed. Party −8.',move:'Moved to private land for ₹1L.',ignore:'Banner stays. Safety −5.'})[action],'file-'+s.site+'-1');
   return true;
 }
 function award(s,title){
@@ -245,7 +245,7 @@ function audit(s){
     p.blacklisted=true;
     p.scandals=0;
     p.controversies++;
-    logNews(s,'RTI Ravi publishes the bids. Kandasamy blacklisted. Media and '+supportLabel(s).toLowerCase()+' −'+loss+' each.');
+    logNews(s,'RTI Ravi publishes the bids. Kandasamy blacklisted. Media and '+supportLabel(s).toLowerCase()+' −'+loss+' each.','contracts');
   }else logNews(s,'Annual audit · No outstanding tender complaints.');
 }
 function politicalMonth(s){

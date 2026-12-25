@@ -250,14 +250,15 @@ surface.onpointerup=e=>{
   const point=ray.ray.intersectPlane(new T.Plane(V(0,1,0),0),V());
   if(!point)return;
   let nearest=-1,distance=3;
-  for(const i of locations.keys()){
+  for(const pin of document.querySelectorAll('.marker:not([hidden])')){
+    const i=Number(pin.dataset.file);
     const gap=markerPoint(i).distanceTo(point);
     if(gap<distance){
-      nearest=i;
+      nearest=pin;
       distance=gap;
     }
   }
-  if(nearest>=0)openWork(nearest);
+  if(nearest!==-1)act(nearest.dataset.action);
 };
 surface.onwheel=e=>{
   e.preventDefault();

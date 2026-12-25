@@ -165,8 +165,9 @@ function safety(s,site){
 function election(s){
   return countVotes(s);
 }
-function logNews(s,message){
-  s.history.unshift({month:s.month,text:message});
+function logNews(s,message,topic=''){
+  s.history.unshift({month:s.month,text:message,topic});
+
 }
 function canWork(s,job){
   return !s.busy&&!s.decision&&!needsManifesto(s)&&s.month<term&&openIssue(job);
@@ -175,6 +176,7 @@ function work(s,type,option){
   const job=s.sites[s.site][type];
   if(!canWork(s,job)||![0,1,2].includes(option))return false;
   if((type===3&&streetEvent(s,'delay'))||(job.banner&&option!==2))return false;
+  const topic='file-'+s.site+'-'+type;
   const label=streetName(s.site,type)+' · ';
   if(option===2){
     job.closed=2;
@@ -182,7 +184,7 @@ function work(s,type,option){
     remember(s,s.site,type);
     s.integrity=clamp(s.integrity-5);
     changeSupport(s,independent(s)?-3:3);
-    logNews(s,label+'File closed. The inspector will return in two months.');
+    logNews(s,label+'File closed. The inspector will return in two months.',topic);
   }else{
     const price=option?contractPrice(s,type):issues[type][4];
     if(s.cash<price||(option===1&&permitDelayed(s,type)))return false;
@@ -197,7 +199,7 @@ function work(s,type,option){
     }
     job.banner=false;
     s.busy=true;
-    logNews(s,label+issues[type][2+option]+' · ₹'+price+'L spent.');
+    logNews(s,label+issues[type][2+option]+' · ₹'+price+'L spent.',topic);
   }
   checkBadges(s);
   return true;
@@ -208,13 +210,15 @@ function decide(s,index){
   if(!choice||s.cash+choice[1]<0)return false;
   const {site,card}=s.decision;
   politicalEffect(s,site,careerChoice(s,choice,card));
-  logNews(s,cast[motion[3]][0]+' · '+choice[0]+' · '+districts[site][0]+' · ₹'+choice[1]+'L'+(choice[5]?' · '+effects[choice[5]]:''));
+  const topic=choice[5]==='banner'?'file-'+site+'-1':choice[5]==='deal'||choice[5]==='short'?'contracts':'council';
+  logNews(s,cast[motion[3]][0]+' · '+choice[0]+' · '+districts[site][0]+' · ₹'+choice[1]+'L'+(choice[5]?' · '+effects[choice[5]]:''),topic);
   s.decision=null;
   if(s.month>=49&&s.politics.ticket===null)s.politics.ticket=nomination(s).ticket;
   return true;
 }
 function advance(s){
   if(s.month>=term||s.decision||needsManifesto(s))return false;
+  recordProgress(s);
   s.sites.forEach((_,site)=>s.record[site]+=streetScore(s,site));
   s.month++;
   s.busy=false;
@@ -226,7 +230,7 @@ function advance(s){
         if(--job.closed===0){
           job.reported=true;
           s.trust=max(-18,s.trust-2);
-          logNews(s,streetName(site,type)+' · '+residents[job.person][0]+' reopened the file. Trust −2.');
+          logNews(s,streetName(site,type)+' · '+residents[job.person][0]+' reopened the file. Trust −2.','file-'+site+'-'+type);
         }
       }else if(job.life){
         let wear=1;
@@ -235,16 +239,17 @@ function advance(s){
         const change=communityWear(s,site,type);
         if(change)logNews(s,streetName(site,type)+' · '+issues[type][0]+(change>0?' · Street obstruction added one point of wear.':' · Neighbours prevented one point of wear.'));
         job.life=max(0,job.life-wear-change);
-        if(!job.life)logNews(s,streetName(site,type)+' · '+issues[type][0]+' reported again.');
+        if(!job.life)logNews(s,streetName(site,type)+' · '+issues[type][0]+' reported again.','file-'+site+'-'+type);
       }
     });
   });
   if(s.month%3===0&&s.month<term)s.community.responses.fill(null);
   politicalMonth(s);
-  if(s.month===term)return true;
+  if(s.month===term){recordRollover(s);return true;}
   s.cash+=modes[s.mode].grant;
   if(s.month%12===9)logNews(s,'Monsoon begins. Unprotected roads and drains wear faster through December.');
-  const card=careerVotes[s.month]??extraVotes[s.month]??(s.month%4===1?Math.floor(s.month/4):null);
+  const card=scheduledVote(s.month);
   if(card!==null)s.decision={card,site:s.site};
+  recordRollover(s);
   return true;
 }

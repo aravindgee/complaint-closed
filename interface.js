@@ -1,4 +1,5 @@
 const drawings={
+  layers:'<path fill="#6abeac" d="M3 30l21 11 21-11-21-11Z"/><path fill="#ffb650" d="M3 22l21 11 21-11-21-11Z"/><path fill="#ffefba" d="M3 14l21 11 21-11L24 3Z"/>',
   folder:'<path fill="#ffbf30" d="M2 9h17l5 6h21v27H2Z"/><path fill="#fff9dd" d="M9 6h29v29H9z"/><path fill="#ffc138" d="M2 18h44l-4 24H6Z"/><path stroke-width="5" d="m15 29 6 6 12-12"/>',
   cash:'<path fill="#47be8e" d="M3 8h42v31H3z"/><path fill="#b2e897" d="M8 12h32v22H8z"/><circle r="9" cx="24" cy="23" fill="#fff3b4"/><path d="M21 19h7m-7 3h7m-5-3q6 6-2 6l5 4"/>',
   poll:'<path fill="#f27c59" d="M24 42C-16 16 12-4 24 13 36-4 64 16 24 42Z"/><path d="M9 24h10l4-7 4 13 3-6h10" stroke="#fff6d8"/>',
@@ -55,53 +56,6 @@ function quote(job){
   if(job.reported&&!job.repairs)return 'I’ve reopened it. I can still see it from here.';
   return job.repairs?person[4]:person[2];
 }
-function renderDesk(){
-  const result=election(state);
-  const stats=[['cash','Budget','₹'+state.cash+'L','budget'],['poll','Approval',result.support+'%','election'],['files','Open files',activeJobs(state),'sites']];
-  $('#stats').innerHTML=stats.map(([key,label,value,page])=>'<button class="metric" data-action="'+page+'">'+icon(key)+'<span><small>'+label+'</small><b>'+value+'</b></span></button>').join('');
-  const last=state.month===term;
-  const title=last?'Results':state.decision?'Vote now':needsManifesto(state)?'Manifesto':'Next month';
-  $('#calendar').innerHTML='<div><small>'+(last?'Election':dateLabel(state.month))+'</small><b>'+(last?result.poll+'%':state.busy?'Crew busy':'Crew ready')+'</b></div><button class="next" data-action="next">'+title+icon('right')+'</button>';
-  $('#location').innerHTML=button('prev','left','Previous neighbourhood')+'<button data-action="sites">'+currentSite()+icon('down')+'</button>'+button('forward','right','Next neighbourhood');
-  const jobs=state.sites[state.site];
-  const priority=districts[state.site][3];
-  const first=jobs.findIndex(openIssue);
-  const type=openIssue(jobs[priority])||first<0?priority:first;
-  const job=jobs[type];
-  const voice=$('#quote');
-  voice.dataset.action='job'+type;
-  voice.innerHTML=portrait(job.person,job.life?1:-1)+'<span><small>'+residents[job.person][0]+' · '+residents[job.person][1]+'</small>“'+quote(job)+'”</span>';
-  const local=storyType(state);
-  if(!lesson&&state.month<term&&!job.banner&&!state.community.responses[state.site]){
-    const speakers=localVoices(state.site,local).slice().sort((a,b)=>a-b);
-    const speaker=state.month%2;
-    const person=speakers[speaker];
-    voice.dataset.action='story';
-    voice.innerHTML=portrait(person)+'<span><small>'+residents[person][0]+' · Street voices</small>“'+stories[local].voices[speaker]+'”</span>';
-  }
-  $('#markers').innerHTML=jobs.map((job,i)=>{
-    const kind=job.life?'done':job.closed?'closed':'alert';
-    const label=job.banner?'Party cutout':issues[i][0];
-    const labelShift=local===2&&i===2?' school-gate':'';
-    return '<button class="marker '+kind+labelShift+'" data-action="job'+i+'" aria-label="'+label+' · '+status(job)+'"><span>'+label+'</span><i>'+icon(kind)+'</i></button>';
-  }).join('');
-}
-function updateMarker(){
-  const labels=[];
-  document.querySelectorAll('.marker').forEach((element,i)=>{
-    const p=markerPoint(i).project(camera);
-    const distance=Math.hypot(p.x*innerWidth/innerHeight,p.y);
-    const left=(p.x+1)*innerWidth/2;
-    const top=(1-p.y)*innerHeight/2;
-    const overlaps=labels.some(label=>Math.abs(left-label.left)<121&&Math.abs(top-label.top)<65);
-    const compact=overlaps||distance>.59||(i>=4&&zoom<1.3);
-    if(!compact)labels.push({left,top});
-    element.classList.toggle('compact',compact);
-    element.title=streetName(state.site,i)+' · '+issues[i][0];
-    element.style.left=(p.x+1)*50+'%';
-    element.style.top=(1-p.y)*50+'%';
-  });
-}
 let noticeTimer;
 function toast(message){
   const box=$('#notice');
@@ -111,6 +65,8 @@ function toast(message){
   noticeTimer=setTimeout(()=>box.hidden=true,3200);
 }
 function render(reset=false){
+  recordProgress(state);
+  if(reset)located=-1;
   buildTown(state.site);
   buildRoads();
   renderDesk();
@@ -124,6 +80,7 @@ function render(reset=false){
   if(!saved)toast('Browser storage unavailable. This term lives in this tab.');
 }
 function show(section,title,content){
+  $('#notice').hidden=true;
   $('#content').innerHTML='<button id="close" data-action="close" aria-label="Close">'+icon('close')+'</button><div class="eyebrow">'+section+'</div><h2 id="heading">'+title+'</h2>'+content;
   if(!dialog.open)dialog.showModal();
   dialog.scrollTop=0;
@@ -173,52 +130,35 @@ function files(){
   show(name,place,'<p>'+detail+'</p><div class="summary">Street safety '+risk+'/100 · Approval '+neighbourhood(state,state.site)+'%</div>'+storyLink()+rows+siteButton());
 }
 function sites(){
-  show('Chennai · Five neighbourhoods','The ward','<p>One crew and a shared budget. Select a neighbourhood to visit.</p>'+districts.map(([name,place],i)=>row('site'+i,name+(i===state.site?' · Here':''),place+' · '+state.sites[i].filter(openIssue).length+' open','Safety '+safety(state,i)+'/100')).join(''));
+  show('City · Five neighbourhoods','The ward','<p>One crew and a shared budget. Select a neighbourhood to visit.</p>'+districts.map(([name,place],i)=>row('site'+i,name+(i===state.site?' · Here':''),place+' · '+state.sites[i].filter(openIssue).length+' open','Safety '+safety(state,i)+'/100')).join(''));
 }
 function budget(){
   show('Ward accounts','₹'+state.cash+' lakh available','<p>The ward receives ₹'+modes[state.mode].grant+' lakh each month. One crew can finish one repair each month. Unspent funds carry over.</p><p>Quick fixes last up to 5 months. Lasting repairs can hold for '+repairLife+'. Drains wear faster from October to December, especially in Eri Colony. A clogged drain also damages the road. Lorries accelerate wear in Harbour Street.</p>'+main('files','Review local files'));
 }
 function guide(){
-  show(modes[state.mode].name+' · '+modes[state.mode].title,'Complaint Closed','<p>You’re the new councillor. Keep five neighbourhoods on your side for 60 months and win re-election.</p><p><b>1.</b> Tap a red pin or pedestrian to hear a complaint. Spend your monthly crew on a repair or close the file on paper.</p><p><b>2.</b> Change neighbourhoods at the top. Check Files for local priorities. Open Street voices in People to hear from neighbours and organise a response each quarter. Select Next month to refresh your crew and collect ₹'+modes[state.mode].grant+' lakh.</p><p><b>3.</b> Open People → Political contacts for one call a month. Check Election for your campaign forecast. In year 5 publish five promises and face the opposition.</p><p class="note">Drag to pan · Scroll to zoom · R to rotate · Space for next month · Esc to dismiss</p><p class="note">'+(saved?'Autosaved in this browser.':'Storage unavailable. Keep this tab open.')+' People, neighbourhoods and political events are fictional.</p>'+main('close','Back to the ward')+row('replay','Replay crash course','Practice without changing your save')+row('reset','New term','Choose difficulty'));
-}
-function journal(){
-  const p=state.politics;
-  show('Ward journal','The Madras Murmur','<p class="note">All the news that fits between the advertisements.</p>'+
-    '<div class="summary">'+p.scandals+' disputed contracts · '+p.paper+' paper closures · '+p.repairs+' lasting repairs</div>'+
-    '<h3>Achievements · '+p.badges.length+'/13</h3><p class="note">'+(p.badges.join(' · ')||'Try three VIP routes or six consecutive months without potholes.')+'</p>'+
-    '<h3>Monthly editions &amp; public record</h3>');
-  const entries=[...p.headlines,...state.history].sort((a,b)=>b.month-a.month);
-  if(!entries.length)entries.push({month:0,text:'New councillor inherits sixty open complaints, one crew and a very full inbox.'});
-  for(const entry of entries){
-    const line=document.createElement('p');
-    const date=document.createElement('small');
-    date.textContent=dateLabel(entry.month);
-    if(p.headlines.includes(entry))line.className='headline';
-    line.append(date,entry.text);
-    $('#content').append(line);
-  }
+  show(modes[state.mode].name+' · '+modes[state.mode].title,'Complaint Closed','<p>You’re the new councillor. Keep five neighbourhoods on your side for 60 months and win re-election.</p><p><b>1.</b> Tap a red pin or pedestrian to hear a complaint. Spend your monthly crew on a repair or close the file on paper.</p><p><b>2.</b> Use City to switch neighbourhoods and map layers. Open Inbox for priorities, resident stories and required decisions. Select Next month to refresh your crew and collect ₹'+modes[state.mode].grant+' lakh.</p><p><b>3.</b> Open Career for your forecast, directory and calendar. You have one optional political call and one ward meeting each month. Review changes in Journal. In year 5 publish five promises and face the opposition.</p><p class="note">Drag to pan · Scroll to zoom · R to rotate · Space for next month · Esc to dismiss</p><p class="note">'+(saved?'Autosaved in this browser.':'Storage unavailable. Keep this tab open.')+' People, neighbourhoods and political events are fictional.</p>'+row('motion','Reduced motion','Pause vehicles and walkers',still?'On':'Off')+main('close','Back to the ward')+row('replay','Replay crash course','Practice without changing your save')+row('reset','New term','Choose difficulty'));
 }
 function nextMonth(){
   if(state.month===term)return electionPage();
   if(needsManifesto(state))return manifesto();
-  if(!state.decision){
-    advance(state);
-    render();
-  }
   if(state.decision)return decision();
+  advance(state);
+  located=-1;
+  render();
   if(state.month===term)return counting(0);
-  if(state.history[0]?.month===state.month)toast(state.history[0].text);
+  briefing();
 }
 function visit(id){
   state.site=id;
   render(true);
 }
 const actions={
+  fold:()=>{folded=!folded;tracker()},city,inbox,career,briefing,calendar:calendarPage,voices,politicalMap:plotNotes,motion:motionToggle,
   files,sites,budget,help:guide,next:nextMonth,election:electionPage,
   prev:()=>visit((state.site+4)%5),forward:()=>visit((state.site+1)%5),
-  plus:()=>dolly(1.21),minus:()=>dolly(1/1.21),centre:homeView,
+  plus:()=>dolly(1.21),minus:()=>dolly(1/1.21),centre:()=>{located=-1;homeView();drawPins();updateMarker()},
   rotate:()=>{angle+=pi/2;position()},
-  news:journal,
+  news:()=>journal(),
   story:storyPage,people,politics,manifesto,resume,replay,reset:()=>setup(state.mode),choose:()=>setup(chosenMode),
   guided:()=>start(true),play:()=>start(false)
 };
@@ -238,7 +178,10 @@ function perform(action){
   }
   if(action.startsWith('mode'))return setup(Number(action.slice(4)));
   if(action.startsWith('locate')){
-    focus.copy(markerPoint(Number(action.slice(6))));
+    located=Number(action.slice(6));
+    layer='normal';
+    renderDesk();
+    focus.copy(markerPoint(located));
     zoom=1.95;
     position();
     return;
@@ -252,7 +195,7 @@ function perform(action){
     render();
     if(voted&&needsManifesto(state))return manifesto();
     toast(state.history[0].text);
-  }else campaignAction(action);
+  }else dashboardAction(action);
 }
 document.addEventListener('click',e=>{
   const target=e.target.closest('button[data-action]');
@@ -273,7 +216,7 @@ addEventListener('keydown',e=>{
 });
 $('#logo').innerHTML=icon('folder');
 $('#camera').innerHTML=button('plus','plus','Zoom in')+button('minus','minus','Zoom out')+button('rotate','rotate','Rotate')+button('centre','zoom','Centre view');
-$('nav').innerHTML=[['files','Files'],['map','Sites','sites'],['people','People'],['vote','Election','election'],['news','Journal'],['help','Guide']].map(([key,label,action])=>'<button data-action="'+(action||key)+'">'+(key==='people'?portrait(residents.length,1):icon(key))+label+'</button>').join('');
+$('nav').innerHTML=[['map','City'],['files','Inbox'],['vote','Career'],['news','Journal']].map(([key,label])=>'<button data-action="'+(key==='news'?'news':label.toLowerCase())+'">'+icon(key)+label+'</button>').join('');
 resize();
 render(true);
 addEventListener('resize',()=>{
@@ -286,7 +229,7 @@ function frame(now){
   requestAnimationFrame(frame);
   if(now-lastFrame<30)return;
   if(dialog.open&&lastFrame)return;
-  anim+=min(.12,(now-lastFrame)/1000);
+  if(!still)anim+=min(.12,(now-lastFrame)/1000)*.65;
   lastFrame=now;
   moveStreet(anim);
   renderer.render(scene,camera);

@@ -10,7 +10,7 @@ button:hover:enabled{filter:brightness(1.09)}
 button:focus-visible{outline:3px solid #0088d1;outline-offset:2px}
 button:disabled{opacity:.52;cursor:default}
 svg{display:block;width:1.5em;height:1.5em;flex-shrink:0}
-header,#calendar,#stats,.metric,#brand,#location,nav,#quote,.person,.row{display:flex;align-items:center}
+header,#calendar,#stats,.metric,#brand,#location,nav,.person,.row{display:flex;align-items:center}
 header{position:fixed;left:18px;right:18px;top:14px;gap:16px;justify-content:space-between;pointer-events:none}
 header>*{pointer-events:auto}
 .panel,#brand,#calendar,#stats,#location,.paper,dialog{border:2px solid var(--ink);box-shadow:var(--shadow);background:var(--paper);border-radius:17px}
@@ -48,9 +48,8 @@ small{color:#5b6d70;margin-bottom:3px}
 nav{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);padding:6px 8px;gap:2px}
 nav button{display:grid;justify-items:center;gap:4px;width:83px;font-size:13px;padding:6px 0;border-radius:12px}
 nav svg{width:36px;height:36px}
-#quote{position:fixed;bottom:22px;left:20px;padding:14px;gap:12px;width:min(315px,calc(50vw - 260px));text-align:left;font-size:14px;line-height:1.34;font-weight:600}
-#quote small,.person small,.eyebrow{color:var(--teal)}
-#quote svg,.person svg{border-radius:50%;width:58px;height:58px;border:2px solid var(--ink)}
+.person small,.eyebrow{color:var(--teal)}
+.person svg{border-radius:50%;width:58px;height:58px;border:2px solid var(--ink)}
 #notice,#error{position:fixed;top:155px;left:50%;transform:translateX(-50%);background:var(--navy);color:white;border-radius:12px;box-shadow:var(--shadow);padding:12px 16px;font-weight:bold;text-align:center}
 #notice{pointer-events:none}
 dialog{padding:0;color:inherit;width:min(466px,94vw);max-height:90dvh;overflow:auto;overscroll-behavior:contain}
@@ -69,8 +68,6 @@ p{line-height:1.46;margin:10px 0;font-weight:500}
 .main{width:100%;margin-top:14px}
 .summary{background:var(--navy);color:var(--paper);border-radius:10px;padding:12px 14px;margin-top:13px;font-weight:700;font-size:14px;line-height:1.55}
 @media(max-width:1080px){
- #quote{width:213px;padding:10px;font-size:12px;gap:7px}
- #quote svg{width:37px;height:37px}
  #brand svg{width:33px;height:38px}
  #brand b{font-size:15px}#brand em{font-size:20px}
  #calendar{gap:8px;padding:5px 6px 5px 11px}
@@ -81,7 +78,7 @@ p{line-height:1.46;margin:10px 0;font-weight:500}
  header{gap:6px;left:10px;right:10px}
 }
 @media(max-width:910px){
- #quote{display:none}
+
  #brand b{display:none}#brand{padding:7px}
  .metric svg{display:none}
  nav button{width:72px}
@@ -112,11 +109,11 @@ p{line-height:1.46;margin:10px 0;font-weight:500}
  #content{padding:17px}
 }
 @media(max-height:540px){
- #location{top:77px}#quote{display:none}nav{bottom:9px;padding:2px}nav svg{width:22px;height:22px}
+ #location{top:77px}nav{bottom:9px;padding:2px}nav svg{width:22px;height:22px}
  #camera{bottom:9px}#camera button{width:30px;height:30px}
  .marker span{display:none}
 }
-#close[hidden],.marker.compact span,.learning #quote{display:none}
+#close[hidden],.marker.compact span{display:none}
 .marker.compact i{width:31px;height:31px;box-shadow:inset 0 0 0 2px var(--paper)}
 .marker.compact i svg{width:18px;height:18px}
 .marker.compact:hover span,.marker.highlight span,.marker.compact:focus-visible span{display:block}
@@ -139,7 +136,6 @@ p{line-height:1.46;margin:10px 0;font-weight:500}
 .difficulty span{font-size:13px;line-height:1.45;font-weight:600}
 .difficulty+p{margin:15px 0}
 nav button{width:71px}
-nav [data-action=people] svg{border-radius:50%}
 @media(max-width:1180px){
  #coach:not([hidden]){width:300px;bottom:120px;left:12px}
 }
@@ -180,4 +176,100 @@ nav [data-action=people] svg{border-radius:50%}
 .street-story .faces svg{width:34px;height:34px;border:2px solid var(--paper)}
 .street-story .faces svg+svg{margin-left:-12px;margin-top:10px}
 .street-story>svg{width:18px;height:18px}
-.marker.school-gate span{transform:translateX(48%)}
+
+/* Ward desk */
+:root{--shadow:0 2px 0 #132e3b,0 4px 12px #102d3933}
+#markers{overflow:hidden}
+#calendar .date{text-align:left;line-height:1.18}
+#calendar .date b{font-size:16px}
+#layer{position:fixed;top:96px;right:18px;display:flex;align-items:center;gap:7px;padding:9px 13px;font-size:14px}
+#layer svg{width:22px;height:22px}
+nav{padding:6px;gap:5px}
+nav button{width:82px;font-size:13px}
+nav svg{width:31px;height:31px}
+.attention{position:relative}
+.attention:after{content:"";position:absolute;top:3px;right:18%;width:10px;height:10px;background:var(--gold);border-radius:50%;border:2px solid var(--navy)}
+#tracker{position:fixed;bottom:22px;left:18px;min-width:208px;overflow:hidden}
+#tracker button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 14px;font-size:13px}
+#tracker>button{justify-content:space-between;background:var(--navy);color:white;padding:11px 14px;font-size:15px}
+#tracker small{margin:0 0 0 auto;font-size:10px;letter-spacing:.2px;text-transform:none}
+#tracker .required{background:#ffe3a1}
+#tracker .recap{border-top:1px solid #dbcdb2;color:var(--teal);padding:10px 14px}
+#tracker svg{margin-left:auto;width:17px}
+#tracker .tasks button:hover{background:#f8edcc}
+.tick{display:grid;place-items:center;width:15px;height:15px;border-radius:50%;border:1.5px solid #97a5a4;font-size:11px}
+.tick.checked{color:white;border-color:var(--teal);background:var(--teal)}
+.learning #tracker,.learning #layer,.marker[hidden]{display:none}
+.marker.local i{background:#3651a0}
+.marker.compact i{min-width:32px;width:auto;padding:3px;aspect-ratio:1;height:auto}
+.marker.compact i b{transform:rotate(-45deg);font-size:11px;padding:2px 4px}
+.marker.compact i svg{width:18px;height:18px}
+.marker.compact:focus-visible{z-index:6}
+.marker.compact span{position:absolute;bottom:110%;max-width:min(240px,56vw);white-space:normal;width:max-content}
+dialog{width:min(510px,94vw)}
+h3{margin:18px 0 8px;font-size:17px}
+.gauges{margin:12px 0}
+.gauge,.split{display:flex;width:100%;align-items:center;gap:10px;font-size:14px;text-align:left;padding:10px 0;border-bottom:1px solid #dfd7bf}
+.split{justify-content:space-between}
+.gauge span{width:38%}
+.gauge b{min-width:27px;text-align:right}
+.gauge small{width:24px;font-size:13px;text-align:right;color:var(--teal);margin:0;letter-spacing:0}
+.gauge meter{flex:1;min-width:24px;height:16px;accent-color:var(--teal)}
+.gauge meter::-webkit-meter-bar{background:#ede5ce;border:0}
+.gauge meter::-webkit-meter-optimum-value{background:#158670}
+.gauge:hover{color:var(--teal)}
+.forecast,.briefStats{display:flex;justify-content:space-between;align-items:center;background:var(--navy);color:white;padding:13px 17px;width:100%;border-radius:12px;margin:12px 0 8px;text-align:left}
+.forecast strong{font-size:32px;color:var(--gold)}
+.forecast small,.briefStats small{color:#ace6d9;font-size:10px}
+.forecast>span+span{text-align:right;font-size:14px;line-height:1.45}
+.briefStats b{font-size:20px}
+.briefStats span{font-size:13px;margin-left:5px;color:var(--gold);font-weight:800}
+.event{font-size:14px;padding:11px 0;border-bottom:1px solid #dbd2b9;margin:0;line-height:1.5}
+.event small{color:var(--teal)}
+.years,.tabs{display:flex;gap:3px;margin:12px 0}
+.years button,.tabs button,.layerGrid button{flex:1;padding:10px 2px;border-radius:9px;background:#efe7d1;font-size:13px}
+.years small{font-size:10px;letter-spacing:0}
+.years [aria-current],.tabs [aria-pressed=true],.layerGrid [aria-pressed=true]{background:var(--teal);color:white}
+.years [aria-current] small{color:#b0f4e4}
+.layerGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.layerGrid button{display:flex;align-items:center;padding:10px;gap:7px}
+#notice{max-width:440px;font-size:14px}
+@media(max-width:850px){
+ #tracker{min-width:0;bottom:106px;left:10px}
+ #tracker>button{padding:9px 13px;font-size:14px}
+ #tracker .tasks{width:210px}
+ #layer{top:84px;right:9px}
+}
+@media(max-width:680px){
+ #location{left:10px;transform:none}
+ #layer{top:122px;padding:6px 10px;font-size:12px}
+ #layer svg{width:18px;height:18px}
+ #location button:nth-child(2){min-width:118px}
+ #calendar .date b{font-size:13px}
+ #calendar{gap:5px;padding:4px 6px}
+ #tracker{bottom:89px}
+ #camera{bottom:89px}
+ nav{padding:5px;gap:0}
+ nav button{width:25%;font-size:12px}
+ nav svg{width:27px;height:27px}
+ .briefStats{padding:12px}
+ .briefStats b{font-size:17px}
+ .years button,.tabs button{font-size:11px}
+ .layerGrid button{font-size:12px;padding:10px 6px}
+ .gauge{font-size:13px;gap:6px}
+ .marker.compact i{min-width:29px}
+ .learning #coach:not([hidden]){bottom:87px;max-height:34vh;overflow:auto}
+}
+@media(max-width:390px){
+ #layer{max-width:118px;overflow-wrap:anywhere;gap:3px}
+ #location button:nth-child(2){font-size:13px;min-width:94px}
+ #brand svg{display:none}
+ #brand em{font-size:14px}
+ .briefStats small{font-size:9px;letter-spacing:0}
+}
+@media(max-height:540px){
+ #layer,#location{top:68px}
+ #tracker,#camera{bottom:10px}
+ #tracker .tasks{max-height:130px;overflow:auto}
+ #coach:not([hidden]){bottom:85px}
+}

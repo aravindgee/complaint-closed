@@ -6,18 +6,22 @@ Run a fictional Chennai ward for five years. Sixty complaints, five neighbourhoo
 
 Open [index.html](index.html) in a desktop or mobile browser with WebGL 2. It works offline. The game remembers one term in browser storage when available.
 
-- Choose your difficulty and start with the guided crash course or jump straight in. The opening course advances your term. Replay it from **Guide** to practise on a temporary ward.
-- Select a pin or a pedestrian to hear a complaint. **People** lists the ward team and the two residents who speak about each file. Quick fixes last up to five months. A paper closure gets reviewed after two months.
-- Use **Sites** to switch neighbourhoods. Each has nine intersections. Open **Files** and select **Show on map** to find a distant complaint. The budget and crew are shared.
-- Select **Next month** to receive a grant and free up the crew. Resolve council votes to keep time moving. October through December bring extra wear.
-- Open **People → Political contacts** to use one call per month without consuming the repair crew. Media affects approval. Goodwill of 65 or more lowers lasting repair costs by ₹1 lakh. Below 35, costs rise by ₹1 lakh. Suspect contracts can trigger blacklisting and support losses at audit.
-- Open **Journal** to review spending, audits and achievements. **Election** shows the current forecast, opposition attacks and neighbourhood results.
-- In February of year five, publish five promises. Keep each service working in at least three neighbourhoods at the election. Each promise kept adds a point and each one broken costs a point. Win over 50% of the vote weighted by population and turnout after 60 months. A win unlocks a fresh term with selected career statistics carried forward.
-- Drag to pan, scroll to zoom, and press R to rotate. Use **Guide** to restart.
+Choose your difficulty and start with the guided crash course or jump straight in. The opening course advances your term. Select the logo to replay it on a temporary ward or start a new term.
+
+- **City** lets you change neighbourhoods, switch map layers or pause traffic and pedestrians with Reduced motion. The normal map highlights three urgent files. Zoom in to see more. Drag to pan, scroll to zoom and press R to rotate.
+- **Inbox** lists required decisions, local priorities and resident stories. Select a pin or a pedestrian to hear a complaint. Use **All local files → Show on map** to locate a distant complaint. Quick fixes last up to five months. A paper closure gets reviewed after two months.
+- **Career** tracks your vote forecast, nomination, yearly objectives and standing. Select a year for its report, a metric to see what changed or **Up next** for the calendar. The **Ward directory** lists officials, political contacts and residents.
+- **Journal** lets you review spending, decisions, audits and achievements. Older saves begin recording monthly comparisons when you first open them in this version.
+
+Expand **This month** to check your crew, political call and ward meeting. Select **Next month** to receive a grant and free up the crew. The monthly briefing shows changes since the previous month began. Select **What changed?** for a breakdown or tap the date to reopen the briefing. Resolve council votes to keep time moving. October through December bring extra wear.
+
+Use **Inbox → Political requests** for one call each month without consuming the repair crew. Media affects approval. Goodwill of 65 or more lowers lasting repair costs by ₹1 lakh. Below 35, costs rise by ₹1 lakh. Suspect contracts can trigger blacklisting and support losses at audit.
+
+In February of year five, publish five promises. Keep each service working in at least three neighbourhoods at the election. Each promise kept adds a point and each one broken costs a point. Win over 50% of the vote weighted by population and turnout after 60 months. A win unlocks a fresh term with selected career statistics carried forward.
 
 ## Street voices
 
-Open **People → Street voices**, **Files**, or the matching complaint to hear two residents describe the same situation. Each neighbourhood gets a different story every quarter. You can use a single free ward meeting per month, fund a response for ₹2 lakh, or let residents continue on their own. A response lasts through the quarter and leaves the crew available.
+Open **Inbox → Community meetings** or the matching complaint to hear two residents describe the same situation. Each neighbourhood gets a different story every quarter. You can use a single free ward meeting per month, fund a response for ₹2 lakh, or let residents continue on their own. A response lasts through the quarter and leaves the crew available.
 
 Neighbours already helping give +2 safety. An obstruction costs 3 safety while the complaint remains unresolved. Meetings and funded responses replace these modifiers with +4 and +6 respectively, capped at 100. At quarter end, neighbours who help prevent one point of wear on the affected repair. An unresolved street obstruction adds one. Civic action alone never closes the repair file.
 
@@ -33,7 +37,7 @@ Every career starts new lasting repairs at 30 points. The monsoon and freight ru
 
 **Political Heir** faces family favours and inherited scandals. **MLA Aspirant** needs to impress party leadership while serving the ward. For both, the ticket score includes party support, approval, integrity, disputed contracts and the last election. Missing the threshold means standing independently with a six-point penalty.
 
-**Independent Candidate** starts with the Tiffin Box symbol. Open Political contacts to canvass or crowdfund. Both use the monthly call. Canvassing costs ₹1 lakh and adds four volunteers and one recognition level, up to three levels. Donations are available every three months and rise with volunteer numbers. A lasting repair gains a volunteer. Closing a file on paper loses three.
+**Independent Candidate** starts with the Tiffin Box symbol. Open **Inbox → Political requests** to canvass or crowdfund. Both use the monthly call. Canvassing costs ₹1 lakh and adds four volunteers and one recognition level, up to three levels. Donations are available every three months and rise with volunteer numbers. A lasting repair gains a volunteer. Closing a file on paper loses three.
 
 Independents start with a campaign adjustment of −12. Recover one point per 15 volunteers, recognition level and local endorsement. Each neighbourhood endorses you while at least three services work, including its priority. Each quarter’s last month delays non-priority lasting work unless the neighbourhood endorses you or goodwill reaches 50. In year five Thalaivar offers a party ticket. Accepting ends the volunteer campaign and costs trust, integrity and media support.
 

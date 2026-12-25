@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 
-const source=['sim.js','politics.js','careers.js','community.js'].map(file=>readFileSync(new URL(file,import.meta.url),'utf8')).join('\n');
-const sim=runInNewContext(source+'\n({advance, decide, election, motions, newTerm, work, activeJobs, term, districts, loadTerm, modes, safety, streetScore, fileNumber, localVoices, needsManifesto, publish, callContact, handleBanner, contractPrice, nextTerm, cast, streetEvent, repairLife, motionFor, nomination, volunteerAction, campaignReach, permitDelayed, endorsed, independent, careerChoice, stories, storyType, localMeeting, storyScore})');
+const source=['sim.js','politics.js','careers.js','community.js','progress.js'].map(file=>readFileSync(new URL(file,import.meta.url),'utf8')).join('\n');
+const sim=runInNewContext(source+'\n({advance, decide, election, motions, newTerm, work, activeJobs, term, districts, loadTerm, modes, safety, streetScore, fileNumber, localVoices, needsManifesto, publish, callContact, handleBanner, contractPrice, nextTerm, cast, streetEvent, repairLife, motionFor, nomination, volunteerAction, campaignReach, permitDelayed, endorsed, independent, careerChoice, stories, storyType, localMeeting, storyScore, calendarEvents, recordProgress, scheduledVote})');
 
 const shopSource=readFileSync(new URL('shops.js',import.meta.url),'utf8');
 const {shopNames,shopPicker}=runInNewContext(shopSource+'\n({shopNames,shopPicker})',{rand:()=>.5});
@@ -20,6 +20,34 @@ sim.districts.forEach((_,id)=>{
   }
 });
 assert.ok(shopNames[0].includes('ANBU STORES'));
+
+const tracked=sim.newTerm();
+sim.recordProgress(tracked);
+const opening=tracked.months[0];
+const initialCash=tracked.cash;
+assert.ok(sim.work(tracked,2,1));
+sim.recordProgress(tracked);
+sim.recordProgress(tracked);
+assert.equal(opening.start.cash,initialCash);
+assert.equal(opening.changes.length,1,'refresh does not duplicate a repair');
+assert.equal(opening.changes[0].delta.cash,tracked.cash-initialCash);
+assert.equal(opening.changes[0].delta.working,1);
+assert.equal(tracked.history[tracked.history.length-opening.changes[0].entry].topic,'file-0-2');
+assert.ok(sim.advance(tracked));
+const feb=tracked.months[1];
+assert.equal(feb.grant,sim.modes[tracked.mode].grant);
+assert.equal(feb.changes[0].automatic,true);
+assert.equal(feb.changes[0].delta.cash,feb.grant);
+assert.equal(feb.start.cash,opening.latest.cash+feb.grant);
+assert.match(sim.calendarEvents(tracked,9).join(),/Monsoon/);
+assert.match(sim.calendarEvents(tracked,12).join(),/Annual audit/);
+assert.match(sim.calendarEvents(sim.newTerm(2),49).join(),/Party offer/);
+assert.match(sim.calendarEvents(tracked,60).join(),/counting day/);
+delete tracked.months;
+const olderTerm=sim.loadTerm(JSON.parse(JSON.stringify(tracked)));
+sim.recordProgress(olderTerm);
+assert.deepEqual(Object.keys(olderTerm.months),['1']);
+assert.equal(olderTerm.months[1].changes.length,0);
 
 const neighbourhood=sim.newTerm();
 const heard=new Set();
@@ -182,6 +210,7 @@ function campaign(repair,mode){
   const s=sim.newTerm(mode);
   let votes=0;
   for(let month=0;month<sim.term;month++){
+    assert.equal(s.decision?.card??null,sim.scheduledVote(month));
     if(s.decision){
       votes++;
       const options=sim.motionFor(s,s.decision.card)[2];
@@ -198,6 +227,9 @@ function campaign(repair,mode){
     assert.ok(s.cash>=0);
   }
   assert.equal(votes,24);
+  assert.equal(Object.keys(s.months).length,sim.term+1);
+  assert.equal(s.months[sim.term].grant,0);
+  assert.equal(s.months[sim.term].start.poll,sim.election(s).poll);
   assert.equal(sim.advance(s),false,'term finished');
   return sim.election(s);
 }
@@ -207,4 +239,4 @@ for(const mode of [0,1,2]){
   assert.equal(result.ticket,mode!==2);
   assert.equal(campaign(false,mode).win,false,'council votes alone cannot win the election');
 }
-console.log('Shop, resident, complaint, crew, council and election checks passed.');
+console.log('Shop, resident, complaint, crew, council, calendar, progress and election checks passed.');

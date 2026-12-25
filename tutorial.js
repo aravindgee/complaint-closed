@@ -4,15 +4,19 @@ let choosing=false;
 let lesson=0;
 const lessons=[
   null,
-  ['job2','Hear Uma’s complaint','Choose the red pin at the unsafe crossing by Anbu School.'],
-  ['work21','Send the crew','Build the raised crossing for ₹11 lakh. It’s a local priority, so it matters more to voters here.'],
-  ['next','Check the crossing','The stripes and signals are in place. Advance one month to free the crew and receive your next grant.'],
-  ['vote','Take a council vote','Flex Babu wants 68 banners. Your vote affects the street, media coverage and campaign support.'],
-  ['sites','Inspect the ward','Open Sites to compare all five neighbourhoods. They share the same budget and crew.'],
-  ['site1','Visit Bazaar Road','Select Bazaar Road. The busy market has narrow streets and its own set of complaints.'],
-  ['files','Find the local priority','Open Files to see all twelve complaints, including those beyond the screen.'],
-  ['job1','Talk to a resident','Open Blocked footpath. A paper closure frees the crew but the resident will reopen the case.'],
-  ['finish','You’re in charge','Use People → Political contacts for one call per month. Check Election for your campaign forecast. Win over half the vote after 60 months.']
+  ['job2','Start at the school','Normal view shows three urgent files. Tap the glowing pin by Anbu School.'],
+  ['work21','Send the crew','Build the raised crossing. That uses this month’s crew. Calls and meetings are optional.'],
+  ['next','End January','Select Next month. The monthly tracker resets and the new grant arrives.'],
+  ['next','Read your briefing','The briefing explains changes since January. Open the required council vote.'],
+  ['vote','Take the vote','Choose any response. Flex Babu’s banners can obstruct a footpath.'],
+  ['city','Explore the city','Open City to see map layers and change neighbourhoods.'],
+  ['sites','Compare neighbourhoods','Select Change neighbourhood. The five areas share one budget.'],
+  ['site1','Visit Bazaar Road','Select Bazaar Road to see the market.'],
+  ['inbox','Open your inbox','Review the local priorities and this quarter’s street voices.'],
+  ['job1','Check the footpath','Open the footpath complaint to hear what residents say.'],
+  ['close','Return to the city','Close this file. You can return through Inbox at any time.'],
+  ['career','Check your progress','Open Career to see your forecast and five-year timeline.'],
+  ['finish','You’re in charge','Tap a metric for details. Journal keeps your decisions and their consequences. Win over 50% after 60 months.']
 ];
 function setup(mode=1){
   choosing=true;
@@ -39,17 +43,18 @@ function start(guided){
   choosing=false;
   hasTerm=true;
   draft=[];
+  layer='normal';
   state=newTerm(chosenMode);
   render(true);
-  if(guided)teach(1);
+  if(guided)teach(1);else briefing();
 }
 function resume(){
   choosing=false;
-  if(state.decision)decision();
-  else if(state.month>=term)electionPage();
+  if(state.month>=term)electionPage();else briefing();
 }
 function replay(){
   practice=state;
+  layer='normal';
   state=newTerm(state.mode);
   render(true);
   teach(1);
@@ -73,7 +78,7 @@ function teach(step){
     for(const el of dialog.querySelectorAll('button')){
       el.disabled=el.disabled||!permitted(el.dataset.action);
     }
-    $('#close').hidden=true;
+    $('#close').hidden=action!=='close';
   }else{
     const coach=$('#coach');
     coach.innerHTML=portrait(residents.length)+'<div>'+html+'</div>';
@@ -81,7 +86,7 @@ function teach(step){
   }
   const area=dialog.open?dialog:document;
   for(const el of area.querySelectorAll('button[data-action]')){
-    if(el.dataset.action.startsWith(action))el.classList.add('highlight');
+    if(permitted(el.dataset.action)&&el.dataset.action!=='skip')el.classList.add('highlight');
   }
 }
 function permitted(action){
