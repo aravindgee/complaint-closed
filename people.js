@@ -40,6 +40,48 @@ function people(){
     return '<button class="row" data-action="job'+i+'">'+portrait(first,job.life?1:-1)+
       '<span>'+residents[first][0]+' &amp; '+residents[second][0]+'<span>'+streetName(state.site,i)+' · '+issues[i][0]+'</span></span>'+icon('right')+'</button>';
   }).join('');
-  show('Ward directory','People',row('politics','Political contacts','Meet all 11 · Call in a favour',icon('right'))+'<h3>Ward team</h3>'+officials.map((_,id)=>staffCard(id)).join('')+
+  show('Ward directory','People',storyLink()+row('politics','Political contacts','Meet all 11 · Call in a favour',icon('right'))+'<h3>Ward team</h3>'+officials.map((_,id)=>staffCard(id)).join('')+
     '<h3>'+currentSite()+'</h3>'+neighbours);
+}
+
+function storyLink(){
+  const type=storyType(state),story=stories[type];
+  const [a,b]=localVoices(state.site,type);
+  const action=state.community.responses[state.site];
+  return '<button class="row street-story" data-action="story"><span class="faces">'+
+    portrait(a)+portrait(b)+'</span><span><small>'+(action?'Neighbours in action':'Street voices')+'</small>'+
+    story.title+'<span>'+streetName(state.site,type)+' · '+(action?'Agreed':story.help?'Helping out':'In the way')+'</span></span>'+icon('right')+'</button>';
+}
+function storyPage(){
+  const type=storyType(state),story=stories[type],c=state.community;
+  const action=c.responses[state.site];
+  const job=state.sites[state.site][type];
+  const voices=localVoices(state.site,type).slice().sort((a,b)=>a-b);
+  const neighbours=voices.map((id,i)=>'<div class="person">'+portrait(id)+'<div><small>'+
+    residents[id][0]+' · '+residents[id][1]+'</small><p>“'+story.voices[i]+'”</p></div></div>').join('');
+  const score=storyScore(state,state.site);
+  const ended=state.month===term;
+  const impact=job.life&&score<0?'Repair offsets the safety risk':'Safety '+(score>0?'+':'')+score;
+  let html=neighbours+'<div class="summary">'+impact+' · '+(ended?'Term complete':
+    (score>0?'Prevents':'Adds')+' one wear point at quarter end if repaired')+'</div>';
+  if(action)html+='<p><b>'+story[action]+'</b></p><p>'+storyResult(story,action)+'</p>';
+  else if(!ended){
+    if(state.decision)html+=main('next','Resolve the council vote first');
+    else if(needsManifesto(state))html+=main('manifesto','Publish your manifesto first');
+    else{
+      const busy=c.lastMeeting===state.month;
+      html+='<p class="note">Choose one response this quarter. The new bonus replaces the current effect. Your crew still handles repairs.</p>'+
+        row('neighbours-meet',story.meet,busy?'Meeting used this month':'Safety +4 · One ward meeting per month','Free',busy)+
+        row('neighbours-fund',story.fund,'Safety +6 · No meeting needed','₹2L',state.cash<2);
+    }
+  }
+  show('Street voices · '+currentSite()+' · '+(ended?'Final quarter':'Until '+dateLabel(state.month+2-state.month%3)),story.title,
+    html+row('job'+type,issues[type][0],streetName(state.site,type)+' · '+status(job),icon('right'))+
+      main('locate'+type,'See the street'));
+}
+function respondToStory(action){
+  if(localMeeting(state,action)){
+    render();
+    storyPage();
+  }
 }

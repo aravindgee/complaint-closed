@@ -71,10 +71,19 @@ function renderDesk(){
   const voice=$('#quote');
   voice.dataset.action='job'+type;
   voice.innerHTML=portrait(job.person,job.life?1:-1)+'<span><small>'+residents[job.person][0]+' · '+residents[job.person][1]+'</small>“'+quote(job)+'”</span>';
+  const local=storyType(state);
+  if(!lesson&&state.month<term&&!job.banner&&!state.community.responses[state.site]){
+    const speakers=localVoices(state.site,local).slice().sort((a,b)=>a-b);
+    const speaker=state.month%2;
+    const person=speakers[speaker];
+    voice.dataset.action='story';
+    voice.innerHTML=portrait(person)+'<span><small>'+residents[person][0]+' · Street voices</small>“'+stories[local].voices[speaker]+'”</span>';
+  }
   $('#markers').innerHTML=jobs.map((job,i)=>{
     const kind=job.life?'done':job.closed?'closed':'alert';
     const label=job.banner?'Party cutout':issues[i][0];
-    return '<button class="marker '+kind+'" data-action="job'+i+'" aria-label="'+label+' · '+status(job)+'"><span>'+label+'</span><i>'+icon(kind)+'</i></button>';
+    const labelShift=local===2&&i===2?' school-gate':'';
+    return '<button class="marker '+kind+labelShift+'" data-action="job'+i+'" aria-label="'+label+' · '+status(job)+'"><span>'+label+'</span><i>'+icon(kind)+'</i></button>';
   }).join('');
 }
 function updateMarker(){
@@ -129,6 +138,7 @@ function openWork(type,speaker){
     const other=localVoices(state.site,type).find(person=>person!==job.person);
     html+='<button class="other" data-action="voice-'+type+'-'+other+'">Hear '+residents[other][0]+' · '+residents[other][1]+' →</button>';
   }
+  if(!lesson&&type===storyType(state))html+=storyLink();
   html+='<p><strong>'+status(job)+'</strong> · '+topic+(districts[state.site][3]===type?' · Local priority':'')+'</p>';
   if(state.month===term)html+=main('election','See results');
   else if(state.decision)html+=main('next','Resolve the council vote first');
@@ -160,7 +170,7 @@ function files(){
   const [name,place,detail]=districts[state.site];
   const risk=safety(state,state.site);
   const rows=state.sites[state.site].map((job,i)=>'<button class="row" data-action="job'+i+'">'+portrait(job.person,job.life?1:-1)+'<span>'+issues[i][0]+'<span>'+streetName(state.site,i)+' · '+status(job)+'</span></span>'+icon('right')+'</button>').join('');
-  show(name,place,'<p>'+detail+'</p><div class="summary">Street safety '+risk+'/100 · Approval '+neighbourhood(state,state.site)+'%</div>'+rows+siteButton());
+  show(name,place,'<p>'+detail+'</p><div class="summary">Street safety '+risk+'/100 · Approval '+neighbourhood(state,state.site)+'%</div>'+storyLink()+rows+siteButton());
 }
 function sites(){
   show('Chennai · Five neighbourhoods','The ward','<p>One crew and a shared budget. Select a neighbourhood to visit.</p>'+districts.map(([name,place],i)=>row('site'+i,name+(i===state.site?' · Here':''),place+' · '+state.sites[i].filter(openIssue).length+' open','Safety '+safety(state,i)+'/100')).join(''));
@@ -169,7 +179,7 @@ function budget(){
   show('Ward accounts','₹'+state.cash+' lakh available','<p>The ward receives ₹'+modes[state.mode].grant+' lakh each month. One crew can finish one repair each month. Unspent funds carry over.</p><p>Quick fixes last up to 5 months. Lasting repairs can hold for '+repairLife+'. Drains wear faster from October to December, especially in Eri Colony. A clogged drain also damages the road. Lorries accelerate wear in Harbour Street.</p>'+main('files','Review local files'));
 }
 function guide(){
-  show(modes[state.mode].name+' · '+modes[state.mode].title,'Complaint Closed','<p>You’re the new councillor. Keep five neighbourhoods on your side for 60 months and win re-election.</p><p><b>1.</b> Tap a red pin or pedestrian to hear a complaint. Spend your monthly crew on a repair or close the file on paper.</p><p><b>2.</b> Change neighbourhoods at the top. Check Files for local priorities. Select Next month to refresh your crew and collect ₹'+modes[state.mode].grant+' lakh.</p><p><b>3.</b> Open People → Political contacts for one call a month. Check Election for your campaign forecast. In year 5 publish five promises and face the opposition.</p><p class="note">Drag to pan · Scroll to zoom · R to rotate · Space for next month · Esc to dismiss</p><p class="note">'+(saved?'Autosaved in this browser.':'Storage unavailable. Keep this tab open.')+' People, neighbourhoods and political events are fictional.</p>'+main('close','Back to the ward')+row('replay','Replay crash course','Practice without changing your save')+row('reset','New term','Choose difficulty'));
+  show(modes[state.mode].name+' · '+modes[state.mode].title,'Complaint Closed','<p>You’re the new councillor. Keep five neighbourhoods on your side for 60 months and win re-election.</p><p><b>1.</b> Tap a red pin or pedestrian to hear a complaint. Spend your monthly crew on a repair or close the file on paper.</p><p><b>2.</b> Change neighbourhoods at the top. Check Files for local priorities. Open Street voices in People to hear from neighbours and organise a response each quarter. Select Next month to refresh your crew and collect ₹'+modes[state.mode].grant+' lakh.</p><p><b>3.</b> Open People → Political contacts for one call a month. Check Election for your campaign forecast. In year 5 publish five promises and face the opposition.</p><p class="note">Drag to pan · Scroll to zoom · R to rotate · Space for next month · Esc to dismiss</p><p class="note">'+(saved?'Autosaved in this browser.':'Storage unavailable. Keep this tab open.')+' People, neighbourhoods and political events are fictional.</p>'+main('close','Back to the ward')+row('replay','Replay crash course','Practice without changing your save')+row('reset','New term','Choose difficulty'));
 }
 function journal(){
   const p=state.politics;
@@ -209,7 +219,7 @@ const actions={
   plus:()=>dolly(1.21),minus:()=>dolly(1/1.21),centre:homeView,
   rotate:()=>{angle+=pi/2;position()},
   news:journal,
-  people,politics,manifesto,resume,replay,reset:()=>setup(state.mode),choose:()=>setup(chosenMode),
+  story:storyPage,people,politics,manifesto,resume,replay,reset:()=>setup(state.mode),choose:()=>setup(chosenMode),
   guided:()=>start(true),play:()=>start(false)
 };
 function act(action){
@@ -220,6 +230,7 @@ function act(action){
 }
 function perform(action){
   if(dialog.open)dialog.close();
+  if(action.startsWith('neighbours-'))return respondToStory(action.slice(11));
   if(action==='skip')return skipTutorial();
   if(action.startsWith('voice-')){
     const [,file,person]=action.split('-');

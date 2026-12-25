@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 
-const source=['sim.js','politics.js','careers.js'].map(file=>readFileSync(new URL(file,import.meta.url),'utf8')).join('\n');
-const sim=runInNewContext(source+'\n({advance, decide, election, motions, newTerm, work, activeJobs, term, districts, loadTerm, modes, safety, streetScore, fileNumber, localVoices, needsManifesto, publish, callContact, handleBanner, contractPrice, nextTerm, cast, streetEvent, repairLife, motionFor, nomination, volunteerAction, campaignReach, permitDelayed, endorsed, independent, careerChoice})');
+const source=['sim.js','politics.js','careers.js','community.js'].map(file=>readFileSync(new URL(file,import.meta.url),'utf8')).join('\n');
+const sim=runInNewContext(source+'\n({advance, decide, election, motions, newTerm, work, activeJobs, term, districts, loadTerm, modes, safety, streetScore, fileNumber, localVoices, needsManifesto, publish, callContact, handleBanner, contractPrice, nextTerm, cast, streetEvent, repairLife, motionFor, nomination, volunteerAction, campaignReach, permitDelayed, endorsed, independent, careerChoice, stories, storyType, localMeeting, storyScore})');
 
 const shopSource=readFileSync(new URL('shops.js',import.meta.url),'utf8');
 const {shopNames,shopPicker}=runInNewContext(shopSource+'\n({shopNames,shopPicker})',{rand:()=>.5});
@@ -20,6 +20,58 @@ sim.districts.forEach((_,id)=>{
   }
 });
 assert.ok(shopNames[0].includes('ANBU STORES'));
+
+const neighbourhood=sim.newTerm();
+const heard=new Set();
+for(let month=0;month<36;month+=3){
+  neighbourhood.month=month;
+  const active=sim.districts.map((_,i)=>sim.storyType(neighbourhood,i));
+  assert.equal(new Set(active).size,5);
+  const type=active[0];
+  const story=sim.stories[type];
+  assert.equal(story.voices.length,2);
+  for(const person of sim.localVoices(0,type))heard.add(person);
+}
+assert.equal(heard.size,24);
+
+const local=sim.newTerm();
+const startingSafety=sim.safety(local,0);
+const elsewhere=sim.safety(local,1);
+assert.ok(sim.storyScore(local,0)<0);
+assert.ok(sim.storyScore(local,2)>0);
+assert.ok(sim.localMeeting(local,'meet'));
+assert.ok(sim.safety(local,0)>startingSafety);
+assert.equal(sim.safety(local,1),elsewhere);
+assert.equal(sim.activeJobs(local),60);
+assert.equal(sim.localMeeting(local,'fund'),false);
+local.site=1;
+assert.equal(sim.localMeeting(local,'meet'),false);
+local.cash=1;
+assert.equal(sim.localMeeting(local,'fund'),false);
+local.cash=2;
+assert.ok(sim.localMeeting(local,'fund'));
+assert.equal(local.cash,0);
+assert.equal(local.busy,false);
+const reloaded=sim.loadTerm(JSON.parse(JSON.stringify(local)));
+assert.deepEqual(Array.from(reloaded.community.responses),['meet','fund',null,null,null]);
+delete reloaded.community;
+assert.ok(sim.loadTerm(reloaded).community);
+
+for(const action of ['meet','fund',null]){
+  const s=sim.newTerm();
+  if(action)assert.ok(sim.localMeeting(s,action));
+  assert.ok(sim.work(s,2,1));
+  s.sites[2][3].life=30;
+  sim.advance(s);
+  assert.equal(sim.localMeeting(s,'fund'),false);
+  sim.decide(s,1);
+  sim.advance(s);
+  sim.advance(s);
+  assert.equal(s.sites[0][2].life,action?28:26);
+  assert.equal(s.sites[2][3].life,28,'residents help even without player intervention');
+  assert.ok(s.community.responses.every(r=>r===null));
+  assert.ok(sim.localMeeting(s,'meet'));
+}
 
 const ward=sim.newTerm();
 assert.equal(sim.activeJobs(ward),60);
@@ -155,4 +207,4 @@ for(const mode of [0,1,2]){
   assert.equal(result.ticket,mode!==2);
   assert.equal(campaign(false,mode).win,false,'council votes alone cannot win the election');
 }
-console.log('Shop, complaint, crew, council and election checks passed.');
+console.log('Shop, resident, complaint, crew, council and election checks passed.');

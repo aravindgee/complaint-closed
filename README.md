@@ -15,6 +15,12 @@ Open [index.html](index.html) in a desktop or mobile browser with WebGL 2. It wo
 - In February of year five, publish five promises. Keep each service working in at least three neighbourhoods at the election. Each promise kept adds a point and each one broken costs a point. Win over 50% of the vote weighted by population and turnout after 60 months. A win unlocks a fresh term with selected career statistics carried forward.
 - Drag to pan, scroll to zoom, and press R to rotate. Use **Guide** to restart.
 
+## Street voices
+
+Open **People → Street voices**, **Files**, or the matching complaint to hear two residents describe the same situation. Each neighbourhood gets a different story every quarter. You can use a single free ward meeting per month, fund a response for ₹2 lakh, or let residents continue on their own. A response lasts through the quarter and leaves the crew available.
+
+Neighbours already helping give +2 safety. An obstruction costs 3 safety while the complaint remains unresolved. Meetings and funded responses replace these modifiers with +4 and +6 respectively, capped at 100. At quarter end, neighbours who help prevent one point of wear on the affected repair. An unresolved street obstruction adds one. Civic action alone never closes the repair file.
+
 ## Careers
 
 | Career | Starting cash | Monthly grant | Starting support | Nomination |

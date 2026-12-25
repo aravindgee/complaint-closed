@@ -151,6 +151,7 @@ function buildRoads(){
     const local=anchor.sub(origin).applyAxisAngle(V(0,1,0),yaw-turn(dir));
     const position=markerPoint(i).sub(local);
     const arm=group(streets,position.x,0,position.z,yaw);
+    if(i===storyType(state))residentScene(arm,i,width,cross);
     if(i>=4){
       secondaryIssue(arm,i,jobs[i],width,cross+2.5);
       continue;

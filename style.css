@@ -173,3 +173,11 @@ nav [data-action=people] svg{border-radius:50%}
 .tiffin{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;white-space:nowrap}
 .tiffin svg{width:2em;height:2em}
 .difficulty button{min-width:0;overflow-wrap:anywhere}
+
+.street-story{background:#e1f3e7;border-color:#7cb7a1;gap:12px}
+.street-story small{color:var(--teal);letter-spacing:.8px}
+.street-story .faces{display:flex;flex:none}
+.street-story .faces svg{width:34px;height:34px;border:2px solid var(--paper)}
+.street-story .faces svg+svg{margin-left:-12px;margin-top:10px}
+.street-story>svg{width:18px;height:18px}
+.marker.school-gate span{transform:translateX(48%)}

@@ -135,3 +135,38 @@ function secondaryIssue(g,i,job,w,offset){
     }
   }
 }
+
+function residentScene(arm,type,w,cross){
+  const story=stories[type],response=state.community.responses[state.site];
+  const at=cross+3.45;
+  if(response||story.help){
+    const station=group(arm,w+1.04,0,at,-pi/2);
+    for(const x of [-.68,.68])tube(station,wood,x,1.08,0,.042,1.86);
+    nameboard(station,response==='fund'?story.fundedSign:story.sign,response?'#126654':'#2c648b',1.88,0).scale.set(1.87,.48,.05);
+    if(type===3||type===5){
+      for(const x of [-.38,.38]){
+        box(station,x<0?green:amber,x,.56,0,.52,.76,.4);
+        box(station,slate,x,.96,0,.55,.09,.45);
+      }
+    }
+    if(response==='fund'){
+      for(const x of [-.7,.7])tube(station,lantern,x,2.22,0,.114,.21);
+    }
+    return;
+  }
+  if(state.sites[state.site][type].life)return;
+  const clutter=group(arm,w+.54,0,at);
+  if(type===2||type===10)truck(clutter,0,0,cream,0,0).scale.setScalar(1.45);
+  if(type===9){
+    tube(clutter,clay,0,.51,0,.38,.68,1.18);
+    piece(clutter,ball,leaf,0,1.01,0,.55,.51,.53);
+  }
+  if(type===1||type===8||type===5)for(let j=-1;j<=1;j++){
+    if(type===1){
+      tube(clutter,wood,0,.4,j*.64,.3,.47,1.13,8);
+      for(let n=-1;n<=1;n++)piece(clutter,ball,[cream,red,amber][j+1],n*.18,.73,j*.64,.14,.21,.18);
+    }else if(type===8){
+      for(let n=0;n<4;n++)box(clutter,n%2?iron:clay,0,.25+n*.14,j*.57,.76,.14,.52);
+    }else piece(clutter,ball,j===0?ink:green,0,.52,j*.59,.4,.48,.41);
+  }
+}

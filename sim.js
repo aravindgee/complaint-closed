@@ -93,8 +93,11 @@ function localVoices(site,type){
   const pair=type<4?[type,type+4]:[type+4,type+12];
   return (site+type)%2?pair.reverse():pair;
 }
+function newCommunity(){
+  return {responses:districts.map(()=>null),lastMeeting:-1};
+}
 function newTerm(mode=1){
-  return {politics:newPolitics(mode),mode,month:0,site:0,cash:modes[mode].cash,party:modes[mode].party,integrity:70,trust:0,busy:false,decision:null,
+  return {community:newCommunity(),politics:newPolitics(mode),mode,month:0,site:0,cash:modes[mode].cash,party:modes[mode].party,integrity:70,trust:0,busy:false,decision:null,
     history:[], record:districts.map(()=>0), sites:districts.map((_,site)=>issues.map((_,type)=>({
       life:0,closed:0,repairs:0,reported:false,person:localVoices(site,type)[0],banner:false,lasting:false
     })))};
@@ -103,6 +106,7 @@ function loadTerm(data){
   if(!Number.isInteger(data?.month)||data.sites?.length!==districts.length||
      data.record?.length!==districts.length)return newTerm();
   data.mode??=1;
+  data.community??=newCommunity();
   const legacyHard=data.mode===2&&data.politics?.volunteers===undefined;
   data.politics={...newPolitics(data.mode),...data.politics};
   if(legacyHard){
@@ -154,7 +158,9 @@ function safety(s,site){
   if(!drain.life)risk+=wet?23:8;
   const secondaryRisk=[10,5,5,15,7,8,12,6];
   const other=secondaryRisk.reduce((sum,weight,i)=>sum+(s.sites[site][i+4].life?0:weight),0);
-  return max(0,100-Math.round(.55*risk+.45*other)-(path.ignored?5:0)-(streetEvent(s,'rally',site)?5:0));
+  const local=storyScore(s,site);
+  const modifier=s.sites[site][storyType(s,site)].life?max(0,local):local;
+  return clamp(100+modifier-Math.round(.55*risk+.45*other)-(path.ignored?5:0)-(streetEvent(s,'rally',site)?5:0));
 }
 function election(s){
   return countVotes(s);
@@ -226,11 +232,14 @@ function advance(s){
         let wear=1;
         if(rain&&(type===3||(!jobs[3].life&&type===0)))wear+=site===2?2:1;
         if(site===4&&type===0&&s.month%3===0)wear++;
-        job.life=max(0,job.life-wear);
+        const change=communityWear(s,site,type);
+        if(change)logNews(s,streetName(site,type)+' · '+issues[type][0]+(change>0?' · Street obstruction added one point of wear.':' · Neighbours prevented one point of wear.'));
+        job.life=max(0,job.life-wear-change);
         if(!job.life)logNews(s,streetName(site,type)+' · '+issues[type][0]+' reported again.');
       }
     });
   });
+  if(s.month%3===0&&s.month<term)s.community.responses.fill(null);
   politicalMonth(s);
   if(s.month===term)return true;
   s.cash+=modes[s.mode].grant;

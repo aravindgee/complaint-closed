@@ -93,13 +93,15 @@ function turnAtQuay(vehicle,quay,along){
 function moveStreet(time){
   const plan=plans[state.site];
   const jobs=state.sites[state.site];
+  const story=storyType(state);
+  const clutter=!stories[story].help&&!state.community.responses[state.site]&&!jobs[story].life;
   for(const person of crowd){
     const {x,z,dir,w,cross,speed,phase,side,file}=person.userData;
     const t=time*speed+phase;
     const along=cross+3.55+2.1*Math.sin(t);
-    const blocked=side<0&&[1,5,8].includes(file)&&!jobs[file].life;
+    const blocked=side<0?[1,5,8].includes(file)&&!jobs[file].life:clutter&&file===story;
     const detour=blocked?clamp(min(along-cross-1.45,7.4-along)*1.48,0,1):0;
-    const lateral=side*(w+.54)+detour*.9;
+    const lateral=side*(w+.54-detour*.9);
     person.position.copy(address(dir,lateral,.18-detour*.11,along));
     person.position.x+=x;
     person.position.z+=z;
