@@ -2,8 +2,18 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 
-const source=['sim.js','politics.js','careers.js','community.js','progress.js','quarters.js'].map(file=>readFileSync(new URL(file,import.meta.url),'utf8')).join('\n');
-const sim=runInNewContext(source+'\n({advance, decide, election, motions, newTerm, work, activeJobs, term, districts, loadTerm, modes, safety, streetScore, fileNumber, localVoices, needsManifesto, publish, callContact, handleBanner, contractPrice, nextTerm, cast, streetEvent, repairLife, motionFor, nomination, volunteerAction, campaignReach, permitDelayed, endorsed, independent, careerChoice, stories, storyType, localMeeting, storyScore, calendarEvents, recordProgress, scheduledVote, runPlan, fillPlan, estimatePlan, schedule})');
+const source=['sim.js','politics.js','careers.js','community.js','progress.js','quarters.js','mapLayers.js'].map(file=>readFileSync(new URL(file,import.meta.url),'utf8')).join('\n');
+const sim=runInNewContext(source+'\n({advance, decide, election, motions, newTerm, work, activeJobs, term, districts, loadTerm, modes, safety, streetScore, fileNumber, localVoices, needsManifesto, publish, callContact, handleBanner, contractPrice, nextTerm, cast, streetEvent, repairLife, motionFor, nomination, volunteerAction, campaignReach, permitDelayed, endorsed, independent, careerChoice, stories, storyType, localMeeting, storyScore, calendarEvents, recordProgress, scheduledVote, runPlan, fillPlan, estimatePlan, schedule, condition, riskBand})');
+
+const mapped=sim.newTerm();
+assert.deepEqual([0,1,5,6,30].map(life=>sim.condition({life})),['out','worn','worn','sound','sound']);
+assert.equal(sim.riskBand(mapped,2),'high');
+assert.equal(sim.riskBand(mapped,3),'medium');
+assert.equal(sim.riskBand(mapped,5),'low');
+const dryScore=sim.safety(mapped,0);
+mapped.month=9;
+assert.equal(sim.riskBand(mapped,3),'high');
+assert.ok(sim.safety(mapped,0)<dryScore);
 
 const shopSource=readFileSync(new URL('shops.js',import.meta.url),'utf8');
 const {shopNames,shopPicker}=runInNewContext(shopSource+'\n({shopNames,shopPicker})',{rand:()=>.5});
@@ -323,4 +333,4 @@ for(const mode of [0,1,2]){
   assert.equal(result.ticket,mode!==2);
   assert.equal(campaign(false,mode).win,false,'council votes alone cannot win the election');
 }
-console.log('Shop, resident, complaint, crew, council, calendar, quarter, progress and election checks passed.');
+console.log('Map, shop, resident, complaint, crew, council, calendar, quarter, progress and election checks passed.');

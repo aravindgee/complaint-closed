@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; script-src 'sha256-7BkcVaru9FA3HvSGUaNZssTysdvykuaFoonWkucWerg='; style-src 'sha256-heWQP9gEFUn6LjwM7tKryLTG6jDpNqed5JfW5tt+quw='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; script-src 'sha256-gPvotDXfGs7VJRv0VbFOVAg2Fr1Sacme6v9vegIccew='; style-src 'sha256-wRYgEw79diyTSVpW1F0ZQ2PvYwwDpShTLJmBWTAhIWE='">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxOTM4NDkiLz4KICA8cGF0aCBmaWxsPSIjZWQ5ZTI2IiBkPSJNNyAxOHEwLTQgNC00aDE0bDYgNmgyMXE0IDAgNCA0djI1SDd6Ii8+CiAgPHBhdGggZmlsbD0iI2ZmZmFlOSIgc3Ryb2tlPSIjMTkzODQ5IiBzdHJva2Utd2lkdGg9IjIiIGQ9Im0xNiAxOCAzMy03IDQgMjItMzMgNXoiLz4KICA8cGF0aCBmaWxsPSIjZmZjYjUxIiBzdHJva2U9IiMxOTM4NDkiIHN0cm9rZS13aWR0aD0iMiIgZD0iTTYgMjZoNTJsLTMgMjRxMCAzLTQgM0gxM3EtNCAwLTQtM3oiLz4KICA8cGF0aCBkPSJtMjMgMzkgNiA2IDEzLTEzIiBmaWxsPSJub25lIiBzdHJva2U9IiMxOTM4NDkiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=">
 <title>Complaint Closed · Chennai</title>
 <style>*{box-sizing:border-box}
@@ -270,7 +270,7 @@ h3{margin:18px 0 8px;font-size:17px}
  .learning #coach:not([hidden]){bottom:87px;max-height:34vh;overflow:auto}
 }
 @media(max-width:390px){
- #layer{max-width:118px;overflow-wrap:anywhere;gap:3px}
+ #layer{max-width:131px;gap:3px;white-space:nowrap;padding:7px 8px}
  #location button:nth-child(2){font-size:13px;min-width:94px}
  #brand svg{display:none}
  #brand em{font-size:14px}
@@ -318,10 +318,102 @@ h3{margin:18px 0 8px;font-size:17px}
  #calendar .next{padding:7px 5px}
  #calendar .next svg{display:none}
 }
+
+/* Map overlays share a camera with the street scene. */
+#survey{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+[data-layer=normal] #survey{display:none}
+[data-layer=infrastructure] #city{filter:grayscale(.92) contrast(.88)}
+[data-layer=infrastructure] #survey{background:#032846b8}
+[data-layer=politics] #city{filter:saturate(.28)}
+[data-layer=politics] #survey{background:#341b5999}
+[data-layer=safety] #city{filter:saturate(.25) brightness(.68)}
+[data-layer=complaints] #city{filter:saturate(.62)}
+[data-layer=neighbours] #survey{background:#16423555}
+.routes,.centreLine,.segment{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.routes{stroke:#47c5ed;stroke-opacity:.22;stroke-width:1.05}
+.centreLine{stroke:#75e7ff;stroke-width:.085}
+.nodes{fill:#062d4d;stroke:#98efff;stroke-width:.12}
+.segment{stroke:currentColor;stroke-width:.42}
+[data-layer=politics] .routes{stroke:#f4d997;stroke-opacity:.15;stroke-width:.85}
+[data-layer=politics] .centreLine{stroke:#ffe5aa;stroke-dasharray:.28 .42;stroke-width:.11}
+[data-layer=politics] .nodes{fill:#522c82;stroke:#ffdd90}
+:is(#survey,#markers,#mapKey) .out{color:#ff885e}
+:is(#survey,#markers,#mapKey) .worn{color:#ffdc56}
+:is(#survey,#markers,#mapKey) .sound,.ours{color:#5df1cf}
+:is(#survey,#markers,#mapKey) .high{color:#ff5340}
+:is(#survey,#markers,#mapKey) .medium,.theirs{color:#ffbc5c}
+:is(#survey,#markers,#mapKey) .low{color:#ffed99}
+:is(#survey,#mapKey) .priority{color:#ffce3e}
+:is(#survey,#markers,#mapKey) .review{color:#bea7ff}
+:is(#survey,#markers,#mapKey) .unresolved{color:#ff7664}
+.heat.high{fill:url(#hot-high)}.heat.medium{fill:url(#hot-medium)}.heat.low{fill:url(#hot-low)}
+.perimeter,.voiceRing{fill:none;stroke:currentColor;stroke-width:.12;stroke-dasharray:.42 .24}
+.caseRing{fill:currentColor;fill-opacity:.42;stroke:currentColor;stroke-width:.13}
+.voiceArea{fill:#ffe68f55;stroke:#ffe68f;stroke-width:.12}
+.voiceRing{color:#fff7ce}
+#mapKey:not([hidden]){position:fixed;top:151px;right:18px;display:grid;gap:7px;text-align:left;min-width:188px;padding:11px 14px;background:#173246f5;color:#fffbea;border:2px solid #fff9df;border-radius:14px;box-shadow:var(--shadow);font-size:14px}
+#mapKey strong,#mapKey div,#mapKey span{display:flex;align-items:center;gap:5px}
+#mapKey strong,#mapKey div{justify-content:space-between}
+#mapKey svg{width:15px;height:15px}
+#mapKey div{gap:12px;font-size:12px}
+#mapKey i{width:10px;height:10px;border-radius:3px;background:currentColor}
+[data-layer=politics] #mapKey{background:#312052}
+[data-layer=safety] #mapKey{background:#362929}
+[data-layer=neighbours] #mapKey{background:#095851}
+.marker.compact .service,.marker.compact .hazard,.marker.compact .case,.marker.campaignPin i{transform:none;aspect-ratio:auto;padding:0}
+.marker.compact .service svg,.marker.compact .hazard svg,.marker.compact .case svg,.marker.campaignPin i svg{transform:none}
+.marker.compact .service{font-style:normal;display:flex;gap:6px;padding:5px 7px;background:#0e2941;border:2px solid currentColor;border-radius:9px;box-shadow:0 2px 4px #10253977}
+.marker.compact .service svg{width:20px;height:20px}
+.marker.compact .service b{transform:none;font-size:14px;padding:0}
+.marker.compact .hazard{background:transparent;border:0;box-shadow:none}
+.marker.compact .hazard svg{width:34px;height:34px}
+.marker.compact .hazard.high svg{width:43px;height:43px}
+.marker.compact .case{height:33px;width:33px;background:currentColor;border-radius:8px;box-shadow:none}
+.marker.compact .case svg{color:var(--ink);width:22px;height:22px}
+.marker.compact .case.priority{background:#ffce3e;color:var(--ink);font-size:22px}
+body:not([data-layer=normal]) .marker.compact:not(.resident,.campaignPin){transform:translate(-50%,-50%)}
+.marker.compact.campaignPin{z-index:1;transform:translate(-50%,-50%)}
+.marker.compact.campaignPin i{height:37px;width:37px;background:#633574;border-color:#fff1bb;border-radius:10px;box-shadow:none}
+.marker.compact.campaignPin i svg{width:25px;height:25px}
+.pollDial:not([hidden]){display:grid;position:absolute;place-content:center;justify-items:center;transform:translate(-50%,-50%);width:110px;height:110px;border-radius:50%;color:white;pointer-events:auto;box-shadow:0 3px 10px #24163499}
+.pollDial svg{position:absolute;width:100%;height:100%;z-index:-1}
+.pollDial strong{font-size:26px}
+.pollDial small{font-size:10px;letter-spacing:.55px;color:#f8dbb0}
+.marker.resident .voicePin{display:flex;width:218px;align-items:center;gap:0;background:#fffae9;color:var(--ink);padding:11px;border:2px solid;border-radius:14px;box-shadow:var(--shadow);font-size:14px;margin-bottom:12px}
+.voicePin:after{position:absolute;bottom:3px;left:calc(50% - 8px);width:14px;height:14px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg);background:var(--paper);content:""}
+.voicePin svg{width:38px;height:38px;border:2px solid var(--ink);border-radius:100%}
+.voicePin svg+svg{margin:12px 8px 0 -10px}
+.marker.resident.compact span{display:none}
+@media(max-width:850px){
+ #mapKey:not([hidden]){right:9px;top:138px;font-size:13px;gap:5px}
+}
+@media(max-width:680px){
+ #mapKey:not([hidden]){top:170px;left:50%;right:auto;transform:translateX(-50%);padding:7px 12px;width:max-content;max-width:94vw}
+ #mapKey div{font-size:11px}
+ .marker.compact .service{padding:4px;gap:3px}
+ .marker.compact .service svg{width:16px;height:16px}
+ .marker.compact .service b{font-size:12px}
+ .pollDial:not([hidden]){width:83px;height:83px}
+ .pollDial strong{font-size:21px}
+ .pollDial small{font-size:8px}
+ .marker.compact .hazard svg{width:28px;height:28px}
+ .marker.compact .hazard.high svg{width:34px;height:34px}
+}
+@media(max-height:540px){
+ #mapKey:not([hidden]){top:119px;right:9px;left:auto;transform:none;padding:6px 10px;font-size:12px}
+}
+
+#mapKey .activity{border-top:1px solid #ffffff42;padding-top:6px;max-width:228px;line-height:1.3}
+#mapKey .activity svg{width:19px;height:19px}
+@media(max-width:350px){
+ #layer svg{display:none}
+ #location button:nth-child(2){font-size:12px}
+}
 </style>
 </head>
 <body>
 <canvas id="city" aria-label="Chennai neighbourhood. Drag to pan and scroll to zoom."></canvas>
+<svg id="survey" aria-hidden="true"></svg>
 <div id="markers"></div>
 <header>
   <button id="brand" data-action="help" aria-label="Complaint Closed · Guide and settings"><span id="logo"></span><b>Complaint<br><em>Closed</em></b></button>
@@ -331,6 +423,7 @@ h3{margin:18px 0 8px;font-size:17px}
 <div id="location"></div>
 <div id="camera" class="panel"></div>
 <button id="layer" class="paper" data-action="city" aria-label="Map layers"></button>
+<button id="mapKey" hidden></button>
 <aside id="tracker" class="paper" aria-label="Monthly actions"></aside>
 <nav class="panel" aria-label="Ward desk"></nav>
 <aside id="coach" class="paper" hidden></aside>
@@ -77954,17 +78047,14 @@ function neighbourhood(s,site){
   const delivery=.31*streetScore(s,site)+.28*trackRecord(s,site);
   return clamp(Math.round(27+delivery+s.trust+(s.integrity-60)/6+(s.politics.media-50)/10));
 }
+function safetyWeights(s,site){
+  return [site===3||site===4?25:15,22,30,s.month%12>=9?23:8,10,5,5,15,7,8,12,6];
+}
 function safety(s,site){
-  const [road,path,crossing,drain]=s.sites[site];
-  const wet=s.month%12>=9;
-  const trafficRisk=site===3||site===4?10:0;
-  let risk=0;
-  if(!road.life)risk+=15+trafficRisk;
-  if(!path.life)risk+=22;
-  if(!crossing.life)risk+=30;
-  if(!drain.life)risk+=wet?23:8;
-  const secondaryRisk=[10,5,5,15,7,8,12,6];
-  const other=secondaryRisk.reduce((sum,weight,i)=>sum+(s.sites[site][i+4].life?0:weight),0);
+  const jobs=s.sites[site],path=jobs[1];
+  const weights=safetyWeights(s,site);
+  const risk=weights.slice(0,4).reduce((sum,w,i)=>sum+(jobs[i].life?0:w),0);
+  const other=weights.slice(4).reduce((sum,w,i)=>sum+(jobs[i+4].life?0:w),0);
   const local=storyScore(s,site);
   const modifier=s.sites[site][storyType(s,site)].life?max(0,local):local;
   return clamp(100+modifier-Math.round(.55*risk+.45*other)-(path.ignored?5:0)-(streetEvent(s,'rally',site)?5:0));
@@ -80350,6 +80440,141 @@ function skipTutorial(){
   }
 }
 
+// Survey geometry is drawn in the town's ground plane. Only the projection
+// matrix changes when the camera moves, including on curved and diagonal roads.
+const serviceSymbols=[
+  'M8 3L4 21M16 3l4 18M12 4v3m0 4v3m0 4v3',
+  'M13 5a2 2 0 1 0 0-4 2 2 0 1 0 0 4M5 13l2-4 5-2 3 5 4 1M12 7l-2 7-5 7m5-7 5 2 2 6',
+  'M3 5h18M3 19h18M6 9v6m4-6v6m4-6v6m4-6v6',
+  'M3 5h18v10H3zM7 6v8m5-8v8m5-8v8M3 19q3-2 6 0t6 0 6 0',
+  'M5 21h10m-6 0V8a5 5 0 0 1 10 0M15 8h8m-4 3v2',
+  'M4 6h16M9 5V3h6v2M6 7l1 14h10l1-14M10 10v7m4-7v7',
+  'M4 18V6q0-3 3-3h10q3 0 3 3v12zM4 12h16M7 15h1m8 0h1M7 18v3m10-3v3',
+  'M2 12a10 7 0 1 0 20 0 10 7 0 1 0-20 0M7 11h10M8 14h8',
+  'M2 19l6-9 5 9zM11 11l4-7 7 15h-6',
+  'M3 20h18V7ZM5 13l6-4m-3-1 3 1-1 3',
+  'M3 17a10 10 0 0 1 18 0M12 17l5-9M8 20h8',
+  'M12 2Q4 12 5 15a7 7 0 0 0 14 0Q20 12 12 2ZM9 15q0 2 2 3'
+];
+const symbol=d=>svg('<path d="'+d+'" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',24);
+function riskBand(s,i){
+  const n=safetyWeights(s,s.site)[i]*(i<4 ? .55 : .45);
+  return n>=8?'high':n>=4?'medium':'low';
+}
+const condition=j=>!j.life?'out':j.life<=5?'worn':'sound';
+function groundPath(points){
+  return points.map(([x,z],i)=>{
+    const p=streetPoint(V(x,0,z));
+    return (i?'L':'M')+p.x.toFixed(2)+' '+p.z.toFixed(2);
+  }).join('');
+}
+function traces(){
+  const layout=plans[state.site];
+  let paths='',nodes='';
+  for(const axis of ['x','z']){
+    const alongX=axis==='z';
+    const limit=state.site===4&&alongX?layout.x[2]:50;
+    for(const coord of layout[axis]){
+      const points=[];
+      for(let i=-50;i<=limit;i++)points.push(alongX?[i,coord]:[coord,i]);
+      paths+='<path d="'+groundPath(points)+'"/>';
+    }
+  }
+  for(const x of layout.x)for(const z of layout.z){
+    const p=streetPoint(V(x,0,z));
+    nodes+='<circle cx="'+p.x+'" cy="'+p.z+'" r=".36"/>';
+  }
+  return '<g class="routes">'+paths+'</g><g class="centreLine">'+paths+'</g><g class="nodes">'+nodes+'</g>';
+}
+function infrastructureMark(i,job){
+  const {x,z,dir,cross}=jobPlacement(i);
+  const points=[];
+  for(let offset=cross+.3;offset<cross+5;offset+=.4){
+    const p=address(dir,0,0,offset);
+    points.push([x+p.x,z+p.z]);
+  }
+  return '<path class="segment '+condition(job)+'" d="'+groundPath(points)+'"/>';
+}
+function disc(i,r,cls){
+  const p=markerPoint(i);
+  return '<circle class="'+cls+'" cx="'+p.x+'" cy="'+p.z+'" r="'+r+'"/>';
+}
+function drawSurvey(jobs,local){
+  const overlay=$('#survey'),key=$('#mapKey'),site=state.site;
+  document.body.dataset.layer=layer;
+  key.hidden=layer==='normal';
+  overlay.replaceChildren();
+  if(key.hidden)return;
+  const dot=(kind,text)=>'<span><i class="'+kind+'"></i>'+text+'</span>';
+  function legend(action,stat,detail){
+    key.dataset.action=action;
+    key.innerHTML='<strong>'+stat+' '+icon('right')+'</strong><div>'+detail+'</div>';
+  }
+  let ink='';
+  if(layer==='infrastructure'){
+    ink=traces()+jobs.map((job,i)=>infrastructureMark(i,job)).join('');
+    legend('files',jobs.filter(j=>j.life).length+' / 12 working · Repair points',
+      dot('out','Down')+dot('worn','1–5')+dot('sound','6+'));
+  }else if(layer==='safety'){
+    ink='<defs>'+['high','medium','low'].map(band=>'<radialGradient class="'+band+'" id="hot-'+band+'"><stop stop-color="currentColor" stop-opacity=".95"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>').join('')+'</defs>';
+    jobs.forEach((job,i)=>{
+      if(job.life)return;
+      const band=riskBand(state,i);
+      ink+=disc(i,{high:6,medium:4.2,low:3}[band],'heat '+band)+disc(i,1.8,'perimeter '+band);
+    });
+    legend('files','Street safety '+safety(state,site)+'/100',dot('high','High risk')+dot('medium','Medium')+dot('low','Low'));
+  }else if(layer==='politics'){
+    ink=traces();
+    const race=election(state).rows[site];
+    const activity=state.politics.events.filter(e=>e.site===site).map(e=>effects[e.kind]);
+    if(jobs[1].banner)activity.push('Party cutout');
+    if(jobs[2].sign)activity.push('Credit dispute');
+    legend('politicalMap','Approval '+race.approval+'% · Turnout '+race.turnout+'%',
+      dot('ours','You '+race.share+'%')+dot('theirs','Rivals '+(100-race.share)+'%'));
+    if(activity.length)key.innerHTML+='<span class="activity">'+icon('vote')+activity.join(' · ')+'</span>';
+  }else if(layer==='complaints'){
+    const priority=districts[site][3];
+    jobs.forEach((job,i)=>{
+      if(!job.life)ink+=disc(i,i===priority?2.35:1.4,'caseRing '+(job.closed?'review':i===priority?'priority':'unresolved'));
+    });
+    legend('files',jobs.filter(openIssue).length+' open · '+jobs.filter(j=>j.closed).length+' under review',
+      dot('priority','Priority')+dot('unresolved','Open')+dot('review','Review'));
+  }else if(layer==='neighbours'){
+    ink=disc(local,4.5,'voiceArea')+disc(local,3.5,'voiceRing');
+    const action=state.community.responses[site];
+    legend('story',streetName(site,local),action?'Response agreed':stories[local].help?'Neighbours helping':'Obstruction reported');
+  }
+  overlay.innerHTML='<g id="ground">'+ink+'</g>';
+}
+function projectSurvey(){
+  const ground=$('#ground');
+  if(!ground)return;
+  const project=(x,z)=>{
+    const p=V(x,.15,z).project(camera);
+    return [(p.x+1)*innerWidth/2,(1-p.y)*innerHeight/2];
+  };
+  const [x,y]=project(0,0),[u,v]=project(1,0),[a,b]=project(0,1);
+  ground.setAttribute('transform','matrix('+[u-x,v-y,a-x,b-y,x,y].join(' ')+')');
+}
+function pollDial(){
+  const race=election(state).rows[state.site],share=race.share;
+  const ring=svg('<circle cx="50" cy="50" r="45" fill="#282044" stroke="#ffbc5c" stroke-width="7"/>'+
+    '<circle cx="50" cy="50" r="45" fill="none" stroke="#5df1cf" stroke-width="7" pathLength="100" stroke-dasharray="'+share+' 100" transform="rotate(-90 50 50)"/>',100);
+  return '<button class="pollDial" data-action="election" aria-label="'+currentSite()+' · '+share+'% vote share · View local races">'+ring+'<strong>'+share+'%</strong><small>'+(state.month===term?'Vote share':'Projected')+'</small></button>';
+}
+function layerBadge(job,i){
+  if(layer==='infrastructure')return '<i class="service '+condition(job)+'">'+symbol(serviceSymbols[i])+'<b>'+job.life+'</b></i>';
+  if(layer==='safety')return '<i class="hazard '+riskBand(state,i)+'">'+svg('<path d="M22 6Q24 2 26 6L46 40Q48 44 43 44H5Q0 44 2 40Z" fill="currentColor" stroke="#222636" stroke-width="3"/><path d="M24 17v11m0 8v.1" stroke="#222636" stroke-width="5" stroke-linecap="round"/>')+'</i>';
+  if(layer==='complaints'){
+    const priority=i===districts[state.site][3];
+    return '<i class="case '+(job.closed?'review':priority?'priority':'unresolved')+'">'+(job.closed?icon('closed'):priority?'★':symbol('M5 3h14v18H5zM9 8h6m-6 4h6m-6 4h4'))+'</i>';
+  }
+}
+function storyBadge(local){
+  const [a,b]=localVoices(state.site,local);
+  return '<div class="voicePin">'+portrait(a)+portrait(b)+'<strong>'+stories[local].title+'</strong></div>';
+}
+
 let layer='normal',located=-1;
 let folded=innerWidth<800;
 let still=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -80357,9 +80582,9 @@ try{still=JSON.parse(localStorage.getItem('cc:still'))??still}catch{}
 const layers={
   normal:['Normal','Three urgent local files. Zoom in for more.'],
   complaints:['Complaints','Open files and paper closures awaiting inspection.'],
-  infrastructure:['Infrastructure','Repair points remaining. Red pins need work.'],
-  safety:['Safety','Open road, walking, transit and lighting hazards.'],
-  politics:['Political','Local approval, active events and obstructions.'],
+  infrastructure:['Infrastructure','Service icons show repair points. Orange means the service is down.'],
+  safety:['Safety','Larger hotspots have a bigger impact on street safety.'],
+  politics:['Political','Local vote share, approval, active events and obstructions.'],
   neighbours:['Street voices','This quarter’s resident story.']
 };
 const safeText=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -80396,29 +80621,26 @@ function drawPins(){
   const jobs=state.sites[state.site],order=ranks(state,state.site);
   const urgent=order.filter(i=>openIssue(jobs[i])).slice(0,3);
   const local=storyType(state);
-  const events=state.politics.events.filter(e=>e.site===state.site);
+  drawSurvey(jobs,local);
   const pins=[];
-  function pin(i,action,label,kind,value=''){
-    pins.push('<button class="marker compact '+kind+'" data-file="'+i+'" data-action="'+action+'" aria-label="'+label+'" title="'+label+'"><span>'+label+'</span><i>'+(value?'<b>'+value+'</b>':icon(kind==='done'?'done':kind==='closed'?'closed':'alert'))+'</i></button>');
+  function pin(i,action,label,kind,badge){
+    pins.push('<button class="marker compact '+kind+'" data-file="'+i+'" data-action="'+action+'" aria-label="'+label+'" title="'+label+'"><span>'+label+'</span>'+badge+'</button>');
   }
-  if(layer==='neighbours')pin(local,'story',stories[local].title,'local','↔');
-  if(layer==='politics'){
-    const items=[...new Set(events.map(e=>effects[e.kind]))];
-    pin(0,'election',currentSite()+' · Approval '+neighbourhood(state,state.site)+'%','local',neighbourhood(state,state.site)+'%');
-    if(items.length)pin(3,'politicalMap',items.join(' · '),'closed',items.length);
-  }
+  if(layer==='neighbours')pin(local,'story',stories[local].title,'resident',storyBadge(local));
+  if(layer==='politics')pins.push(pollDial());
   jobs.forEach((job,i)=>{
-    const label=job.banner?'Party cutout':job.sign?'Credit dispute':issues[i][0];
-    const target=located===i;
-    if(!target){
+    let label=job.banner?'Party cutout':job.sign?'Credit dispute':issues[i][0];
+    if(located!==i){
       if(layer==='normal'&&!urgent.includes(i)&&(!openIssue(job)||zoom<1.35))return;
-      if(layer==='complaints'&&job.life)return;
-      if(layer==='safety'&&(job.life||![0,1,2,3,4,6,7,8,9,10].includes(i)))return;
+      if((layer==='complaints'||layer==='safety')&&job.life)return;
       if(layer==='politics'&&!job.banner&&!job.sign)return;
       if(layer==='neighbours')return;
     }
     const kind=job.life?'done':job.closed?'closed':'alert';
-    pin(i,'job'+i,label+(layer==='infrastructure'?' · '+status(job):''),kind,layer==='infrastructure'&&job.life?job.life:'');
+    if(layer==='safety')label+=' · '+riskBand(state,i)+' risk';
+    if(layer==='infrastructure'||layer==='complaints')label+=' · '+status(job);
+    if(layer==='politics')return pin(i,'job'+i,label,'campaignPin','<i>'+symbol('M5 22V2m0 2c5-6 9 5 16 0v10c-7 5-11-6-16 0')+'</i>');
+    pin(i,'job'+i,label,kind,layerBadge(job,i)||'<i>'+icon(kind)+'</i>');
   });
   $('#markers').innerHTML=pins.join('');
 }
@@ -80426,23 +80648,41 @@ let lastDetail=false;
 function updateMarker(){
   const detail=zoom>=1.35;
   if(detail!==lastDetail){lastDetail=detail;if(layer==='normal')drawPins()}
-  for(const el of document.querySelectorAll('.marker')){
-    const p=markerPoint(+el.dataset.file).project(camera);
-    el.style.left=(p.x+1)*50+'%';
-    el.style.top=(1-p.y)*50+'%';
+  projectSurvey();
+  const hub=layer==='politics'?V(0,.15,0).project(camera):null;
+  for(const el of document.querySelectorAll('.marker,.pollDial')){
+    const p=el.dataset.file?markerPoint(+el.dataset.file).project(camera):hub;
+    let x=(p.x+1)*innerWidth/2,y=(1-p.y)*innerHeight/2;
+    if(hub&&el.dataset.file){
+      // Keep obstruction flags beyond the vote ring at low zoom.
+      const dx=(p.x-hub.x)*innerWidth/2,dy=(hub.y-p.y)*innerHeight/2;
+      const gap=max(Math.abs(dx),Math.abs(dy));
+      const extra=max(0,(innerWidth<=680?65:78)-gap);
+      if(gap){x+=dx*extra/gap;y+=dy*extra/gap}
+    }
+    el.style.left=x+'px';
+    el.style.top=y+'px';
     el.hidden=Math.abs(p.x)>1||Math.abs(p.y)>1;
+  }
+}
+function focusLayer(){
+  if(layer!=='neighbours'&&layer!=='politics')return;
+  const centre=layer==='neighbours'?markerPoint(storyType(state)):V(0,0,0);
+  const p=centre.clone().project(camera);
+  if(Math.abs(p.x)>.48||Math.abs(p.y)>.35){
+    focus.copy(centre);
+    position();
   }
 }
 function chooseLayer(key){
   layer=key;
   located=-1;
   renderDesk();
+  focusLayer();
   updateMarker();
-  const count=$('#markers').childElementCount;
-  toast(count?layers[key][1]:'No matching issues in '+currentSite());
 }
 function city(){
-  const list=Object.entries(layers).map(([key,[title,detail]])=>'<button data-action="layer-'+key+'" aria-pressed="'+(layer===key)+'">'+icon(key==='normal'?'map':key==='politics'?'vote':key==='neighbours'?'poll':'layers')+title+'</button>').join('');
+  const list=Object.entries(layers).map(([key,[title,detail]])=>'<button data-action="layer-'+key+'" aria-pressed="'+(layer===key)+'">'+icon(({normal:'map',politics:'vote',neighbours:'poll',complaints:'files',safety:'alert',infrastructure:'layers'})[key])+title+'</button>').join('');
   show('City · '+currentSite(),'Explore the ward',row('sites','Change neighbourhood','View all five areas',icon('right'))+
     '<h3>Map layers</h3><div class="layerGrid">'+list+'</div><p class="note">'+layers[layer][1]+'</p>'+
     '<div class="summary">Street safety '+safety(state,state.site)+'/100 · Infrastructure '+Math.round(streetScore(state,state.site))+'%</div>'+
@@ -80452,7 +80692,12 @@ function city(){
 }
 function plotNotes(){
   const notes=state.politics.events.filter(e=>e.site===state.site).map(e=>'<p>'+effects[e.kind]+' · until '+dateLabel(e.end)+'</p>');
-  show('Map · '+currentSite(),'Political activity',notes.join('')+main('politics','Political contacts'));
+  const race=election(state).rows[state.site];
+  const issuesHere=state.sites[state.site].map((job,i)=>job.banner||job.sign?row('job'+i,job.banner?'Party cutout':'Credit dispute',streetName(state.site,i),icon('right')):'').join('');
+  show('Map · '+currentSite(),'Political activity',
+    '<div class="summary">Approval '+race.approval+'% · Turnout '+race.turnout+'%<br>You '+race.share+'% · Opposition '+(100-race.share)+'%</div>'+
+    (notes.join('')||'<p>No active political events here.</p>')+issuesHere+
+    row('election','Local races','Compare all five neighbourhoods',icon('right'))+main('politics','Political contacts'));
 }
 function motionToggle(){
   still=!still;
@@ -80882,6 +81127,7 @@ function render(reset=false){
   buildRoads();
   renderDesk();
   if(reset)homeView();
+  if(reset||layer==='neighbours')focusLayer();
   updateMarker();
   saveTerm();
 }
@@ -80960,7 +81206,7 @@ const actions={
   fold:()=>{folded=!folded;tracker()},city,inbox,career,briefing,calendar:calendarPage,voices,politicalMap:plotNotes,motion:motionToggle,
   files,sites,budget,help:guide,next:nextTurn,plan:planner,run:()=>drivePlan(),step:()=>drivePlan(state.month+1),election:electionPage,
   prev:()=>visit((state.site+4)%5),forward:()=>visit((state.site+1)%5),
-  plus:()=>dolly(1.21),minus:()=>dolly(1/1.21),centre:()=>{located=-1;homeView();drawPins();updateMarker()},
+  plus:()=>dolly(1.21),minus:()=>dolly(1/1.21),centre:()=>{located=-1;homeView();focusLayer();drawPins();updateMarker()},
   rotate:()=>{angle+=pi/2;position()},
   news:()=>journal(),
   story:storyPage,people,politics,manifesto,resume,replay,reset:disclaimer,choose:()=>setup(chosenMode),

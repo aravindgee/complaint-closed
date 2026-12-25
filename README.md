@@ -32,6 +32,16 @@ Use **Inbox → Political requests** for one call each month without consuming t
 
 In February of year five, publish five promises. Keep each service working in at least three neighbourhoods at the election. Each promise kept adds a point and each one broken costs a point. Win over 50% of the vote weighted by population and turnout after 20 quarters. A win unlocks a fresh term with selected career statistics carried forward.
 
+## Map layers
+
+Choose **City** or tap the layer name above the map. Tap the key for local details. Switch back to **Normal** to see the three most urgent complaints.
+
+- **Infrastructure** traces the roads in blue. Service symbols show remaining repair points. Orange marks failed services, yellow marks 1–5 points left and green marks 6 or more.
+- **Political** shows the neighbourhood’s vote split, approval, turnout and active events. Tap the ring to compare races or a flag to investigate an obstruction.
+- **Safety** highlights open hazards by their effect on the safety score. Larger red areas carry more risk. Rain makes blocked drains more dangerous.
+- **Complaints** distinguishes priority files, open cases and paper closures awaiting review.
+- **Street voices** highlights the street where this quarter’s story takes place. Tap the residents to hear both sides.
+
 ## Street voices
 
 Open **Inbox → Community meetings** or the matching complaint to hear two residents describe the same situation. Each neighbourhood gets a different story every quarter. You can use a single free ward meeting per month, fund a response for ₹2 lakh, or let residents continue on their own. A response lasts through the quarter and leaves the crew available.

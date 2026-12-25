@@ -71,6 +71,7 @@ function render(reset=false){
   buildRoads();
   renderDesk();
   if(reset)homeView();
+  if(reset||layer==='neighbours')focusLayer();
   updateMarker();
   saveTerm();
 }
@@ -149,7 +150,7 @@ const actions={
   fold:()=>{folded=!folded;tracker()},city,inbox,career,briefing,calendar:calendarPage,voices,politicalMap:plotNotes,motion:motionToggle,
   files,sites,budget,help:guide,next:nextTurn,plan:planner,run:()=>drivePlan(),step:()=>drivePlan(state.month+1),election:electionPage,
   prev:()=>visit((state.site+4)%5),forward:()=>visit((state.site+1)%5),
-  plus:()=>dolly(1.21),minus:()=>dolly(1/1.21),centre:()=>{located=-1;homeView();drawPins();updateMarker()},
+  plus:()=>dolly(1.21),minus:()=>dolly(1/1.21),centre:()=>{located=-1;homeView();focusLayer();drawPins();updateMarker()},
   rotate:()=>{angle+=pi/2;position()},
   news:()=>journal(),
   story:storyPage,people,politics,manifesto,resume,replay,reset:disclaimer,choose:()=>setup(chosenMode),

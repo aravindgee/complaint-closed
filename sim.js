@@ -148,17 +148,14 @@ function neighbourhood(s,site){
   const delivery=.31*streetScore(s,site)+.28*trackRecord(s,site);
   return clamp(Math.round(27+delivery+s.trust+(s.integrity-60)/6+(s.politics.media-50)/10));
 }
+function safetyWeights(s,site){
+  return [site===3||site===4?25:15,22,30,s.month%12>=9?23:8,10,5,5,15,7,8,12,6];
+}
 function safety(s,site){
-  const [road,path,crossing,drain]=s.sites[site];
-  const wet=s.month%12>=9;
-  const trafficRisk=site===3||site===4?10:0;
-  let risk=0;
-  if(!road.life)risk+=15+trafficRisk;
-  if(!path.life)risk+=22;
-  if(!crossing.life)risk+=30;
-  if(!drain.life)risk+=wet?23:8;
-  const secondaryRisk=[10,5,5,15,7,8,12,6];
-  const other=secondaryRisk.reduce((sum,weight,i)=>sum+(s.sites[site][i+4].life?0:weight),0);
+  const jobs=s.sites[site],path=jobs[1];
+  const weights=safetyWeights(s,site);
+  const risk=weights.slice(0,4).reduce((sum,w,i)=>sum+(jobs[i].life?0:w),0);
+  const other=weights.slice(4).reduce((sum,w,i)=>sum+(jobs[i+4].life?0:w),0);
   const local=storyScore(s,site);
   const modifier=s.sites[site][storyType(s,site)].life?max(0,local):local;
   return clamp(100+modifier-Math.round(.55*risk+.45*other)-(path.ignored?5:0)-(streetEvent(s,'rally',site)?5:0));

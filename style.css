@@ -262,7 +262,7 @@ h3{margin:18px 0 8px;font-size:17px}
  .learning #coach:not([hidden]){bottom:87px;max-height:34vh;overflow:auto}
 }
 @media(max-width:390px){
- #layer{max-width:118px;overflow-wrap:anywhere;gap:3px}
+ #layer{max-width:131px;gap:3px;white-space:nowrap;padding:7px 8px}
  #location button:nth-child(2){font-size:13px;min-width:94px}
  #brand svg{display:none}
  #brand em{font-size:14px}
@@ -309,4 +309,95 @@ h3{margin:18px 0 8px;font-size:17px}
  .pick button{width:61px}
  #calendar .next{padding:7px 5px}
  #calendar .next svg{display:none}
+}
+
+/* Map overlays share a camera with the street scene. */
+#survey{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+[data-layer=normal] #survey{display:none}
+[data-layer=infrastructure] #city{filter:grayscale(.92) contrast(.88)}
+[data-layer=infrastructure] #survey{background:#032846b8}
+[data-layer=politics] #city{filter:saturate(.28)}
+[data-layer=politics] #survey{background:#341b5999}
+[data-layer=safety] #city{filter:saturate(.25) brightness(.68)}
+[data-layer=complaints] #city{filter:saturate(.62)}
+[data-layer=neighbours] #survey{background:#16423555}
+.routes,.centreLine,.segment{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.routes{stroke:#47c5ed;stroke-opacity:.22;stroke-width:1.05}
+.centreLine{stroke:#75e7ff;stroke-width:.085}
+.nodes{fill:#062d4d;stroke:#98efff;stroke-width:.12}
+.segment{stroke:currentColor;stroke-width:.42}
+[data-layer=politics] .routes{stroke:#f4d997;stroke-opacity:.15;stroke-width:.85}
+[data-layer=politics] .centreLine{stroke:#ffe5aa;stroke-dasharray:.28 .42;stroke-width:.11}
+[data-layer=politics] .nodes{fill:#522c82;stroke:#ffdd90}
+:is(#survey,#markers,#mapKey) .out{color:#ff885e}
+:is(#survey,#markers,#mapKey) .worn{color:#ffdc56}
+:is(#survey,#markers,#mapKey) .sound,.ours{color:#5df1cf}
+:is(#survey,#markers,#mapKey) .high{color:#ff5340}
+:is(#survey,#markers,#mapKey) .medium,.theirs{color:#ffbc5c}
+:is(#survey,#markers,#mapKey) .low{color:#ffed99}
+:is(#survey,#mapKey) .priority{color:#ffce3e}
+:is(#survey,#markers,#mapKey) .review{color:#bea7ff}
+:is(#survey,#markers,#mapKey) .unresolved{color:#ff7664}
+.heat.high{fill:url(#hot-high)}.heat.medium{fill:url(#hot-medium)}.heat.low{fill:url(#hot-low)}
+.perimeter,.voiceRing{fill:none;stroke:currentColor;stroke-width:.12;stroke-dasharray:.42 .24}
+.caseRing{fill:currentColor;fill-opacity:.42;stroke:currentColor;stroke-width:.13}
+.voiceArea{fill:#ffe68f55;stroke:#ffe68f;stroke-width:.12}
+.voiceRing{color:#fff7ce}
+#mapKey:not([hidden]){position:fixed;top:151px;right:18px;display:grid;gap:7px;text-align:left;min-width:188px;padding:11px 14px;background:#173246f5;color:#fffbea;border:2px solid #fff9df;border-radius:14px;box-shadow:var(--shadow);font-size:14px}
+#mapKey strong,#mapKey div,#mapKey span{display:flex;align-items:center;gap:5px}
+#mapKey strong,#mapKey div{justify-content:space-between}
+#mapKey svg{width:15px;height:15px}
+#mapKey div{gap:12px;font-size:12px}
+#mapKey i{width:10px;height:10px;border-radius:3px;background:currentColor}
+[data-layer=politics] #mapKey{background:#312052}
+[data-layer=safety] #mapKey{background:#362929}
+[data-layer=neighbours] #mapKey{background:#095851}
+.marker.compact .service,.marker.compact .hazard,.marker.compact .case,.marker.campaignPin i{transform:none;aspect-ratio:auto;padding:0}
+.marker.compact .service svg,.marker.compact .hazard svg,.marker.compact .case svg,.marker.campaignPin i svg{transform:none}
+.marker.compact .service{font-style:normal;display:flex;gap:6px;padding:5px 7px;background:#0e2941;border:2px solid currentColor;border-radius:9px;box-shadow:0 2px 4px #10253977}
+.marker.compact .service svg{width:20px;height:20px}
+.marker.compact .service b{transform:none;font-size:14px;padding:0}
+.marker.compact .hazard{background:transparent;border:0;box-shadow:none}
+.marker.compact .hazard svg{width:34px;height:34px}
+.marker.compact .hazard.high svg{width:43px;height:43px}
+.marker.compact .case{height:33px;width:33px;background:currentColor;border-radius:8px;box-shadow:none}
+.marker.compact .case svg{color:var(--ink);width:22px;height:22px}
+.marker.compact .case.priority{background:#ffce3e;color:var(--ink);font-size:22px}
+body:not([data-layer=normal]) .marker.compact:not(.resident,.campaignPin){transform:translate(-50%,-50%)}
+.marker.compact.campaignPin{z-index:1;transform:translate(-50%,-50%)}
+.marker.compact.campaignPin i{height:37px;width:37px;background:#633574;border-color:#fff1bb;border-radius:10px;box-shadow:none}
+.marker.compact.campaignPin i svg{width:25px;height:25px}
+.pollDial:not([hidden]){display:grid;position:absolute;place-content:center;justify-items:center;transform:translate(-50%,-50%);width:110px;height:110px;border-radius:50%;color:white;pointer-events:auto;box-shadow:0 3px 10px #24163499}
+.pollDial svg{position:absolute;width:100%;height:100%;z-index:-1}
+.pollDial strong{font-size:26px}
+.pollDial small{font-size:10px;letter-spacing:.55px;color:#f8dbb0}
+.marker.resident .voicePin{display:flex;width:218px;align-items:center;gap:0;background:#fffae9;color:var(--ink);padding:11px;border:2px solid;border-radius:14px;box-shadow:var(--shadow);font-size:14px;margin-bottom:12px}
+.voicePin:after{position:absolute;bottom:3px;left:calc(50% - 8px);width:14px;height:14px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg);background:var(--paper);content:""}
+.voicePin svg{width:38px;height:38px;border:2px solid var(--ink);border-radius:100%}
+.voicePin svg+svg{margin:12px 8px 0 -10px}
+.marker.resident.compact span{display:none}
+@media(max-width:850px){
+ #mapKey:not([hidden]){right:9px;top:138px;font-size:13px;gap:5px}
+}
+@media(max-width:680px){
+ #mapKey:not([hidden]){top:170px;left:50%;right:auto;transform:translateX(-50%);padding:7px 12px;width:max-content;max-width:94vw}
+ #mapKey div{font-size:11px}
+ .marker.compact .service{padding:4px;gap:3px}
+ .marker.compact .service svg{width:16px;height:16px}
+ .marker.compact .service b{font-size:12px}
+ .pollDial:not([hidden]){width:83px;height:83px}
+ .pollDial strong{font-size:21px}
+ .pollDial small{font-size:8px}
+ .marker.compact .hazard svg{width:28px;height:28px}
+ .marker.compact .hazard.high svg{width:34px;height:34px}
+}
+@media(max-height:540px){
+ #mapKey:not([hidden]){top:119px;right:9px;left:auto;transform:none;padding:6px 10px;font-size:12px}
+}
+
+#mapKey .activity{border-top:1px solid #ffffff42;padding-top:6px;max-width:228px;line-height:1.3}
+#mapKey .activity svg{width:19px;height:19px}
+@media(max-width:350px){
+ #layer svg{display:none}
+ #location button:nth-child(2){font-size:12px}
 }
