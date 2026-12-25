@@ -25,7 +25,7 @@ function nameboard(g,text,colour,y,z){
     map.colorSpace=T.SRGBColorSpace;
     signs.set(key,new T.MeshBasicMaterial({map}));
   }
-  box(g,signs.get(key),0,y,z,3.26,.62,.045);
+  return box(g,signs.get(key),0,y,z,3.26,.62,.045);
 }
 function palm(g,x,z,scale=1){
   const trunk=group(g,x,0,z);
@@ -173,7 +173,11 @@ function buildRoads(){
         if(jobs[i].banner){
           for(const z of [4,6])tube(arm,wood,-w-.47,1.6,z,.056,3);
           const sign=group(arm,-w-.47,2.36,5,-pi/2);
-          box(sign,0xd05239,0,0,0,3.35,1.36,.05);
+          box(sign,0x764790,0,.55,0,3.35,2.96,.07);
+          piece(sign,ball,0xaf694e,0,1.13,.13,.61,.68,.19);
+          piece(sign,ball,slate,0,1.58,.14,.69,.4,.22);
+          for(const x of [-.23,.23])tube(sign,ink,x,1.13,.32,.14,.06,1,10).rotation.x=pi/2;
+          nameboard(sign,'FLEX BABU PRESENTS','#584080',-.61,.06);
           nameboard(sign,'HAPPY 68th!','#d05239',0,.05);
         }else{
           truck(arm,-w-.54,4.9,red,0,false).scale.setScalar(1.48);
@@ -204,6 +208,7 @@ function buildRoads(){
       }
     }
   }
+  streetPolitics();
   batch(streets);
 }
 function homeView(){

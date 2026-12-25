@@ -13,7 +13,14 @@ const appearances=[
   look(2,5,'bob grey square'),look(1,7,'cap black beard'),
   look(2,2,'bun black square studs'),look(4,3,'curls black round'),
   look(3,4,'swept grey beard'),look(1,0,'bob brown round'),
-  look(6,1,'short grey square moustache')
+  look(6,1,'short grey square moustache'),
+  // Political cast, in directory order.
+  look(5,7,'curls grey round'),look(2,3,'swept brown moustache'),
+  look(3,5,'receding black beard'),look(1,4,'cap brown round'),
+  look(7,6,'wave grey moustache'),look(6,8,'bun black round studs'),
+  look(4,0,'short black square'),look(2,7,'bob auburn studs'),
+  look(5,1,'beanie black beard'),look(6,3,'curls brown square'),
+  look(1,8,'short silver round')
 ];
 const officials=[
   ['Kayal','Ward engineer',()=>state.busy?'The crew is out. We can take another job next month.':'I have a crew ready. Red pins are the complaints we can work on.'],
@@ -22,7 +29,7 @@ const officials=[
   ['Malar','Local reporter',()=>state.sites.flat().some(job=>job.closed)?'The dashboard says closed. My photographer says otherwise.':'I’m collecting stories from all five neighbourhoods. Which one should I visit first?'],
   ['Balan','Municipal auditor',()=>state.integrity<60?'There’s a suspiciously short gap between complaint and closure.':'Every receipt is here. Even the one for the receipt book.']
 ];
-const speakers=[1,0,1,4,2,3,0,4,0,1,4,2,1,3,3];
+
 function staffCard(id,message){
   const [name,title,comment]=officials[id];
   return '<div class="person">'+portrait(residents.length+id)+'<div><small>'+name+' · '+title+'</small><p>“'+(message||comment())+'”</p></div></div>';
@@ -33,6 +40,6 @@ function people(){
     return '<button class="row" data-action="job'+i+'">'+portrait(first,job.life?1:-1)+
       '<span>'+residents[first][0]+' &amp; '+residents[second][0]+'<span>'+streetName(state.site,i)+' · '+issues[i][0]+'</span></span>'+icon('right')+'</button>';
   }).join('');
-  show('Ward directory','People',officials.map((_,id)=>staffCard(id)).join('')+
+  show('Ward directory','People',row('politics','Political contacts','Meet all 11 · Call in a favour',icon('right'))+'<h3>Ward team</h3>'+officials.map((_,id)=>staffCard(id)).join('')+
     '<h3>'+currentSite()+'</h3>'+neighbours);
 }

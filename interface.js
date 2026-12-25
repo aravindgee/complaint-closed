@@ -60,7 +60,7 @@ function renderDesk(){
   const stats=[['cash','Budget','₹'+state.cash+'L','budget'],['poll','Approval',result.support+'%','election'],['files','Open files',activeJobs(state),'sites']];
   $('#stats').innerHTML=stats.map(([key,label,value,page])=>'<button class="metric" data-action="'+page+'">'+icon(key)+'<span><small>'+label+'</small><b>'+value+'</b></span></button>').join('');
   const last=state.month===term;
-  const title=last?'Results':state.decision?'Vote now':'Next month';
+  const title=last?'Results':state.decision?'Vote now':needsManifesto(state)?'Manifesto':'Next month';
   $('#calendar').innerHTML='<div><small>'+(last?'Election':dateLabel(state.month))+'</small><b>'+(last?result.poll+'%':state.busy?'Crew busy':'Crew ready')+'</b></div><button class="next" data-action="next">'+title+icon('right')+'</button>';
   $('#location').innerHTML=button('prev','left','Previous neighbourhood')+'<button data-action="sites">'+currentSite()+icon('down')+'</button>'+button('forward','right','Next neighbourhood');
   const jobs=state.sites[state.site];
@@ -132,6 +132,14 @@ function openWork(type,speaker){
   html+='<p><strong>'+status(job)+'</strong> · '+topic+(districts[state.site][3]===type?' · Local priority':'')+'</p>';
   if(state.month===term)html+=main('election','See results');
   else if(state.decision)html+=main('next','Resolve the council vote first');
+  else if(needsManifesto(state))html+=main('manifesto','Publish five promises first');
+  else if(type===3&&streetEvent(state,'delay'))html+='<p>Headquarters froze drainage work here for three months.</p>'+main('next','Next month');
+  else if(job.banner&&!job.closed){
+    html+=politicalCard(3,'All 68 are up. People can walk single file. Sideways.')+
+      '<p>'+(job.covered?'The path underneath has '+job.covered+' repair points left.':'Clear the banner, then repair the path.')+'</p>'+
+      row('banner-remove','Remove the cutout','Party −8')+row('banner-move','Move it to private land','Keep party support','₹1L',state.cash<1)+
+      row('banner-ignore','Leave it up',job.ignored?'Safety penalty active':'Safety −5','',!!job.ignored);
+  }
   else if(job.life)html+='<p>One point of wear per month. Heavy lorries and monsoon rain can speed that up.</p>'+main('files','Check the other streets');
   else if(job.closed)html+='<p>The problem is still here. The inspection will reopen the file and cost 2 trust.</p>'+main('files','Back to the files');
   else if(state.busy)html+='<p>Your crew is out on another job.</p>'+main('next','Next month');
@@ -139,7 +147,7 @@ function openWork(type,speaker){
     const action='work'+type;
     html+='<div class="summary">₹'+state.cash+' lakh available · One job this month</div>'+
       row(action+'0',patch,'Quick fix · 5 durability','₹'+cheap+'L',state.cash<cheap)+
-      row(action+'1',rebuild,'Lasting repair · '+modes[state.mode].life+' durability','₹'+cost+'L',state.cash<cost)+
+      row(action+'1',rebuild,'Lasting repair · '+modes[state.mode].life+' durability','₹'+contractPrice(state,type)+'L',state.cash<contractPrice(state,type))+
       row(action+'2','Close on paper','Party +3 · Integrity −5 · Reopens in 2 months. Crew stays available.','Free');
   }
   if(!lesson)html+=row('locate'+type,'Show on map',streetName(state.site,type));
@@ -157,43 +165,35 @@ function sites(){
 function budget(){
   show('Ward accounts','₹'+state.cash+' lakh available','<p>The ward receives ₹'+modes[state.mode].grant+' lakh each month. One crew can finish one repair each month. Unspent funds carry over.</p><p>Quick fixes last up to 5 months. Lasting repairs can hold for '+modes[state.mode].life+'. Drains wear faster from October to December, especially in Eri Colony. A clogged drain also damages the road. Lorries accelerate wear in Harbour Street.</p>'+main('files','Review local files'));
 }
-function decision(){
-  const [title,question,options]=motions[state.decision.card];
-  const rows=options.map(([name,cash,trust,party,integrity,extra],i)=>{
-    const changes=[cash,trust,party,integrity].map((n,k)=>n?['₹','Trust ','Party ','Integrity '][k]+(n>0?'+':'')+n+(k?'':'L'):'').filter(Boolean);
-    if(extra)changes.push('Blocks footpath');
-    return row('vote'+i,name,changes.join(' · '),'',state.cash+cash<0);
-  });
-  show('Council vote · '+districts[state.decision.site][0],title,staffCard(speakers[state.decision.card],question)+rows.join('')+'<p class="note">₹'+state.cash+'L available · Party '+state.party+' · Integrity '+state.integrity+'</p>');
-}
-function electionPage(){
-  const {ticket,poll,win}=election(state);
-  const ended=state.month===term;
-  const result=ended?(win?'Re-elected!':'Seat lost'):'Election forecast';
-  const seats=districts.map(([name,,,priority,weight],i)=>row('site'+i,name,issues[priority][1]+' · '+weight+'k voters · Record '+trackRecord(state,i)+'%',neighbourhood(state,i)+'%')).join('');
-  show(ended?'Final count':(term-state.month)+' months to polling day',result,'<div class="summary">'+(ticket?'Party ticket':'Independent')+' · '+poll+'% '+(ended?'vote share':'projected vote')+'<br>Party '+state.party+' · Integrity '+state.integrity+' · Trust '+state.trust+'</div><p>Win over 50% of the vote. Voters weigh current repairs and your monthly record. Each area’s priority counts extra. Trust and integrity affect all five areas.</p><p class="note">Below '+modes[state.mode].ticket+' party support, running independently costs 6 points. The count weights each area by its voters.</p>'+seats+(ended?main('reset','Start another term'):''));
-}
 function guide(){
-  show(modes[state.mode].name+' · '+modes[state.mode].title,'Complaint Closed','<p>You’re the new councillor. Keep five neighbourhoods on your side for 60 months and win re-election.</p><p><b>1.</b> Tap a red pin or pedestrian to hear a complaint. Spend your monthly crew on a repair or close the file on paper.</p><p><b>2.</b> Change neighbourhoods at the top. Check Files for local priorities. Select Next month to refresh your crew and collect ₹'+modes[state.mode].grant+' lakh.</p><p><b>3.</b> Vote on council motions. Watch your party support and approval under Election.</p><p class="note">Drag to pan · Scroll to zoom · R to rotate · Space for next month · Esc to dismiss</p><p class="note">'+(saved?'Autosaved in this browser.':'Storage unavailable. Keep this tab open.')+' People, neighbourhoods and political events are fictional.</p>'+main('close','Back to the ward')+row('replay','Replay crash course','Practice without changing your save')+row('reset','New term','Choose difficulty'));
+  show(modes[state.mode].name+' · '+modes[state.mode].title,'Complaint Closed','<p>You’re the new councillor. Keep five neighbourhoods on your side for 60 months and win re-election.</p><p><b>1.</b> Tap a red pin or pedestrian to hear a complaint. Spend your monthly crew on a repair or close the file on paper.</p><p><b>2.</b> Change neighbourhoods at the top. Check Files for local priorities. Select Next month to refresh your crew and collect ₹'+modes[state.mode].grant+' lakh.</p><p><b>3.</b> Open People → Political contacts for one call a month. Check Election for your ticket forecast. In year 5 publish five promises and face the opposition.</p><p class="note">Drag to pan · Scroll to zoom · R to rotate · Space for next month · Esc to dismiss</p><p class="note">'+(saved?'Autosaved in this browser.':'Storage unavailable. Keep this tab open.')+' People, neighbourhoods and political events are fictional.</p>'+main('close','Back to the ward')+row('replay','Replay crash course','Practice without changing your save')+row('reset','New term','Choose difficulty'));
 }
 function journal(){
-  show('Ward journal','The Madras Murmur',state.history.length?'':'<p>New councillor inherits sixty open complaints, one crew and a very full inbox.</p>');
-  for(const entry of state.history){
+  const p=state.politics;
+  show('Ward journal','The Madras Murmur','<p class="note">All the news that fits between the advertisements.</p>'+
+    '<div class="summary">'+p.scandals+' disputed contracts · '+p.paper+' paper closures · '+p.repairs+' lasting repairs</div>'+
+    '<h3>Achievements · '+p.badges.length+'/13</h3><p class="note">'+(p.badges.join(' · ')||'Try three VIP routes or six consecutive months without potholes.')+'</p>'+
+    '<h3>Monthly editions &amp; public record</h3>');
+  const entries=[...p.headlines,...state.history].sort((a,b)=>b.month-a.month);
+  if(!entries.length)entries.push({month:0,text:'New councillor inherits sixty open complaints, one crew and a very full inbox.'});
+  for(const entry of entries){
     const line=document.createElement('p');
     const date=document.createElement('small');
     date.textContent=dateLabel(entry.month);
+    if(p.headlines.includes(entry))line.className='headline';
     line.append(date,entry.text);
     $('#content').append(line);
   }
 }
 function nextMonth(){
   if(state.month===term)return electionPage();
+  if(needsManifesto(state))return manifesto();
   if(!state.decision){
     advance(state);
     render();
   }
   if(state.decision)return decision();
-  if(state.month===term)return electionPage();
+  if(state.month===term)return counting(0);
   if(state.history[0]?.month===state.month)toast(state.history[0].text);
 }
 function visit(id){
@@ -206,7 +206,7 @@ const actions={
   plus:()=>dolly(1.21),minus:()=>dolly(1/1.21),centre:homeView,
   rotate:()=>{angle+=pi/2;position()},
   news:journal,
-  people,resume,replay,reset:()=>setup(state.mode),choose:()=>setup(chosenMode),
+  people,politics,manifesto,resume,replay,reset:()=>setup(state.mode),choose:()=>setup(chosenMode),
   guided:()=>start(true),play:()=>start(false)
 };
 function act(action){
@@ -236,8 +236,9 @@ function perform(action){
   const voted=action.startsWith('vote')&&decide(state,+action[4]);
   if(completed||voted){
     render();
+    if(voted&&needsManifesto(state))return manifesto();
     toast(state.history[0].text);
-  }
+  }else campaignAction(action);
 }
 document.addEventListener('click',e=>{
   const target=e.target.closest('button[data-action]');

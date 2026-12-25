@@ -161,3 +161,12 @@ nav [data-action=people] svg{border-radius:50%}
  #coach svg{display:none}
  #coach p{font-size:12px}
 }
+
+.poll{font-weight:900;font-size:38px;letter-spacing:-1px;color:var(--teal)}
+.poll span{font-size:15px;letter-spacing:0}
+.pledges{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}
+.pledge{padding:10px;margin:0;display:grid;gap:3px;font-size:14px}
+.pledge[aria-pressed=true]{border-color:var(--teal);background:#d7efdf;opacity:1}
+.publish{position:sticky;top:0;z-index:1}
+.publish:disabled{background:#f6eaca;opacity:1}
+.headline{font-size:18px;font-weight:900;border-top:2px solid var(--ink);padding-top:10px}

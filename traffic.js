@@ -46,6 +46,13 @@ function populateStreet(id){
         const stagger=id===4&&axis&&road<0?4:0;
         const slot=Math.floor(j*6/count)*16+axis*8+stagger+rand()*1.7;
         vehicle.userData={axis,road,dir,side,slot};
+        if(kind===4&&road===0&&dir===1&&axis===0){
+          const roof=group(vehicle,0,1.41,0);
+          loudspeaker(roof,0,.23,.75);
+          const panel=group(roof,.03,.31,0,pi/2);
+          nameboard(panel,'VOTE','#60457d',0,0).scale.set(1.36,.56,.09);
+          vehicle.userData.campaign=roof;
+        }
         traffic.push(vehicle);
       }
     }
@@ -110,6 +117,9 @@ function moveStreet(time){
     }
     if(axis)vehicle.position.set(along,.077,road+side);
     else vehicle.position.set(road-side,.077,along);
+    if(!axis&&road===0&&dir>0&&(streetEvent(state,'rally')||streetEvent(state,'ribbon'))){
+      vehicle.position.x+=.77*clamp((4-Math.abs(along-7.7))/2,0,1);
+    }
     vehicle.rotation.y=streetHeading(vehicle.position,axis*pi/2)+(dir>0?pi:0);
     streetPoint(vehicle.position);
   }

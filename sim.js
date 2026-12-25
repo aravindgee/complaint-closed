@@ -85,45 +85,12 @@ const residents=[
   ['Meera','Veterinarian','Nobody slows down for the turn beside my clinic.','Even the lorries slow down now.','The racing has started up again.'],
   ['Palani','Canteen cook','We’ve got a fountain outside and a dry tap inside.','The rice is on. Thank you!','I’m carrying water from next door again.']
 ];
-// Each option changes the treasury (lakhs), public trust, party support and integrity.
-const motions=[
-  ['A birthday of some importance','The district secretary wants a giant birthday cutout. The organising committee has measured the footpath twice.',[
-    ['Hire a private courtyard',-3,1,5,1],['Print a tiny card',0,3,-5,2],['Use the footpath',0,-4,9,-4,'banner']]],
-  ['The ceremonial toilet','The public toilet is ready. The guest of honour has an opening in four months.',[
-    ['Unlock it today',0,4,-5,2],['Wait for the ribbon',0,-4,7,-2],['Open now, hold a tour later',-3,2,3,0]]],
-  ['A very short motorcade','An emergency grant covers the exact route of a visiting dignitary. The bus depot is one turn away.',[
-    ['Request the longer route',3,3,-4,1],['Stick to the approved route',5,-2,5,0],['Publish a ward-wide repair plan',-2,2,0,4]]],
-  ['A surprise inspection','Tuesday, 10.30 am. Everyone has received the surprise inspection itinerary, including the tea stall.',[
-    ['Hire an extra cleaning shift',-4,3,3,1],['Show the inspector the backlog',0,-1,-3,6],['Move the bins round the corner',0,-2,6,-6]]],
-  ['The tender recommendation','A party organiser recommends a cousin whose main experience is photographing road openings.',[
-    ['Run an open tender',-2,2,-3,5],['Invite competing bids',-3,1,2,3],['Approve the family discount',7,-2,6,-9]]],
-  ['Prime time','A panel of nine is debating a single missing manhole cover. The anchor wants a tenth opinion.',[
-    ['Send the repair crew',-2,4,0,1],['Release the inspection record',0,1,-2,4],['Blame the previous council',0,-2,6,-3]]],
-  ['The photo opportunity','A photographer needs a crowd to celebrate a new bus shelter. The bus is running late.',[
-    ['Wait with the commuters',0,3,-3,1],['Hire a brass band',-3,0,7,0],['Ask for an extra bus',-5,5,1,0]]],
-  ['Minutes of the meeting','The committee to reduce paperwork has requested 400 printed copies of its preliminary findings.',[
-    ['Share a public copy online',0,1,-2,4],['Print all 400',-3,0,6,0],['Set up a library reading table',-2,3,1,1]]],
-  ['A change of portfolio','Your engineer is up for transfer just as a project starts. The replacement knows the ward only from a campaign postcard.',[
-    ['Fund a handover',-4,3,2,1],['Appeal in public',0,2,-4,4],['Have the team cover both roles',0,-3,5,0]]],
-  ['One plaque, four names','Four dignitaries want top billing on a tiny inauguration plaque.',[
-    ['Thank the workers instead',0,4,-5,3],['Commission four plaques',-5,-1,8,0],['Put the budget on the plaque',-1,2,-1,5]]],
-  ['The audit file','The invoice says forty benches. Your team counted thirty-nine and a very comfortable wall.',[
-    ['Request a refund',3,1,-5,4],['Sign off on the wall',0,-3,5,-8],['Order a full inspection',-3,3,0,5]]],
-  ['Festival shopping','The traders want stalls. Pedestrians want space. A delegation has arrived with a tape measure.',[
-    ['Mark out vending bays',-4,5,2,2],['Close the street to stalls',0,-2,-2,4],['Give the whole kerb to sponsors',5,-4,5,-4,'banner']]],
-  ['The campaign van','Your organisers want a loudspeaker test outside a hospital. The proposed test lasts three hours.',[
-    ['Switch to leaflets',-3,2,4,0],['Cancel it',0,3,-4,2],['Approve the sound check',0,-5,7,-3]]],
-  ['Polling season','A strategist suggests replacing the complaints desk with a desk that accepts compliments.',[
-    ['Keep both open',-3,2,3,1],['Ask residents to chair the desk',0,3,-4,5],['Accept compliments only',0,-6,7,-7]]],
-  ['The final newsletter','The printers want a headline. A colleague suggests “Every single complaint closed”.',[
-    ['Print the actual numbers',0,1,-2,5],['Invite residents to write it',-3,4,1,2],['Go with the suggestion',0,-3,6,-8]]]
-];
 function localVoices(site,type){
   const pair=type<4?[type,type+4]:[type+4,type+12];
   return (site+type)%2?pair.reverse():pair;
 }
 function newTerm(mode=1){
-  return {mode,month:0,site:0,cash:modes[mode].cash,party:50,integrity:70,trust:0,busy:false,decision:null,
+  return {politics:newPolitics(),mode,month:0,site:0,cash:modes[mode].cash,party:50,integrity:70,trust:0,busy:false,decision:null,
     history:[], record:districts.map(()=>0), sites:districts.map((_,site)=>issues.map((_,type)=>({
       life:0,closed:0,repairs:0,reported:false,person:localVoices(site,type)[0],banner:false,lasting:false
     })))};
@@ -132,6 +99,9 @@ function loadTerm(data){
   if(!Number.isInteger(data?.month)||data.sites?.length!==districts.length||
      data.record?.length!==districts.length)return newTerm();
   data.mode??=1;
+  data.politics={...newPolitics(),...data.politics};
+  if(data.month>=49&&data.politics.ticket===null&&!data.decision)
+    data.politics.ticket=data.party>=modes[data.mode].ticket;
   if(data.sites.every(jobs=>jobs.length===issues.length))return data;
   if(!data.sites.every(jobs=>jobs.length===4))return newTerm();
   const expanded=newTerm();
@@ -161,7 +131,7 @@ function trackRecord(s,site){
 }
 function neighbourhood(s,site){
   const delivery=.31*streetScore(s,site)+.28*trackRecord(s,site);
-  return clamp(Math.round(27+delivery+s.trust+(s.integrity-60)/6));
+  return clamp(Math.round(27+delivery+s.trust+(s.integrity-60)/6+(s.politics.media-50)/10));
 }
 function safety(s,site){
   const [road,path,crossing,drain]=s.sites[site];
@@ -174,69 +144,65 @@ function safety(s,site){
   if(!drain.life)risk+=wet?23:8;
   const secondaryRisk=[10,5,5,15,7,8,12,6];
   const other=secondaryRisk.reduce((sum,weight,i)=>sum+(s.sites[site][i+4].life?0:weight),0);
-  return 100-Math.round(.55*risk+.45*other);
+  return max(0,100-Math.round(.55*risk+.45*other)-(path.ignored?5:0)-(streetEvent(s,'rally',site)?5:0));
 }
 function election(s){
-  const votes=districts.map((district,i)=>neighbourhood(s,i)*district[4]);
-  const voters=districts.reduce((sum,district)=>sum+district[4],0);
-  const support=Math.round(votes.reduce((a,b)=>a+b,0)/voters);
-  const ticket=s.party>=modes[s.mode].ticket;
-  const poll=clamp(support-(ticket?0:6));
-  return {support,ticket,poll,win:poll>50};
+  return countVotes(s);
 }
 function logNews(s,message){
   s.history.unshift({month:s.month,text:message});
-  s.history.length=min(s.history.length,30);
+
 }
 function canWork(s,job){
-  return !s.busy&&!s.decision&&s.month<term&&openIssue(job);
+  return !s.busy&&!s.decision&&!needsManifesto(s)&&s.month<term&&openIssue(job);
 }
 function work(s,type,option){
   const job=s.sites[s.site][type];
   if(!canWork(s,job)||![0,1,2].includes(option))return false;
+  if((type===3&&streetEvent(s,'delay'))||(job.banner&&option!==2))return false;
   const label=streetName(s.site,type)+' · ';
   if(option===2){
     job.closed=2;
+    s.politics.paper++;
+    remember(s,s.site,type);
     s.integrity=clamp(s.integrity-5);
     s.party=clamp(s.party+3);
     logNews(s,label+'File closed. The inspector will return in two months.');
   }else{
-    const price=issues[type][4+option];
+    const price=option?contractPrice(s,type):issues[type][4];
     if(s.cash<price)return false;
     s.cash-=price;
     job.life=option?modes[s.mode].life:5;
     job.lasting=option===1;
     job.repairs++;
+    job.sign=false;
+    if(option)s.politics.repairs++;
     job.banner=false;
     s.busy=true;
     logNews(s,label+issues[type][2+option]+' · ₹'+price+'L spent.');
   }
+  checkBadges(s);
   return true;
 }
 function decide(s,index){
   const choice=s.decision&&motions[s.decision.card][2][index];
   if(!choice||s.cash+choice[1]<0)return false;
-  const [label,cash,trust,party,integrity,effect]=choice;
-  s.cash+=cash;
-  s.trust=clamp(s.trust+trust,-18,10);
-  s.party=clamp(s.party+party);
-  s.integrity=clamp(s.integrity+integrity);
-  if(effect==='banner'){
-    const job=s.sites[s.decision.site][1];
-    Object.assign(job,{life:0,closed:0,banner:true});
-  }
-  logNews(s,label+(effect?' · A cutout blocks the footpath in '+districts[s.decision.site][0]+'.':'.'));
+  const {site,card}=s.decision;
+  politicalEffect(s,site,choice);
+  logNews(s,cast[motions[card][3]][0]+' · '+choice[0]+' · '+districts[site][0]+' · ₹'+choice[1]+'L'+(choice[5]?' · '+effects[choice[5]]:''));
   s.decision=null;
+  if(s.month>=49&&s.politics.ticket===null)s.politics.ticket=nomination(s).ticket;
   return true;
 }
 function advance(s){
-  if(s.month>=term||s.decision)return false;
+  if(s.month>=term||s.decision||needsManifesto(s))return false;
   s.sites.forEach((_,site)=>s.record[site]+=streetScore(s,site));
   s.month++;
   s.busy=false;
   const rain=s.month%12>=9;
   s.sites.forEach((jobs,site)=>{
     jobs.forEach((job,type)=>{
+      if(job.covered>0)job.covered--;
       if(job.closed){
         if(--job.closed===0){
           job.reported=true;
@@ -252,9 +218,11 @@ function advance(s){
       }
     });
   });
+  politicalMonth(s);
   if(s.month===term)return true;
   s.cash+=modes[s.mode].grant;
   if(s.month%12===9)logNews(s,'Monsoon begins. Unprotected roads and drains wear faster through December.');
-  if(s.month%4===1)s.decision={card:Math.floor(s.month/4),site:s.site};
+  const card=extraVotes[s.month]??(s.month%4===1?Math.floor(s.month/4):null);
+  if(card!==null)s.decision={card,site:s.site};
   return true;
 }

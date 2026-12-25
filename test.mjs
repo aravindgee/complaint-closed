@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 
-const source=readFileSync(new URL('sim.js',import.meta.url),'utf8');
-const sim=runInNewContext(source+'\n({advance, decide, election, motions, newTerm, work, activeJobs, term, districts, loadTerm, modes, safety, streetScore, fileNumber, localVoices})');
+const source=['sim.js','politics.js'].map(file=>readFileSync(new URL(file,import.meta.url),'utf8')).join('\n');
+const sim=runInNewContext(source+'\n({advance, decide, election, motions, newTerm, work, activeJobs, term, districts, loadTerm, modes, safety, streetScore, fileNumber, localVoices, needsManifesto, publish, callContact, handleBanner, contractPrice, nextTerm, cast, streetEvent})');
 
 const shopSource=readFileSync(new URL('shops.js',import.meta.url),'utf8');
 const {shopNames,shopPicker}=runInNewContext(shopSource+'\n({shopNames,shopPicker})',{rand:()=>.5});
@@ -77,6 +77,7 @@ function campaign(repair){
       const options=sim.motions[s.decision.card][2];
       assert.ok(sim.decide(s,options.findIndex(option=>s.cash+option[1]>=0)));
     }
+    if(sim.needsManifesto(s))assert.ok(sim.publish(s,[0,1,2,3,4]));
     s.site=month%s.sites.length;
     const jobs=s.sites[s.site];
     const priority=sim.districts[s.site][3];

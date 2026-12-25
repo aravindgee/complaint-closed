@@ -7,12 +7,12 @@ const lessons=[
   ['job2','Hear Uma’s complaint','Choose the red pin at the unsafe crossing by Anbu School.'],
   ['work21','Send the crew','Build the raised crossing for ₹11 lakh. It’s a local priority, so it matters more to voters here.'],
   ['next','Check the crossing','The stripes and signals are in place. Advance one month to free the crew and receive your next grant.'],
-  ['vote','Take a council vote','Choose any response. A cutout can block a footpath. Party support affects your ticket.'],
+  ['vote','Take a council vote','Flex Babu wants 68 banners. Your vote affects the street, media coverage and party support.'],
   ['sites','Inspect the ward','Open Sites to compare all five neighbourhoods. They share the same budget and crew.'],
   ['site1','Visit Bazaar Road','Select Bazaar Road. The busy market has narrow streets and its own set of complaints.'],
   ['files','Find the local priority','Open Files to see all twelve complaints, including those beyond the screen.'],
   ['job1','Talk to a resident','Open Blocked footpath. A paper closure frees the crew but the resident will reopen the case.'],
-  ['finish','You’re in charge','Check Election for your forecast and People to meet the ward team. Win over half the vote after 60 months.']
+  ['finish','You’re in charge','Use People → Political contacts for one call per month. Check Election for your ticket forecast. Win over half the vote after 60 months.']
 ];
 function setup(mode=1){
   choosing=true;
@@ -38,6 +38,7 @@ function start(guided){
   }
   choosing=false;
   hasTerm=true;
+  draft=[];
   state=newTerm(chosenMode);
   render(true);
   if(guided)teach(1);
