@@ -10,12 +10,12 @@ const cast=[
   ['Breaking News Bharathi','Television anchor','Nine panellists. One missing manhole cover. Stay with us.'],
   ['Influencer Dinesh','Video blogger','The drone is waterproof. How deep is the road?'],
   ['PA Prakash','Personal assistant','I found the drainage plans in a file marked Miscellaneous, 1987.'],
-  ['Periyavar','Party leadership','I only call once. Put the phone on speaker so nobody can misquote the silence.']
+  ['Thalaivar','Party leadership','I only call once. Put the phone on speaker so nobody can misquote the silence.']
 ];
 // Keep the first fifteen card indices stable for votes saved in older terms.
 // label, cash, trust, party, integrity, street effect, media, goodwill
 const motions=[
- ['A birthday of some importance','Periyavar turns 68. I’ve printed 68 flex banners. Shall I send the boys to measure the footpath? Try saying no before they find the ladder.',[
+ ['A birthday of some importance','Thalaivar turns 68. I’ve printed 68 flex banners. Shall I send the boys to measure the footpath? Try saying no before they find the ladder.',[
   ['Use designated sites',-3,-2,3,1,'flags',1],['Post a WhatsApp status',0,1,-12,2],['Approve all 68',0,-4,10,-4,'banner',-4,-3],['Hold a blood donation camp',-5,4,-3,5,null,4,2]],3],
  ['The ceremonial toilet','It’s ready. My diary is full for four months. Can you keep the key somewhere safe?',[
   ['Unlock it today',0,4,-5,2,null,2,4],['Wait for the ribbon',0,-4,7,-2,null,-4,-3],['Open now, inaugurate again later',-3,2,3,0,'ribbon',3]],1],

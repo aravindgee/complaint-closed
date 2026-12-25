@@ -76,7 +76,7 @@ function electionPage(){
     '<div class="poll">'+poll+'% <span>'+(ended?'vote share':'projected')+'</span></div>'+politicalStats()+
     '<p><b>'+status+'</b></p>'+pledgeLink+
     (ended?(win?main('continueTerm','Serve another term'):'')+row('reset','Start fresh','Choose a difficulty'):
-      '<p class="note">Periyavar decides in February of year 5. Party loyalty, popularity, integrity, disputed deals and your previous result count. Win over 50% of votes, weighted by population and turnout.</p>'+
+      '<p class="note">Thalaivar decides in February of year 5. Party loyalty, popularity, integrity, disputed deals and your previous result count. Win over 50% of votes, weighted by population and turnout.</p>'+
       row('politics','Political contacts','Call Flex Babu, Kandasamy and the ward regulars',icon('right'))) +
     '<h3>'+(ended?'Neighbourhood results':'Local races')+'</h3>'+seats.join('')+row('news','Ward record',p.badges.length+' achievements'));
 }

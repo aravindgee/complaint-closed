@@ -23,7 +23,7 @@ Checked against the early civic, citizen, political and fictionalisation pitches
 
 ## Political reference
 
-The original cast comprised Annan Arumugam (tenders), Minister Manickam (openings), Councillor Chandran (credit disputes), Flex Babu (vinyl), Contractor Kandasamy (subcontracts), Commissioner Meenakshi (inspections and transfers), RTI Ravi (records), Breaking News Bharathi (TV), Influencer Dinesh (viral video), PA Prakash (ward files) and Periyavar (leadership calls).
+The original cast comprised Annan Arumugam (tenders), Minister Manickam (openings), Councillor Chandran (credit disputes), Flex Babu (vinyl), Contractor Kandasamy (subcontracts), Commissioner Meenakshi (inspections and transfers), RTI Ravi (records), Breaking News Bharathi (TV), Influencer Dinesh (viral video), PA Prakash (ward files) and Thalaivar (leadership calls).
 
 The five indicators were approval, party favour, integrity, media and administrative goodwill. The six rival strategies were populist, technocrat, local strongman, independent, celebrity and your own deputy.
 
