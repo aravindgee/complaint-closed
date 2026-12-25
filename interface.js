@@ -35,7 +35,6 @@ function restore(){
 }
 let state=restore();
 const dialog=$('dialog');
-const monthNames=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const dateLabel=m=>m>=term?'Counting day':monthNames[m%12]+' · Year '+(1+Math.floor(m/12));
 const currentSite=()=>districts[state.site][0];
 const button=(action,key,label)=>'<button data-action="'+action+'" aria-label="'+label+'" title="'+label+'">'+icon(key)+'</button>';
@@ -86,7 +85,11 @@ function saveTerm(){
 function show(section,title,content){
   $('#notice').hidden=true;
   $('#content').innerHTML='<button id="close" data-action="close" aria-label="Close">'+icon('close')+'</button><div class="eyebrow">'+section+'</div><h2 id="heading">'+title+'</h2>'+content;
-  dialog.setAttribute('closedby',choosing?'none':'closerequest');
+  if(lesson){
+    $('#close').hidden=true;
+    if(lesson!=='report')$('#content').insertAdjacentHTML('beforeend','<button class="skip" data-action="skip">'+(practice?'Return to my term':'Skip tutorial')+'</button>');
+  }
+  dialog.setAttribute('closedby',choosing||lesson?'none':'closerequest');
   if(!dialog.open)dialog.showModal();
   dialog.scrollTop=0;
 }
@@ -140,7 +143,7 @@ function budget(){
   show('Ward accounts','₹'+state.cash+' lakh available','<p>The ward receives ₹'+modes[state.mode].grant+' lakh each month. One crew can finish one repair each month. Unspent funds carry over.</p><p>Quick fixes last up to 5 months. Lasting repairs can hold for '+repairLife+'. Drains wear faster from October to December, especially in Eri Colony. A clogged drain also damages the road. Lorries accelerate wear in Harbour Street.</p>'+main('files','Review local files'));
 }
 function guide(){
-  show(modes[state.mode].name+' · '+modes[state.mode].title,'Complaint Closed','<p>You’re the new councillor. Keep five neighbourhoods on your side for 20 quarters and win over 50% of the vote.</p><p><b>1.</b> Tap a red pin or pedestrian to hear a complaint. Queue a repair for the next free month. Plan quarter lets you edit each job or fill empty months automatically.</p><p><b>2.</b> Use City to switch neighbourhoods and map layers. Open Inbox for priorities, resident stories and required decisions. Run the quarter to collect monthly grants and carry out repairs. Votes pause the plan. Run just one month to make calls or hold meetings between jobs.</p><p><b>3.</b> Open Career for your forecast, directory and calendar. You have one optional political call and one ward meeting each month. Review changes in Journal. In year 5 publish five promises and face the opposition.</p><p class="note">Drag to pan · Scroll to zoom · R to rotate · Space for quarter plan · Esc to dismiss</p><p class="note">'+(saved?'Autosaved in this browser.':'Storage unavailable. Keep this tab open.')+' People, neighbourhoods and political events are fictional.</p>'+row('motion','Reduced motion','Pause vehicles and walkers',still?'On':'Off')+main('close','Back to the ward')+row('replay','Replay crash course','Practice without changing your save')+row('reset','New term','Choose difficulty'));
+  show(modes[state.mode].name+' · '+modes[state.mode].title,'Complaint Closed','<p>You’re the new councillor. Keep five neighbourhoods on your side for 20 quarters and win over 50% of the vote.</p><p><b>1.</b> Tap a red pin or pedestrian to hear a complaint. Queue a repair for the next free month. Plan quarter lets you edit each job or fill empty months automatically.</p><p><b>2.</b> Use City to switch neighbourhoods and map layers. Open Inbox for priorities, resident stories and required decisions. Run the quarter to collect monthly grants and carry out repairs. Votes pause the plan. Run just one month to make calls or hold meetings between jobs.</p><p><b>3.</b> Open Career for your forecast, directory and calendar. You have one optional political call and one ward meeting each month. Review changes in Journal. In year 5 publish five promises and face the opposition.</p><p class="note">Drag to pan · Scroll to zoom · R to rotate · Space for quarter plan · Esc to dismiss</p><p class="note">'+(saved?'Autosaved in this browser.':'Storage unavailable. Keep this tab open.')+' People, neighbourhoods and political events are fictional.</p>'+row('motion','Reduced motion','Pause vehicles and walkers',still?'On':'Off')+main('close','Back to the ward')+row('replay','Replay the first 90 days','Practice without changing your save')+row('reset','New term','Choose difficulty'));
 }
 function visit(id){
   state.site=id;
@@ -154,7 +157,7 @@ const actions={
   rotate:()=>{angle+=pi/2;position()},
   news:()=>journal(),
   story:storyPage,people,politics,manifesto,resume,replay,reset:disclaimer,choose:()=>setup(chosenMode),
-  acknowledge:()=>setup(state.mode),beginGuide:()=>{choosing=false;teach(1)},beginPlay:()=>{choosing=false},
+  acknowledge:()=>setup(state.mode),beginGuide:()=>{choosing=false;openLesson('school')},beginPlay:()=>{choosing=false},
   guided:()=>start(true),play:()=>start(false)
 };
 function act(action){
@@ -162,16 +165,21 @@ function act(action){
     if(action!==gate)return;
     gate=null;
   }
-  if(lesson&&!permitted(action))return;
-  const before=lesson;
+  if(lesson){
+    if(dialog.open)dialog.close();
+    return teachAction(action);
+  }
   perform(action);
-  if(before&&lesson)teach(before+1);
 }
 function perform(action){
   if(dialog.open)dialog.close();
   if(planAction(action))return;
   if(action.startsWith('neighbours-'))return respondToStory(action.slice(11));
-  if(action==='skip')return skipTutorial();
+  if(action.startsWith('visitFile-')){
+    const [,site,file]=action.split('-');
+    visit(+site);
+    return openWork(+file);
+  }
   if(action.startsWith('voice-')){
     const [,file,person]=action.split('-');
     return openWork(Number(file),Number(person));
@@ -209,7 +217,11 @@ dialog.addEventListener('cancel',e=>{
   if(lesson)act('skip');
 });
 addEventListener('keydown',e=>{
-  if(choosing&&e.key==='Escape')e.preventDefault();
+  if((choosing||lesson)&&e.key==='Escape'){
+    e.preventDefault();
+    if(lesson)act('skip');
+    return;
+  }
   if(choosing||lesson||dialog.open||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;
   if(e.key.toLowerCase()==='r')actions.rotate();
   if(e.code==='Space'&&document.activeElement.tagName!=='BUTTON'){
@@ -224,6 +236,7 @@ resize();
 render(true);
 addEventListener('resize',()=>{
   resize();
+  if(lesson==='school')focusSchool();
   renderer.render(scene,camera);
 });
 disclaimer();
@@ -231,7 +244,7 @@ let lastFrame=0;
 function frame(now){
   requestAnimationFrame(frame);
   if(now-lastFrame<30)return;
-  if(dialog.open&&lastFrame)return;
+  if(dialog.open&&lastFrame&&lesson!=='school')return;
   if(!still)anim+=min(.12,(now-lastFrame)/1000)*.65;
   lastFrame=now;
   moveStreet(anim);

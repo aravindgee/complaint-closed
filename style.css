@@ -116,19 +116,10 @@ p{line-height:1.46;margin:10px 0;font-weight:500}
 #close[hidden],.marker.compact span{display:none}
 .marker.compact i{width:31px;height:31px;box-shadow:inset 0 0 0 2px var(--paper)}
 .marker.compact i svg{width:18px;height:18px}
-.marker.compact:hover span,.marker.highlight span,.marker.compact:focus-visible span{display:block}
-#coach:not([hidden]){display:flex;position:fixed;bottom:23px;left:20px;gap:12px;width:min(320px,calc(50vw - 290px));padding:15px;align-items:flex-start}
-#coach svg{width:47px;height:47px;border-radius:50%;border:2px solid var(--ink)}
-#coach strong,.lesson strong{display:block;font-size:17px;margin-top:6px}
-#coach p,.lesson p{font-size:14px;margin:4px 0 8px}
-#coach button,.lesson button,.skip{color:var(--teal);font-size:14px;text-decoration:underline;padding:6px 0}
-.lesson{background:#ffecac;padding:12px 14px;border-radius:12px}
+.marker.compact:hover span,.marker.compact:focus-visible span{display:block}
+.skip{color:var(--teal);font-size:14px;text-decoration:underline;padding:6px 0}
 .other{font-size:14px;color:var(--teal);padding:4px}
 .skip{display:block;width:100%;margin-top:10px}
-.highlight{outline:4px solid #ffad19;outline-offset:1px}
-.marker.highlight{outline:none;filter:drop-shadow(0 0 8px #f69602);z-index:6}
-.marker.highlight i{background:#fa801e}
-.learning #markers .marker:not(.highlight){opacity:.33}
 .difficulty{display:flex;gap:7px}
 .difficulty button{border:2px solid #c4c4ae;border-radius:12px;background:#fffef6;flex:1;padding:14px 4px;color:var(--ink)}
 .difficulty button[aria-pressed=true]{background:#ffe5a2;border-color:var(--ink);box-shadow:0 3px var(--ink)}
@@ -137,13 +128,9 @@ p{line-height:1.46;margin:10px 0;font-weight:500}
 .difficulty+p{margin:15px 0}
 nav button{width:71px}
 @media(max-width:1180px){
- #coach:not([hidden]){width:300px;bottom:120px;left:12px}
 }
 @media(max-width:750px){
  nav button{width:16.66%}
- #coach:not([hidden]){bottom:92px;width:calc(100% - 20px);left:10px;padding:11px}
- #coach svg{width:36px;height:36px}
- .learning #camera{display:none}
  .marker.compact i{width:26px;height:26px}
  .marker.compact i svg{width:15px;height:15px}
 }
@@ -153,9 +140,6 @@ nav button{width:71px}
  .difficulty span{font-size:11px}
 }
 @media(max-height:540px){
- #coach:not([hidden]){left:8px;bottom:8px;width:210px;display:block}
- #coach svg{display:none}
- #coach p{font-size:12px}
 }
 
 .poll{font-weight:900;font-size:38px;letter-spacing:-1px;color:var(--teal)}
@@ -191,15 +175,9 @@ nav svg{width:31px;height:31px}
 .attention:after{content:"";position:absolute;top:3px;right:18%;width:10px;height:10px;background:var(--gold);border-radius:50%;border:2px solid var(--navy)}
 #tracker{position:fixed;bottom:22px;left:18px;min-width:208px;overflow:hidden}
 #tracker button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 14px;font-size:13px}
-#tracker>button{justify-content:space-between;background:var(--navy);color:white;padding:11px 14px;font-size:15px}
-#tracker small{margin:0 0 0 auto;font-size:10px;letter-spacing:.2px;text-transform:none}
-#tracker .required{background:#ffe3a1}
-#tracker .recap{border-top:1px solid #dbcdb2;color:var(--teal);padding:10px 14px}
+#tracker>button[data-action=fold]{justify-content:space-between;background:var(--navy);color:white;padding:11px 14px;font-size:15px}
 #tracker svg{margin-left:auto;width:17px}
-#tracker .tasks button:hover{background:#f8edcc}
-.tick{display:grid;place-items:center;width:15px;height:15px;border-radius:50%;border:1.5px solid #97a5a4;font-size:11px}
-.tick.checked{color:white;border-color:var(--teal);background:var(--teal)}
-.learning #tracker,.learning #layer,.marker[hidden]{display:none}
+.marker[hidden]{display:none}
 .marker.local i{background:#3651a0}
 .marker.compact i{min-width:32px;width:auto;padding:3px;aspect-ratio:1;height:auto}
 .marker.compact i b{transform:rotate(-45deg);font-size:11px;padding:2px 4px}
@@ -237,8 +215,7 @@ h3{margin:18px 0 8px;font-size:17px}
 #notice{max-width:440px;font-size:14px}
 @media(max-width:850px){
  #tracker{min-width:0;bottom:106px;left:10px}
- #tracker>button{padding:9px 13px;font-size:14px}
- #tracker .tasks{width:210px}
+ #tracker>button[data-action=fold]{padding:9px 13px;font-size:14px}
  #layer{top:84px;right:9px}
 }
 @media(max-width:680px){
@@ -259,7 +236,6 @@ h3{margin:18px 0 8px;font-size:17px}
  .layerGrid button{font-size:12px;padding:10px 6px}
  .gauge{font-size:13px;gap:6px}
  .marker.compact i{min-width:29px}
- .learning #coach:not([hidden]){bottom:87px;max-height:34vh;overflow:auto}
 }
 @media(max-width:390px){
  #layer{max-width:131px;gap:3px;white-space:nowrap;padding:7px 8px}
@@ -271,8 +247,6 @@ h3{margin:18px 0 8px;font-size:17px}
 @media(max-height:540px){
  #layer,#location{top:68px}
  #tracker,#camera{bottom:10px}
- #tracker .tasks{max-height:130px;overflow:auto}
- #coach:not([hidden]){bottom:85px}
 }
 
 .disclaimer,.planLine,.slot,.pick,.areas{display:flex;align-items:center;gap:10px}
@@ -296,7 +270,6 @@ h3{margin:18px 0 8px;font-size:17px}
 .quarterReport b{float:right}
 .quarterReport span{display:inline-block;margin-right:6px}
 .quarterReport+.quarterReport{margin-top:7px}
-.learning .slot:disabled{opacity:.85}
 .areas{margin:14px 0 10px;flex-wrap:wrap;gap:5px}
 .areas button,.pick button{border-radius:8px;font-size:13px;padding:9px}
 .areas button[aria-pressed=true]{background:var(--teal);color:white}
@@ -400,4 +373,79 @@ body:not([data-layer=normal]) .marker.compact:not(.resident,.campaignPin){transf
 @media(max-width:350px){
  #layer svg{display:none}
  #location button:nth-child(2){font-size:12px}
+}
+
+/* First 90 days */
+.mission{background:var(--navy);color:white;border-radius:14px;padding:16px;margin:15px 0}
+.mission>small{color:var(--gold);margin:0 0 6px}
+.mission>strong{font-size:21px}
+.mission .briefStats{padding:12px 0 0;margin:12px 0 0;border-top:1px solid #ffffff46;border-radius:0}
+.mission .briefStats b{font-size:18px}
+.recapGrid{display:grid;grid-template-columns:1fr auto auto;align-items:center;background:#f3edd7;border-radius:12px;padding:14px;column-gap:22px;row-gap:11px}
+.recapGrid b{color:var(--teal)}
+.recapGrid :not(:nth-child(3n+1)){text-align:right}
+body[data-lesson=school] :is(header,#tracker,#location,#layer,#camera,nav,#notice){display:none}
+body[data-lesson=school] .marker:not([data-file="2"]){display:none}
+body[data-lesson=school] .marker[data-file="2"] span{display:block}
+body[data-lesson=school] .marker i{outline:4px solid #ffd047}
+body[data-lesson=school] dialog{margin:auto max(3vw,22px) auto auto;width:min(460px,47vw)}
+body[data-lesson=school] dialog::backdrop{background:radial-gradient(circle at 28% 50%,transparent 11%,#0b203384 42%,#0b2033b8);backdrop-filter:none}
+body[data-lesson]:not([data-lesson=""]) dialog .person p{font-size:15px}
+body[data-lesson=school] .row{min-height:64px}
+body[data-lesson=school] .row b{font-size:17px}
+@media(max-width:879px){
+ body[data-lesson=school] dialog{width:min(510px,96vw);max-height:72dvh;margin:auto auto 10px}
+ body[data-lesson=school] dialog::backdrop{background:radial-gradient(circle at 50% 20%,transparent 10%,#0b203395 45%);backdrop-filter:none}
+ body[data-lesson=school] .row{min-height:52px;padding:10px}
+ body[data-lesson=school] #content{padding:14px}
+ body[data-lesson=school] h2{font-size:23px;margin:4px 0}
+ body[data-lesson=school] p{margin:5px 0;font-size:14px}
+ body[data-lesson=school] .person{margin:8px 0;padding:10px}
+}
+@media(max-width:460px){
+ .mission{padding:13px}
+ .mission>strong{font-size:18px}
+ .mission .briefStats b{font-size:15px}
+ .recapGrid{font-size:14px;column-gap:12px}
+}
+.metric.race em{font-size:13px;font-style:normal;color:#51636a}
+.metric.race b{white-space:nowrap;font-size:17px}
+.metric.race .distance{color:var(--teal);font-size:12px;max-width:52px;line-height:1.2}
+.scale{display:block;position:relative;width:100%;margin-top:4px}
+.scale:after{content:"";position:absolute;width:2px;left:50%;top:-2px;bottom:-2px;background:var(--ink)}
+.scale progress{display:block;width:100%;height:6px;appearance:none;border:none;border-radius:3px;background:#d7dece}
+.scale progress::-webkit-progress-bar{border-radius:3px;background:#d7dece}
+.scale progress::-webkit-progress-value{border-radius:3px;background:var(--teal)}
+.scale progress::-moz-progress-bar{border-radius:3px;background:var(--teal)}
+#tracker{width:230px}
+#tracker .recommend{padding:12px 14px}
+.recommend>strong,.recommend>span{display:block}
+.recommend>span{font-size:13px;margin:4px 0 10px;color:#475d67;line-height:1.3}
+#tracker .primaryMove{background:var(--gold);border:1.5px solid var(--ink);border-radius:9px;font-size:14px}
+#tracker .wardTip{border-top:1px solid #d6ceb8;color:var(--teal);line-height:1.3;padding:10px 14px}
+#tracker .wardTip:hover{background:#f8edcc}
+@media(max-width:1100px){
+ .metric.race .distance{display:none}
+}
+@media(max-width:880px){
+ #tracker{width:195px}
+ #tracker .recommend{padding:8px 11px}
+ #tracker .wardTip{padding:7px 11px;font-size:12px}
+}
+@media(max-width:680px){
+ .metric.race{flex:1.25}
+ .metric.race b{font-size:14px}
+ .metric.race em{font-size:11px}
+ .scale{margin:2px 0 0}
+ .scale progress{height:4px}
+ #tracker .primaryMove{padding:6px 9px;font-size:13px}
+ #tracker .recommend>span{font-size:12px;margin:2px 0 7px}
+ #tracker .recommend>strong{font-size:14px}
+}
+@media(max-width:380px){
+ #stats .metric svg{display:none}
+}
+@media(max-height:540px){
+ #tracker{width:180px;max-height:47vh;overflow:auto}
+ #tracker .recommend>strong{font-size:14px}
 }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; script-src 'sha256-gPvotDXfGs7VJRv0VbFOVAg2Fr1Sacme6v9vegIccew='; style-src 'sha256-wRYgEw79diyTSVpW1F0ZQ2PvYwwDpShTLJmBWTAhIWE='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; script-src 'sha256-QZWZyLnb/ElrRedMPY1zXHr3pZe7pJR6YigzgDu/19w='; style-src 'sha256-aK1oXtJvjiuKD3/TjK3T3NLPeOhddhj7tNit47/yZD8='">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxOTM4NDkiLz4KICA8cGF0aCBmaWxsPSIjZWQ5ZTI2IiBkPSJNNyAxOHEwLTQgNC00aDE0bDYgNmgyMXE0IDAgNCA0djI1SDd6Ii8+CiAgPHBhdGggZmlsbD0iI2ZmZmFlOSIgc3Ryb2tlPSIjMTkzODQ5IiBzdHJva2Utd2lkdGg9IjIiIGQ9Im0xNiAxOCAzMy03IDQgMjItMzMgNXoiLz4KICA8cGF0aCBmaWxsPSIjZmZjYjUxIiBzdHJva2U9IiMxOTM4NDkiIHN0cm9rZS13aWR0aD0iMiIgZD0iTTYgMjZoNTJsLTMgMjRxMCAzLTQgM0gxM3EtNCAwLTQtM3oiLz4KICA8cGF0aCBkPSJtMjMgMzkgNiA2IDEzLTEzIiBmaWxsPSJub25lIiBzdHJva2U9IiMxOTM4NDkiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=">
 <title>Complaint Closed · Chennai</title>
 <style>*{box-sizing:border-box}
@@ -124,19 +124,10 @@ p{line-height:1.46;margin:10px 0;font-weight:500}
 #close[hidden],.marker.compact span{display:none}
 .marker.compact i{width:31px;height:31px;box-shadow:inset 0 0 0 2px var(--paper)}
 .marker.compact i svg{width:18px;height:18px}
-.marker.compact:hover span,.marker.highlight span,.marker.compact:focus-visible span{display:block}
-#coach:not([hidden]){display:flex;position:fixed;bottom:23px;left:20px;gap:12px;width:min(320px,calc(50vw - 290px));padding:15px;align-items:flex-start}
-#coach svg{width:47px;height:47px;border-radius:50%;border:2px solid var(--ink)}
-#coach strong,.lesson strong{display:block;font-size:17px;margin-top:6px}
-#coach p,.lesson p{font-size:14px;margin:4px 0 8px}
-#coach button,.lesson button,.skip{color:var(--teal);font-size:14px;text-decoration:underline;padding:6px 0}
-.lesson{background:#ffecac;padding:12px 14px;border-radius:12px}
+.marker.compact:hover span,.marker.compact:focus-visible span{display:block}
+.skip{color:var(--teal);font-size:14px;text-decoration:underline;padding:6px 0}
 .other{font-size:14px;color:var(--teal);padding:4px}
 .skip{display:block;width:100%;margin-top:10px}
-.highlight{outline:4px solid #ffad19;outline-offset:1px}
-.marker.highlight{outline:none;filter:drop-shadow(0 0 8px #f69602);z-index:6}
-.marker.highlight i{background:#fa801e}
-.learning #markers .marker:not(.highlight){opacity:.33}
 .difficulty{display:flex;gap:7px}
 .difficulty button{border:2px solid #c4c4ae;border-radius:12px;background:#fffef6;flex:1;padding:14px 4px;color:var(--ink)}
 .difficulty button[aria-pressed=true]{background:#ffe5a2;border-color:var(--ink);box-shadow:0 3px var(--ink)}
@@ -145,13 +136,9 @@ p{line-height:1.46;margin:10px 0;font-weight:500}
 .difficulty+p{margin:15px 0}
 nav button{width:71px}
 @media(max-width:1180px){
- #coach:not([hidden]){width:300px;bottom:120px;left:12px}
 }
 @media(max-width:750px){
  nav button{width:16.66%}
- #coach:not([hidden]){bottom:92px;width:calc(100% - 20px);left:10px;padding:11px}
- #coach svg{width:36px;height:36px}
- .learning #camera{display:none}
  .marker.compact i{width:26px;height:26px}
  .marker.compact i svg{width:15px;height:15px}
 }
@@ -161,9 +148,6 @@ nav button{width:71px}
  .difficulty span{font-size:11px}
 }
 @media(max-height:540px){
- #coach:not([hidden]){left:8px;bottom:8px;width:210px;display:block}
- #coach svg{display:none}
- #coach p{font-size:12px}
 }
 
 .poll{font-weight:900;font-size:38px;letter-spacing:-1px;color:var(--teal)}
@@ -199,15 +183,9 @@ nav svg{width:31px;height:31px}
 .attention:after{content:"";position:absolute;top:3px;right:18%;width:10px;height:10px;background:var(--gold);border-radius:50%;border:2px solid var(--navy)}
 #tracker{position:fixed;bottom:22px;left:18px;min-width:208px;overflow:hidden}
 #tracker button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 14px;font-size:13px}
-#tracker>button{justify-content:space-between;background:var(--navy);color:white;padding:11px 14px;font-size:15px}
-#tracker small{margin:0 0 0 auto;font-size:10px;letter-spacing:.2px;text-transform:none}
-#tracker .required{background:#ffe3a1}
-#tracker .recap{border-top:1px solid #dbcdb2;color:var(--teal);padding:10px 14px}
+#tracker>button[data-action=fold]{justify-content:space-between;background:var(--navy);color:white;padding:11px 14px;font-size:15px}
 #tracker svg{margin-left:auto;width:17px}
-#tracker .tasks button:hover{background:#f8edcc}
-.tick{display:grid;place-items:center;width:15px;height:15px;border-radius:50%;border:1.5px solid #97a5a4;font-size:11px}
-.tick.checked{color:white;border-color:var(--teal);background:var(--teal)}
-.learning #tracker,.learning #layer,.marker[hidden]{display:none}
+.marker[hidden]{display:none}
 .marker.local i{background:#3651a0}
 .marker.compact i{min-width:32px;width:auto;padding:3px;aspect-ratio:1;height:auto}
 .marker.compact i b{transform:rotate(-45deg);font-size:11px;padding:2px 4px}
@@ -245,8 +223,7 @@ h3{margin:18px 0 8px;font-size:17px}
 #notice{max-width:440px;font-size:14px}
 @media(max-width:850px){
  #tracker{min-width:0;bottom:106px;left:10px}
- #tracker>button{padding:9px 13px;font-size:14px}
- #tracker .tasks{width:210px}
+ #tracker>button[data-action=fold]{padding:9px 13px;font-size:14px}
  #layer{top:84px;right:9px}
 }
 @media(max-width:680px){
@@ -267,7 +244,6 @@ h3{margin:18px 0 8px;font-size:17px}
  .layerGrid button{font-size:12px;padding:10px 6px}
  .gauge{font-size:13px;gap:6px}
  .marker.compact i{min-width:29px}
- .learning #coach:not([hidden]){bottom:87px;max-height:34vh;overflow:auto}
 }
 @media(max-width:390px){
  #layer{max-width:131px;gap:3px;white-space:nowrap;padding:7px 8px}
@@ -279,8 +255,6 @@ h3{margin:18px 0 8px;font-size:17px}
 @media(max-height:540px){
  #layer,#location{top:68px}
  #tracker,#camera{bottom:10px}
- #tracker .tasks{max-height:130px;overflow:auto}
- #coach:not([hidden]){bottom:85px}
 }
 
 .disclaimer,.planLine,.slot,.pick,.areas{display:flex;align-items:center;gap:10px}
@@ -304,7 +278,6 @@ h3{margin:18px 0 8px;font-size:17px}
 .quarterReport b{float:right}
 .quarterReport span{display:inline-block;margin-right:6px}
 .quarterReport+.quarterReport{margin-top:7px}
-.learning .slot:disabled{opacity:.85}
 .areas{margin:14px 0 10px;flex-wrap:wrap;gap:5px}
 .areas button,.pick button{border-radius:8px;font-size:13px;padding:9px}
 .areas button[aria-pressed=true]{background:var(--teal);color:white}
@@ -409,6 +382,81 @@ body:not([data-layer=normal]) .marker.compact:not(.resident,.campaignPin){transf
  #layer svg{display:none}
  #location button:nth-child(2){font-size:12px}
 }
+
+/* First 90 days */
+.mission{background:var(--navy);color:white;border-radius:14px;padding:16px;margin:15px 0}
+.mission>small{color:var(--gold);margin:0 0 6px}
+.mission>strong{font-size:21px}
+.mission .briefStats{padding:12px 0 0;margin:12px 0 0;border-top:1px solid #ffffff46;border-radius:0}
+.mission .briefStats b{font-size:18px}
+.recapGrid{display:grid;grid-template-columns:1fr auto auto;align-items:center;background:#f3edd7;border-radius:12px;padding:14px;column-gap:22px;row-gap:11px}
+.recapGrid b{color:var(--teal)}
+.recapGrid :not(:nth-child(3n+1)){text-align:right}
+body[data-lesson=school] :is(header,#tracker,#location,#layer,#camera,nav,#notice){display:none}
+body[data-lesson=school] .marker:not([data-file="2"]){display:none}
+body[data-lesson=school] .marker[data-file="2"] span{display:block}
+body[data-lesson=school] .marker i{outline:4px solid #ffd047}
+body[data-lesson=school] dialog{margin:auto max(3vw,22px) auto auto;width:min(460px,47vw)}
+body[data-lesson=school] dialog::backdrop{background:radial-gradient(circle at 28% 50%,transparent 11%,#0b203384 42%,#0b2033b8);backdrop-filter:none}
+body[data-lesson]:not([data-lesson=""]) dialog .person p{font-size:15px}
+body[data-lesson=school] .row{min-height:64px}
+body[data-lesson=school] .row b{font-size:17px}
+@media(max-width:879px){
+ body[data-lesson=school] dialog{width:min(510px,96vw);max-height:72dvh;margin:auto auto 10px}
+ body[data-lesson=school] dialog::backdrop{background:radial-gradient(circle at 50% 20%,transparent 10%,#0b203395 45%);backdrop-filter:none}
+ body[data-lesson=school] .row{min-height:52px;padding:10px}
+ body[data-lesson=school] #content{padding:14px}
+ body[data-lesson=school] h2{font-size:23px;margin:4px 0}
+ body[data-lesson=school] p{margin:5px 0;font-size:14px}
+ body[data-lesson=school] .person{margin:8px 0;padding:10px}
+}
+@media(max-width:460px){
+ .mission{padding:13px}
+ .mission>strong{font-size:18px}
+ .mission .briefStats b{font-size:15px}
+ .recapGrid{font-size:14px;column-gap:12px}
+}
+.metric.race em{font-size:13px;font-style:normal;color:#51636a}
+.metric.race b{white-space:nowrap;font-size:17px}
+.metric.race .distance{color:var(--teal);font-size:12px;max-width:52px;line-height:1.2}
+.scale{display:block;position:relative;width:100%;margin-top:4px}
+.scale:after{content:"";position:absolute;width:2px;left:50%;top:-2px;bottom:-2px;background:var(--ink)}
+.scale progress{display:block;width:100%;height:6px;appearance:none;border:none;border-radius:3px;background:#d7dece}
+.scale progress::-webkit-progress-bar{border-radius:3px;background:#d7dece}
+.scale progress::-webkit-progress-value{border-radius:3px;background:var(--teal)}
+.scale progress::-moz-progress-bar{border-radius:3px;background:var(--teal)}
+#tracker{width:230px}
+#tracker .recommend{padding:12px 14px}
+.recommend>strong,.recommend>span{display:block}
+.recommend>span{font-size:13px;margin:4px 0 10px;color:#475d67;line-height:1.3}
+#tracker .primaryMove{background:var(--gold);border:1.5px solid var(--ink);border-radius:9px;font-size:14px}
+#tracker .wardTip{border-top:1px solid #d6ceb8;color:var(--teal);line-height:1.3;padding:10px 14px}
+#tracker .wardTip:hover{background:#f8edcc}
+@media(max-width:1100px){
+ .metric.race .distance{display:none}
+}
+@media(max-width:880px){
+ #tracker{width:195px}
+ #tracker .recommend{padding:8px 11px}
+ #tracker .wardTip{padding:7px 11px;font-size:12px}
+}
+@media(max-width:680px){
+ .metric.race{flex:1.25}
+ .metric.race b{font-size:14px}
+ .metric.race em{font-size:11px}
+ .scale{margin:2px 0 0}
+ .scale progress{height:4px}
+ #tracker .primaryMove{padding:6px 9px;font-size:13px}
+ #tracker .recommend>span{font-size:12px;margin:2px 0 7px}
+ #tracker .recommend>strong{font-size:14px}
+}
+@media(max-width:380px){
+ #stats .metric svg{display:none}
+}
+@media(max-height:540px){
+ #tracker{width:180px;max-height:47vh;overflow:auto}
+ #tracker .recommend>strong{font-size:14px}
+}
 </style>
 </head>
 <body>
@@ -424,9 +472,8 @@ body:not([data-layer=normal]) .marker.compact:not(.resident,.campaignPin){transf
 <div id="camera" class="panel"></div>
 <button id="layer" class="paper" data-action="city" aria-label="Map layers"></button>
 <button id="mapKey" hidden></button>
-<aside id="tracker" class="paper" aria-label="Monthly actions"></aside>
+<aside id="tracker" class="paper" aria-label="Your next move"></aside>
 <nav class="panel" aria-label="Ward desk"></nav>
-<aside id="coach" class="paper" hidden></aside>
 <div id="notice" role="status" hidden></div>
 <dialog aria-labelledby="heading"><div id="content"></div></dialog>
 <div id="error" hidden>Complaint Closed needs WebGL 2. Enable hardware acceleration and reopen the game.</div>
@@ -78808,6 +78855,58 @@ function runPlan(s,until=quarterEnd(s.month)){
   return 'complete';
 }
 
+const monthNames=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function electionGap(poll){
+  const gap=Math.round(Math.abs(poll-50)*10)/10;
+  return !gap?'Tied at 50%':gap+' pt'+(gap===1?'':'s')+(poll>50?' above':' below');
+}
+function nextMove(s){
+  const m=s.month;
+  if(m===term)return ['election','Counting day','The ward has voted.','See the result'];
+  if(s.decision)return ['next','Council vote',motionFor(s,s.decision.card)[0],'Cast your vote'];
+  if(needsManifesto(s))return ['manifesto','Make five promises','Keep each service working in at least three areas.','Choose promises'];
+  const rows=estimatePlan(s);
+  const problem=rows.find(r=>r.problem);
+  if(problem){
+    const {m,job}=problem;
+    return ['slot-'+m+'-'+job.site,'Change '+monthNames[m%12]+'’s job',problem.problem+' · '+districts[job.site][0],'Review repair'];
+  }
+  const empty=rows.filter(r=>!r.job&&availableSlot(s,r.m)).length;
+  const range=monthNames[m%12]+(rows.length>1?' – '+monthNames[(quarterEnd(m)-1)%12]:'');
+  if(!empty){
+    const queued=rows.filter(r=>r.job);
+    const cost=rows.reduce((sum,r)=>sum+r.price,0);
+    return ['run',range+' ready',queued.length?queued.length+' planned · ₹'+cost+'L in repairs':'This month’s crew has finished.','Run '+range];
+  }
+  const hint=empty+' repair slot'+(empty===1?'':'s')+' available';
+  return ['plan','Plan '+range,hint,empty===rows.length?'Choose repairs':'Finish your plan'];
+}
+function wardTip(s){
+  const m=s.month;
+  if(m===term||s.decision||needsManifesto(s))return null;
+  const banner=s.sites.findIndex(jobs=>jobs[1].banner&&!jobs[1].ignored);
+  if(banner>=0)return ['visitFile-'+banner+'-1','Cutout blocks '+districts[banner][0]+'’s footpath'];
+  if(m>=48){
+    if(!s.politics.pledges.length)return ['career','Check your ballot position before the ticket vote'];
+    const atRisk=s.politics.pledges.find(i=>fulfilled(s,i)<3);
+    if(atRisk!==undefined)return ['manifesto',promises[atRisk]+' · '+fulfilled(s,atRisk)+'/3 areas covered'];
+    return ['manifesto','Keep all five promises through counting day'];
+  }
+  if(m%12>=8){
+    const wet=s.sites.findIndex((jobs,i)=>!jobs[3].life&&queuedMonth(s,i,3)===undefined);
+    if(wet>=0)return ['visitFile-'+wet+'-3',(m%12===8?'Rain soon':'Monsoon')+' · Check '+districts[wet][0]+'’s drains'];
+  }
+  if(m&&m%12===0)return ['year-'+(m/12-1),'Year '+m/12+' audit · See your report'];
+  if(m>=3&&m<6&&!s.community.responses[s.site])return ['story','Hear residents and hold a ward meeting'];
+  if(m>=6&&m<9&&s.politics.call!==m)return ['politics','Try a political call without using the crew'];
+  for(let k=0;k<districts.length;k++){
+    const i=(s.site+k)%districts.length,type=districts[i][3];
+    if(openIssue(s.sites[i][type])&&queuedMonth(s,i,type)===undefined)
+      return ['visitFile-'+i+'-'+type,districts[i][0]+' · '+issues[type][0]];
+  }
+  return ['inbox','Check your inbox for local priorities'];
+}
+
 function svg(body,w=48,h=w){return '<svg viewBox="0 0 '+w+' '+h+'" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+body+'</svg>'}
 const skins=['#f3bd91','#91553b','#d8925d','#55322c','#ffdbb7','#ae6749','#754135','#e0a072'];
 const coats=['#cf5351','#21688c','#494481','#14806f','#9e436d','#d89031','#30645d','#72579c','#365179'];
@@ -80197,8 +80296,8 @@ function decision(){
   const [title,question,options,who]=motionFor(state,card);
   const rows=options.map((choice,i)=>row('vote'+i,choice[0],impact(careerChoice(state,choice,card)),'',state.cash+choice[1]<0));
   show('Council vote · '+monthNames[state.month%12]+' · '+districts[site][0],title,politicalCard(who,question)+
-    (state.plan.until?'<p class="note">Your plan resumes after this decision.</p>':'')+rows.join('')+politicalStats()+
-    (state.plan.until?'<button class="skip" data-action="pause">Keep the plan paused after voting</button>':''));
+    (lesson?'<p class="note">Your first council vote. Choose a response and see who approves.</p>':state.plan.until?'<p class="note">Your plan resumes after this decision.</p>':'')+rows.join('')+politicalStats()+
+    (!lesson&&state.plan.until?'<button class="skip" data-action="pause">Keep the plan paused after voting</button>':''));
 }
 let draft=[];
 function manifesto(){
@@ -80306,25 +80405,7 @@ let chosenMode=1;
 let practice=null;
 let choosing=false;
 let gate=null;
-let lesson=0;
-const lessons=[
-  null,
-  ['job2','Start at the school','Normal view shows three urgent files. Tap the glowing pin by Anbu School.'],
-  ['queue-2-1','Plan January’s repair','Queue a raised crossing for Anbu Nagar. You can still change the plan before spending anything.'],
-  ['fill','Assign the other months','Choose Fill empty months to suggest repairs across the ward. Tap any month to change its job after the tutorial.'],
-  ['run','Run your first quarter','Review the three jobs and their cost. Run the quarter to send the crew. A council vote will pause the plan in February.'],
-  ['vote','Take the vote','Choose a response. Flex Babu’s banners can block a footpath. Your plan resumes after the vote.'],
-  ['close','Check the results','The green report shows what changed over three months. Close the plan to explore the ward.'],
-  ['city','Explore the city','Open City to see map layers and change neighbourhoods.'],
-  ['sites','Compare neighbourhoods','Select Change neighbourhood. The five areas share one budget.'],
-  ['site1','Visit Bazaar Road','Select Bazaar Road to see the market.'],
-  ['inbox','Open your inbox','Review the local priorities and this quarter’s street voices.'],
-  ['files','Find finished work','Your crew has already visited Bazaar Road. Select All local files to see completed jobs alongside open complaints.'],
-  ['job1','Check the footpath','Open the repaired footpath file. Listen to the resident and check how much wear the repair can take.'],
-  ['close','Return to the city','Close this file. You can return through Inbox at any time.'],
-  ['career','Check your progress','Open Career to see your forecast and five-year timeline.'],
-  ['finish','You’re in charge','Tap a metric for details. Journal keeps your decisions and their consequences. Use Plan quarter to play the next turn. Win over 50% after 20 quarters.']
-];
+let lesson='';
 function disclaimer(){
   choosing=true;
   gate='acknowledge';
@@ -80342,17 +80423,16 @@ function introduction(guided){
   gate=guided?'beginGuide':'beginPlay';
   const mode=modes[state.mode];
   const challenge=[
-    'Your family opens doors and expects favours. Keep a ticket score of 35 or more without letting suspect contracts cost you public trust.',
-    'Thalaivar expects loyalty. Residents expect results. Reach a ticket score of 45 by February of year five or face the election without party backing.',
-    'Your ballot place is secure, but few know your Tiffin Box symbol. Recruit volunteers, canvass and earn local endorsements. Some permits stall in the last month of a quarter.'
+    'Your family expects favours. Keep your ticket score at 35 or higher and watch the contracts you sign.',
+    'Thalaivar expects loyalty. Reach a ticket score of 45 by February of year five to keep party backing.',
+    'Few voters recognise your Tiffin Box symbol. Canvass and recruit volunteers to build support.'
   ][state.mode];
-  show('Term '+state.politics.terms+' · '+mode.title,'Win re-election',
-    '<div class="summary">Win over 50% of the ward vote in five years.<br>20 quarters · 5 neighbourhoods · 1 crew</div>'+
-    '<p>You’re the ward councillor. Voters remember how long their streets stayed safe. A last-minute patch can’t erase years of neglect.</p>'+
-    '<h3>Your political challenge</h3><p>'+challenge+'</p>'+
-    '<h3>Your first quarter</h3><p>Start with ₹'+state.cash+' lakh and a ₹'+mode.grant+' lakh monthly grant. Schedule one repair per month. Try a crossing at Anbu School, then check the market footpaths.</p>'+
-    '<p class="note">Watch for council votes, monsoon damage and annual audits. In year five, make five promises and keep them through polling day.</p>'+
-    main(gate,guided?'Start the crash course':'Visit Anbu Nagar'));
+  show('Term '+state.politics.terms+' · '+mode.title,'Congratulations, Councillor!',
+    '<p>You’ve inherited five neighbourhoods, 60 complaints, one crew and <b>₹'+state.cash+' lakh</b>. Your predecessor has switched off his phone.</p>'+
+    '<div class="mission"><small>Your objective</small><strong>Win re-election in five years</strong>'+
+    '<div class="briefStats"><div><small>Forecast</small><b>'+election(state).poll+'%</b></div><div><small>To win</small><b>Over 50%</b></div><div><small>Time left</small><b>20 quarters</b></div></div></div>'+
+    '<p>Fix the problems residents care about. Voters remember how long repairs last.</p>'+
+    '<p class="note">'+challenge+'</p>'+main(gate,'Take office '+icon('right')));
   $('#close').hidden=true;
 }
 function setup(mode=1){
@@ -80366,8 +80446,8 @@ function setup(mode=1){
   show('Chennai · Civic strategy','Complaint Closed',
     '<p>Five neighbourhoods, one crew and 20 quarters to win re-election.</p>'+resume+
     '<h3>'+(hasTerm?'New term · Choose difficulty':'Choose difficulty')+'</h3>'+
-    '<div class="difficulty">'+cards+'</div><p class="note">'+selected.pitch+' Lasting repairs start at '+repairLife+' points in every career.</p>'+
-    main('guided','Start with the crash course')+'<button class="skip" data-action="play">Play without tutorial</button>');
+    '<div class="difficulty">'+cards+'</div><p class="note">'+selected.pitch+'</p>'+
+    main('guided','Play the first 90 days · Guided')+'<button class="skip" data-action="play">Play without tutorial</button>');
   $('#close').hidden=true;
 }
 function start(guided){
@@ -80387,57 +80467,139 @@ function start(guided){
 }
 function resume(){
   choosing=false;
+  if(state.opening)return openLesson(state.opening.stage);
   if(state.month>=term)electionPage();else if(pending())nextTurn();else planner();
 }
 function replay(){
-  practice=state;
+  practice={state,layer,draft,located,focus:focus.clone(),zoom,angle};
   layer='normal';
+  draft=[];
   state=newTerm(state.mode);
   render(true);
-  teach(1);
+  openLesson('school');
 }
-function teach(step){
-  lesson=step;
-  $('#coach').hidden=true;
-  document.querySelectorAll('.highlight').forEach(el=>el.classList.remove('highlight'));
-  document.body.classList.toggle('learning',!!step);
-  if(!step)return;
-  const [action,title,description]=lessons[step];
-  const finish=action==='finish';
-  const skip=practice?'Return to my term':finish?'Finish crash course':'Skip tutorial';
-  const html='<div class="eyebrow">'+(practice?'Practice':'Crash course')+' · '+step+' / '+(lessons.length-1)+'</div><strong>'+title+'</strong><p>'+description+'</p>'+
-    '<button data-action="skip">'+skip+'</button>';
-  if(dialog.open){
-    const note=document.createElement('div');
-    note.className='lesson';
-    note.innerHTML=html;
-    $('#heading').after(note);
-    for(const el of dialog.querySelectorAll('button')){
-      el.disabled=el.disabled||!permitted(el.dataset.action);
-    }
-    $('#close').hidden=action!=='close';
-  }else{
-    const coach=$('#coach');
-    coach.innerHTML=portrait(residents.length)+'<div>'+html+'</div>';
-    coach.hidden=false;
-  }
-  const area=dialog.open?dialog:document;
-  for(const el of area.querySelectorAll('button[data-action]')){
-    if(permitted(el.dataset.action)&&el.dataset.action!=='skip')el.classList.add('highlight');
-  }
+function setLesson(stage){
+  lesson=stage;
+  document.body.dataset.lesson=stage;
+  if(stage){
+    state.opening??={};
+    state.opening.stage=stage;
+  }else delete state.opening;
 }
-function permitted(action){
-  const target=lessons[lesson][0];
-  return action==='skip'||action===target||(target==='vote'&&action.startsWith('vote'));
-}
-function skipTutorial(){
-  teach(0);
+function leaveLesson(){
+  if(lesson==='impact')state.plan.until=null;
+  if(!practice)folded=false;
+  setLesson('');
   if(practice){
-    state=practice;
+    ({state,layer,draft,located,focus,zoom,angle}=practice);
     practice=null;
+    render();
+    position();
+  }else{
     render(true);
-    resume();
   }
+}
+function focusSchool(){
+  focus.copy(markerPoint(2));
+  zoom=2.15;
+  position();
+  if(innerWidth>=880)pan(min(innerWidth*.23,264),0);
+  else pan(0,innerHeight*.38);
+  renderer.render(scene,camera);
+}
+function schoolChoice(){
+  focusSchool();
+  const [name,role,remark]=residents[2];
+  const job=issues[2];
+  show('Day one · 8:45 AM · Anbu Nagar','The school crossing',
+    '<div class="person">'+portrait(2,-1)+'<div><small>'+name+' · '+role+'</small><p>“'+remark+'”</p></div></div>'+
+    '<p><b>How will you help?</b> You have ₹'+state.cash+' lakh. One crew can finish one repair a month.</p>'+
+    row('school-0',job[2],'Quick fix · Up to 5 months','₹'+job[4]+'L')+
+    row('school-1',job[3],'Lasting repair · Up to '+repairLife+' months','₹'+contractPrice(state,2)+'L')+
+    row('school-2','Close on paper','No repair · '+(independent(state)?'Volunteers −3':'Party +3')+' · Integrity −5 · Reopens in March','Free'));
+}
+function engineerAdvice(empty){
+  const paper=state.opening.choice===2;
+  const crossing=state.plan.jobs[0]?.type===2&&state.plan.jobs[0]?.site===0;
+  const advice=state.month>0?'We’re partway through the quarter. Change or clear any blocked job, then finish the plan.':
+    !empty?'That’s one job per month. Check the costs, then run the quarter. We’ll stop for February’s council vote.':
+    paper?'The file says closed. The children still need a crossing. The crew is free for all three months.':
+    crossing?'That’s January sorted. Where should I send the crew in February and March?':
+    'One crew, five neighbourhoods. Tap an empty month to pick a job or let me suggest the priorities.';
+  return staffCard(0,advice);
+}
+function voteImpact(){
+  const {before,index}=state.opening;
+  const now=snapshot(state);
+  const keys=independent(state)?['volunteers','trust','integrity','media','goodwill','cash']:['party','trust','integrity','media','goodwill','cash'];
+  const result=keys.filter(k=>before[k]!==now[k]).map(k=>'<div class="split">'+statNames[k]+'<b>'+signed(now[k]-before[k])+(k==='cash'?' lakh':'')+'</b></div>').join('');
+  const lines=[
+    'The banners have their own space. The crowd still took over the street.',
+    'One status update. No ladders. The pavement is clear.',
+    'All 68 are up. The footpath is now a birthday card.',
+    'The blood bank is delighted. We even found room for pedestrians.'
+  ];
+  show('February · Council result',motionFor(state,0)[2][index][0],politicalCard(3,lines[index])+
+    '<p>Every vote has consequences. Watch your standing in <b>Career</b>.</p>'+result+
+    '<div class="summary">Vote forecast &nbsp; '+before.poll+'% → '+now.poll+'%</div>'+
+    main('continueQuarter','Finish the quarter '+icon('right')));
+}
+function firstReport(){
+  const before=state.months[0].start,now=snapshot(state);
+  const jobs=[0,1,2].map(m=>state.months[m].crew).filter(Boolean);
+  const repaired=state.sites[0][2].life>0;
+  const verdict=state.opening.choice===2?'The inspector reopened the crossing file in March. Trust fell by two points.':
+    repaired?'Uma reports that the children can cross safely.':'Anbu School is still waiting for a safe crossing.';
+  const effects=[['Approval','approval','%'],['Election forecast','poll','%'],['Open complaints','open',''],['Budget','cash','L']];
+  show('April · Year 1 · 19 quarters left','Your first 90 days',
+    '<p><b>'+jobs.length+' of 3 repairs completed</b> · ₹'+jobs.reduce((t,j)=>t+j.price,0)+' lakh spent on repairs. One birthday survived.</p>'+
+    '<div class="recapGrid"><small>Ward record</small><small>Before</small><small>Now</small>'+
+    effects.map(([label,k,suffix])=>'<span>'+label+'</span><span>'+before[k]+suffix+'</span><b>'+now[k]+suffix+'</b>').join('')+'</div>'+
+    '<p>'+verdict+'</p>'+
+    (state.sites[0][1].banner?'<p class="planWarning">Flex Babu’s cutout is blocking the footpath. Open the complaint to move or remove it.</p>':'')+
+    '<p class="note">Next, choose repairs for April–June under <b>Your next move</b>. Use City to visit other areas and Inbox to hear residents.</p>'+
+    main('finish',practice?'Return to my term':'Back to the ward '+icon('right')));
+}
+function openLesson(stage){
+  setLesson(stage);
+  saveTerm();
+  if(stage==='school')return schoolChoice();
+  if(stage==='plan')return planner();
+  if(stage==='vote')return decision();
+  if(stage==='impact')return voteImpact();
+  if(stage==='report')return firstReport();
+}
+function teachAction(action){
+  if(action==='skip'||action==='finish')return leaveLesson();
+  if(lesson==='school'&&action.startsWith('school-')){
+    const choice=+action.at(-1);
+    if(choice===2)work(state,2,2);
+    else schedule(state,0,{site:0,type:2,option:choice});
+    state.opening.choice=choice;
+    setLesson('plan');
+    render(true);
+    return planner();
+  }
+  if(lesson==='vote'&&action.startsWith('vote')){
+    const index=+action.at(-1),before=snapshot(state);
+    if(!decide(state,index))return decision();
+    state.opening.before=before;
+    state.opening.index=index;
+    setLesson('impact');
+    render();
+    return voteImpact();
+  }
+  if(action==='continueQuarter'||action==='run'){
+    const result=runPlan(state);
+    const stage=result==='blocked'?'plan':state.decision?'vote':'report';
+    setLesson(stage);
+    render();
+    if(stage==='plan')return planner('Plan paused. Change or clear the highlighted job.');
+    if(stage==='vote')return decision();
+    return firstReport();
+  }
+  if(action==='plan')return planner();
+  if(!planAction(action))openLesson(lesson);
 }
 
 // Survey geometry is drawn in the town's ground plane. Only the projection
@@ -80576,7 +80738,7 @@ function storyBadge(local){
 }
 
 let layer='normal',located=-1;
-let folded=innerWidth<800;
+let folded=false;
 let still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 try{still=JSON.parse(localStorage.getItem('cc:still'))??still}catch{}
 const layers={
@@ -80593,22 +80755,22 @@ function pending(){
   return state.decision?'Council vote':needsManifesto(state)?'Publish manifesto':'';
 }
 function tracker(){
-  const s=state,required=pending(),done=s.month===term;
-  const item=(action,text,used,sub)=>'<button data-action="'+action+'"><span class="tick '+(used?'checked':'')+'">'+(used?'✓':'')+'</span>'+text+'<small>'+(used?'Done':sub)+'</small></button>';
-  const open=s.sites[s.site].filter(openIssue).length;
-  const hasMeeting=s.community.lastMeeting===s.month;
-  const label=done?'Election results':required||'This quarter';
-  $('#tracker').innerHTML='<button data-action="fold" aria-expanded="'+!folded+'"><b>'+label+'</b><span>'+(folded?'＋':'−')+'</span></button>'+
-    (folded?'':'<div class="tasks">'+(done?item('election','Final count',false,'View'):(
-      (required?'<button class="required" data-action="next">Required now '+icon('right')+'</button>':'')+
-      item('plan','Repair plan',false,Object.keys(s.plan.jobs).length+' queued')+item('politics','Political call',s.politics.call===s.month,'Optional')+
-      item('voices','Ward meeting',hasMeeting,s.community.responses.every(Boolean)?'All set':'Optional')+
-      '<button data-action="briefing" class="recap">Briefing · '+open+' open here '+icon('right')+'</button>'))+'</div>');
+  const [action,title,detail,cta]=nextMove(state),tip=wardTip(state);
+  $('#tracker').innerHTML='<button data-action="fold" aria-expanded="'+!folded+'"><b>'+(folded?title:'Your next move')+'</b><span>'+(folded?'＋':'−')+'</span></button>'+
+    (folded?'':'<div class="recommend"><strong>'+title+'</strong><span>'+detail+'</span>'+
+      '<button class="primaryMove" data-action="'+action+'">'+cta+icon('right')+'</button></div>'+
+      (tip?'<button class="wardTip" data-action="'+tip[0]+'">'+tip[1]+icon('right')+'</button>':''));
+}
+function forecastMeter(poll,last){
+  return '<button class="metric race" data-action="career" aria-label="Re-election forecast '+poll+'%. Win over 50%. Open Career.">'+
+    '<span><small>'+(last?'Final vote':'Re-election')+'</small><b>'+poll+'% <em> / 50%</em></b>'+
+    '<span class="scale"><progress max="100" value="'+poll+'"></progress></span></span>'+
+    '<span class="distance">'+(last?poll>50?'Won':'Lost':electionGap(poll))+'</span></button>';
 }
 function renderDesk(){
   const s=state,result=election(s),last=s.month===term;
-  const stats=[['cash','Budget','₹'+s.cash+'L','budget'],['poll','Approval',result.support+'%','stat-approval'],['vote',last?'Vote share':'Forecast',result.poll+'%','career']];
-  $('#stats').innerHTML=stats.map(([key,label,value,page])=>'<button class="metric" data-action="'+page+'">'+icon(key)+'<span><small>'+label+'</small><b>'+value+'</b></span></button>').join('');
+  const stats=[['cash','Budget','₹'+s.cash+'L','budget'],['poll','Approval',result.support+'%','stat-approval']];
+  $('#stats').innerHTML=stats.map(([key,label,value,page])=>'<button class="metric" data-action="'+page+'">'+icon(key)+'<span><small>'+label+'</small><b>'+value+'</b></span></button>').join('')+forecastMeter(result.poll,last);
   const next=last?'Results':s.decision?'Vote now':needsManifesto(s)?'Manifesto':'Plan quarter';
   $('#calendar').innerHTML='<button class="date" data-action="briefing"><small>'+dateLabel(s.month)+'</small><b>'+(last?'Term ended':'Q'+(1+Math.floor(s.month/3))+' of 20')+'</b></button><button class="next" data-action="next">'+next+icon('right')+'</button>';
   $('#location').innerHTML=button('prev','left','Previous neighbourhood')+'<button data-action="sites">'+currentSite()+icon('down')+'</button>'+button('forward','right','Next neighbourhood');
@@ -80820,6 +80982,7 @@ function career(){
   show('Ward councillor · Term '+p.terms+' · '+(term-s.month)+' months left',modes[s.mode].title,
     yearTrack(yr)+'<p class="note"><b>'+yearPlans[yr][0]+'</b> · '+yearPlans[yr][1]+'</p>'+
     '<button class="forecast" data-action="election"><span><small>'+(s.month===term?'Final result':'Projected vote')+'</small><strong>'+stats.poll+'%</strong></span><span>Win over 50%<br>Local results ›</span></button>'+
+    (s.month===term?'':'<p class="note"><b>'+(stats.poll===50?'Tied at 50%. You need more than half to win':electionGap(stats.poll)+' the 50% line')+'.</b> Fix local priorities early. Voters reward working services, public trust and kept promises.</p>')+
     '<p class="note">'+nominationLine+'</p>'+taskEntry()+
     (p.pledges.length?row('manifesto','Manifesto',stats.kept+' of 5 promises on track',icon('right')):'')+
     '<div class="gauges"><small>Standing · changes this month</small>'+bars+'</div>'+
@@ -80962,6 +81125,16 @@ function planner(message=''){
   const remaining=rows.at(-1).cash;
   const runLabel=m===start?'Run quarter':'Finish quarter';
   const warning=message||((start%12===9)?'Monsoon season. Check drains before sending the crew.':'');
+  if(lesson){
+    const action=empty?main('fill','Recommend remaining repairs')+
+      '<button class="skip" data-action="run">Run with '+empty+' idle month'+(empty===1?'':'s')+'</button>':main('run',runLabel+' '+icon('right'));
+    return show('First 90 days · '+(practice?'Practice':'Year 1'),dates+' plan',engineerAdvice(empty)+
+      (message?'<p class="planWarning">'+message+'</p>':'')+
+      '<div class="planLine"><b>₹'+s.cash+'L available</b><span>+ ₹'+modes[s.mode].grant+'L / month</span></div>'+
+      slots+'<div class="planLine"><span>Repairs ₹'+cost+'L</span><b>Est. March balance ₹'+remaining+'L</b></div>'+
+      (empty?'<p class="note">Pick a month to assign work yourself or ask Kayal to fill the remaining slots.</p>':'')+action);
+  }
+  const tip=wardTip(s);
   show('Year '+(1+Math.floor(m/12))+' · Quarter '+(1+Math.floor(m/3))+' of 20',dates+' plan',
     quarterSummary()+(warning?'<p class="planWarning">'+warning+'</p>':'')+
     '<div class="planLine"><b>₹'+s.cash+'L available</b><span>+ ₹'+modes[s.mode].grant+'L / month</span></div>'+
@@ -80973,6 +81146,7 @@ function planner(message=''){
     (pending()?main('next',pending()):main('run',runLabel+'  →'))+
     (m%12===0&&m?row('year-'+(m/12-1),'Year '+m/12+' report','Audit and performance',icon('right')):'')+
     (!pending()&&rows.length>1?'<button class="skip" data-action="step">Run '+monthNames[m%12]+' only</button>':'')+
+    (tip&&m%12!==0?row(tip[0],tip[1],'Optional',icon('right')):'')+
     row('briefing','Monthly briefing','Review deadlines and the public record',icon('right')));
 }
 function editSlot(m,site){
@@ -81091,7 +81265,6 @@ function restore(){
 }
 let state=restore();
 const dialog=$('dialog');
-const monthNames=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const dateLabel=m=>m>=term?'Counting day':monthNames[m%12]+' · Year '+(1+Math.floor(m/12));
 const currentSite=()=>districts[state.site][0];
 const button=(action,key,label)=>'<button data-action="'+action+'" aria-label="'+label+'" title="'+label+'">'+icon(key)+'</button>';
@@ -81142,7 +81315,11 @@ function saveTerm(){
 function show(section,title,content){
   $('#notice').hidden=true;
   $('#content').innerHTML='<button id="close" data-action="close" aria-label="Close">'+icon('close')+'</button><div class="eyebrow">'+section+'</div><h2 id="heading">'+title+'</h2>'+content;
-  dialog.setAttribute('closedby',choosing?'none':'closerequest');
+  if(lesson){
+    $('#close').hidden=true;
+    if(lesson!=='report')$('#content').insertAdjacentHTML('beforeend','<button class="skip" data-action="skip">'+(practice?'Return to my term':'Skip tutorial')+'</button>');
+  }
+  dialog.setAttribute('closedby',choosing||lesson?'none':'closerequest');
   if(!dialog.open)dialog.showModal();
   dialog.scrollTop=0;
 }
@@ -81196,7 +81373,7 @@ function budget(){
   show('Ward accounts','₹'+state.cash+' lakh available','<p>The ward receives ₹'+modes[state.mode].grant+' lakh each month. One crew can finish one repair each month. Unspent funds carry over.</p><p>Quick fixes last up to 5 months. Lasting repairs can hold for '+repairLife+'. Drains wear faster from October to December, especially in Eri Colony. A clogged drain also damages the road. Lorries accelerate wear in Harbour Street.</p>'+main('files','Review local files'));
 }
 function guide(){
-  show(modes[state.mode].name+' · '+modes[state.mode].title,'Complaint Closed','<p>You’re the new councillor. Keep five neighbourhoods on your side for 20 quarters and win over 50% of the vote.</p><p><b>1.</b> Tap a red pin or pedestrian to hear a complaint. Queue a repair for the next free month. Plan quarter lets you edit each job or fill empty months automatically.</p><p><b>2.</b> Use City to switch neighbourhoods and map layers. Open Inbox for priorities, resident stories and required decisions. Run the quarter to collect monthly grants and carry out repairs. Votes pause the plan. Run just one month to make calls or hold meetings between jobs.</p><p><b>3.</b> Open Career for your forecast, directory and calendar. You have one optional political call and one ward meeting each month. Review changes in Journal. In year 5 publish five promises and face the opposition.</p><p class="note">Drag to pan · Scroll to zoom · R to rotate · Space for quarter plan · Esc to dismiss</p><p class="note">'+(saved?'Autosaved in this browser.':'Storage unavailable. Keep this tab open.')+' People, neighbourhoods and political events are fictional.</p>'+row('motion','Reduced motion','Pause vehicles and walkers',still?'On':'Off')+main('close','Back to the ward')+row('replay','Replay crash course','Practice without changing your save')+row('reset','New term','Choose difficulty'));
+  show(modes[state.mode].name+' · '+modes[state.mode].title,'Complaint Closed','<p>You’re the new councillor. Keep five neighbourhoods on your side for 20 quarters and win over 50% of the vote.</p><p><b>1.</b> Tap a red pin or pedestrian to hear a complaint. Queue a repair for the next free month. Plan quarter lets you edit each job or fill empty months automatically.</p><p><b>2.</b> Use City to switch neighbourhoods and map layers. Open Inbox for priorities, resident stories and required decisions. Run the quarter to collect monthly grants and carry out repairs. Votes pause the plan. Run just one month to make calls or hold meetings between jobs.</p><p><b>3.</b> Open Career for your forecast, directory and calendar. You have one optional political call and one ward meeting each month. Review changes in Journal. In year 5 publish five promises and face the opposition.</p><p class="note">Drag to pan · Scroll to zoom · R to rotate · Space for quarter plan · Esc to dismiss</p><p class="note">'+(saved?'Autosaved in this browser.':'Storage unavailable. Keep this tab open.')+' People, neighbourhoods and political events are fictional.</p>'+row('motion','Reduced motion','Pause vehicles and walkers',still?'On':'Off')+main('close','Back to the ward')+row('replay','Replay the first 90 days','Practice without changing your save')+row('reset','New term','Choose difficulty'));
 }
 function visit(id){
   state.site=id;
@@ -81210,7 +81387,7 @@ const actions={
   rotate:()=>{angle+=pi/2;position()},
   news:()=>journal(),
   story:storyPage,people,politics,manifesto,resume,replay,reset:disclaimer,choose:()=>setup(chosenMode),
-  acknowledge:()=>setup(state.mode),beginGuide:()=>{choosing=false;teach(1)},beginPlay:()=>{choosing=false},
+  acknowledge:()=>setup(state.mode),beginGuide:()=>{choosing=false;openLesson('school')},beginPlay:()=>{choosing=false},
   guided:()=>start(true),play:()=>start(false)
 };
 function act(action){
@@ -81218,16 +81395,21 @@ function act(action){
     if(action!==gate)return;
     gate=null;
   }
-  if(lesson&&!permitted(action))return;
-  const before=lesson;
+  if(lesson){
+    if(dialog.open)dialog.close();
+    return teachAction(action);
+  }
   perform(action);
-  if(before&&lesson)teach(before+1);
 }
 function perform(action){
   if(dialog.open)dialog.close();
   if(planAction(action))return;
   if(action.startsWith('neighbours-'))return respondToStory(action.slice(11));
-  if(action==='skip')return skipTutorial();
+  if(action.startsWith('visitFile-')){
+    const [,site,file]=action.split('-');
+    visit(+site);
+    return openWork(+file);
+  }
   if(action.startsWith('voice-')){
     const [,file,person]=action.split('-');
     return openWork(Number(file),Number(person));
@@ -81265,7 +81447,11 @@ dialog.addEventListener('cancel',e=>{
   if(lesson)act('skip');
 });
 addEventListener('keydown',e=>{
-  if(choosing&&e.key==='Escape')e.preventDefault();
+  if((choosing||lesson)&&e.key==='Escape'){
+    e.preventDefault();
+    if(lesson)act('skip');
+    return;
+  }
   if(choosing||lesson||dialog.open||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;
   if(e.key.toLowerCase()==='r')actions.rotate();
   if(e.code==='Space'&&document.activeElement.tagName!=='BUTTON'){
@@ -81280,6 +81466,7 @@ resize();
 render(true);
 addEventListener('resize',()=>{
   resize();
+  if(lesson==='school')focusSchool();
   renderer.render(scene,camera);
 });
 disclaimer();
@@ -81287,7 +81474,7 @@ let lastFrame=0;
 function frame(now){
   requestAnimationFrame(frame);
   if(now-lastFrame<30)return;
-  if(dialog.open&&lastFrame)return;
+  if(dialog.open&&lastFrame&&lesson!=='school')return;
   if(!still)anim+=min(.12,(now-lastFrame)/1000)*.65;
   lastFrame=now;
   moveStreet(anim);

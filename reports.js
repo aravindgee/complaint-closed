@@ -90,6 +90,7 @@ function career(){
   show('Ward councillor · Term '+p.terms+' · '+(term-s.month)+' months left',modes[s.mode].title,
     yearTrack(yr)+'<p class="note"><b>'+yearPlans[yr][0]+'</b> · '+yearPlans[yr][1]+'</p>'+
     '<button class="forecast" data-action="election"><span><small>'+(s.month===term?'Final result':'Projected vote')+'</small><strong>'+stats.poll+'%</strong></span><span>Win over 50%<br>Local results ›</span></button>'+
+    (s.month===term?'':'<p class="note"><b>'+(stats.poll===50?'Tied at 50%. You need more than half to win':electionGap(stats.poll)+' the 50% line')+'.</b> Fix local priorities early. Voters reward working services, public trust and kept promises.</p>')+
     '<p class="note">'+nominationLine+'</p>'+taskEntry()+
     (p.pledges.length?row('manifesto','Manifesto',stats.kept+' of 5 promises on track',icon('right')):'')+
     '<div class="gauges"><small>Standing · changes this month</small>'+bars+'</div>'+

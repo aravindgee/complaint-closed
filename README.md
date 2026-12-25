@@ -6,7 +6,13 @@ Run a fictional Chennai ward for five years. Sixty complaints, five neighbourhoo
 
 Open [index.html](index.html) in a desktop or mobile browser with WebGL 2. It works offline. The game remembers one term in browser storage when available.
 
-Acknowledge the fiction and entertainment disclaimer, then choose a difficulty. Every career opens with a briefing about the election, its political challenges and your starting budget. The guided crash course plays your first quarter. Select the logo to replay it on a temporary ward or start a new term.
+Acknowledge the fiction and entertainment disclaimer, then choose a difficulty. Every career opens with a briefing about the election, its political challenges and your starting budget. Choose **Play the first 90 days** for a guided first quarter, or skip the tutorial to go straight to the ward.
+
+## Your first 90 days
+
+Decide what to do about the missing crossing at Anbu School. Schedule a quick fix, build a lasting crossing, or close the file on paper and face an inspection. Pick the other repairs yourself or ask Kayal to recommend work. When Flex Babu calls, vote and check the impact on your campaign before finishing the quarter.
+
+These choices count toward your term. The April report compares your opening budget, approval, forecast and complaints with the actual results. Skipping partway through keeps your decisions. To practise without changing your save, select the game logo and **Replay the first 90 days**.
 
 ## Plan a quarter
 
@@ -26,7 +32,7 @@ You can run just the current month to make calls, hold meetings or adjust the pl
 - **Career** tracks your vote forecast, nomination, yearly objectives and standing. Select a year for its report, a metric to see what changed or **Up next** for the calendar. The **Ward directory** lists officials, political contacts and residents.
 - **Journal** lets you review spending, decisions, audits and achievements. Older saves begin recording monthly comparisons when you first open them in this version.
 
-Expand **This quarter** to check queued repairs, your monthly political call and the ward meeting. Tap the date to see the monthly briefing, then **What changed?** for a breakdown.
+Use **Your next move** for the next required action and a timely suggestion. Select the re-election meter to see your progress in Career. Tap the date to see the monthly briefing, then **What changed?** for a breakdown.
 
 Use **Inbox → Political requests** for one call each month without consuming the repair crew. Media affects approval. Goodwill of 65 or more lowers lasting repair costs by ₹1 lakh. Below 35, costs rise by ₹1 lakh. Suspect contracts can trigger blacklisting and support losses at audit.
 

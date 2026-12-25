@@ -49,8 +49,8 @@ function decision(){
   const [title,question,options,who]=motionFor(state,card);
   const rows=options.map((choice,i)=>row('vote'+i,choice[0],impact(careerChoice(state,choice,card)),'',state.cash+choice[1]<0));
   show('Council vote · '+monthNames[state.month%12]+' · '+districts[site][0],title,politicalCard(who,question)+
-    (state.plan.until?'<p class="note">Your plan resumes after this decision.</p>':'')+rows.join('')+politicalStats()+
-    (state.plan.until?'<button class="skip" data-action="pause">Keep the plan paused after voting</button>':''));
+    (lesson?'<p class="note">Your first council vote. Choose a response and see who approves.</p>':state.plan.until?'<p class="note">Your plan resumes after this decision.</p>':'')+rows.join('')+politicalStats()+
+    (!lesson&&state.plan.until?'<button class="skip" data-action="pause">Keep the plan paused after voting</button>':''));
 }
 let draft=[];
 function manifesto(){

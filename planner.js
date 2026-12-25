@@ -35,6 +35,16 @@ function planner(message=''){
   const remaining=rows.at(-1).cash;
   const runLabel=m===start?'Run quarter':'Finish quarter';
   const warning=message||((start%12===9)?'Monsoon season. Check drains before sending the crew.':'');
+  if(lesson){
+    const action=empty?main('fill','Recommend remaining repairs')+
+      '<button class="skip" data-action="run">Run with '+empty+' idle month'+(empty===1?'':'s')+'</button>':main('run',runLabel+' '+icon('right'));
+    return show('First 90 days · '+(practice?'Practice':'Year 1'),dates+' plan',engineerAdvice(empty)+
+      (message?'<p class="planWarning">'+message+'</p>':'')+
+      '<div class="planLine"><b>₹'+s.cash+'L available</b><span>+ ₹'+modes[s.mode].grant+'L / month</span></div>'+
+      slots+'<div class="planLine"><span>Repairs ₹'+cost+'L</span><b>Est. March balance ₹'+remaining+'L</b></div>'+
+      (empty?'<p class="note">Pick a month to assign work yourself or ask Kayal to fill the remaining slots.</p>':'')+action);
+  }
+  const tip=wardTip(s);
   show('Year '+(1+Math.floor(m/12))+' · Quarter '+(1+Math.floor(m/3))+' of 20',dates+' plan',
     quarterSummary()+(warning?'<p class="planWarning">'+warning+'</p>':'')+
     '<div class="planLine"><b>₹'+s.cash+'L available</b><span>+ ₹'+modes[s.mode].grant+'L / month</span></div>'+
@@ -46,6 +56,7 @@ function planner(message=''){
     (pending()?main('next',pending()):main('run',runLabel+'  →'))+
     (m%12===0&&m?row('year-'+(m/12-1),'Year '+m/12+' report','Audit and performance',icon('right')):'')+
     (!pending()&&rows.length>1?'<button class="skip" data-action="step">Run '+monthNames[m%12]+' only</button>':'')+
+    (tip&&m%12!==0?row(tip[0],tip[1],'Optional',icon('right')):'')+
     row('briefing','Monthly briefing','Review deadlines and the public record',icon('right')));
 }
 function editSlot(m,site){

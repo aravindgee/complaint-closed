@@ -2,8 +2,60 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 
-const source=['sim.js','politics.js','careers.js','community.js','progress.js','quarters.js','mapLayers.js'].map(file=>readFileSync(new URL(file,import.meta.url),'utf8')).join('\n');
-const sim=runInNewContext(source+'\n({advance, decide, election, motions, newTerm, work, activeJobs, term, districts, loadTerm, modes, safety, streetScore, fileNumber, localVoices, needsManifesto, publish, callContact, handleBanner, contractPrice, nextTerm, cast, streetEvent, repairLife, motionFor, nomination, volunteerAction, campaignReach, permitDelayed, endorsed, independent, careerChoice, stories, storyType, localMeeting, storyScore, calendarEvents, recordProgress, scheduledVote, runPlan, fillPlan, estimatePlan, schedule, condition, riskBand})');
+const source=['sim.js','politics.js','careers.js','community.js','progress.js','quarters.js','guidance.js','mapLayers.js'].map(file=>readFileSync(new URL(file,import.meta.url),'utf8')).join('\n');
+const sim=runInNewContext(source+'\n({advance, decide, election, motions, newTerm, work, activeJobs, term, districts, loadTerm, modes, safety, streetScore, fileNumber, localVoices, needsManifesto, publish, callContact, handleBanner, contractPrice, nextTerm, cast, streetEvent, repairLife, motionFor, nomination, volunteerAction, campaignReach, permitDelayed, endorsed, independent, careerChoice, stories, storyType, localMeeting, storyScore, calendarEvents, recordProgress, scheduledVote, runPlan, fillPlan, estimatePlan, schedule, condition, riskBand, nextMove, wardTip, electionGap})');
+
+const advised=sim.newTerm();
+assert.equal(sim.nextMove(advised)[0],'plan');
+assert.equal(sim.wardTip(advised)[0],'visitFile-0-2');
+assert.equal(sim.electionGap(29),'21 pts below');
+assert.equal(sim.electionGap(50),'Tied at 50%');
+assert.equal(sim.electionGap(50.1),'0.1 pts above');
+sim.fillPlan(advised);
+assert.equal(sim.nextMove(advised)[0],'run');
+advised.cash=0;
+assert.equal(sim.nextMove(advised)[0],'slot-0-0');
+advised.cash=44;
+sim.runPlan(advised);
+assert.equal(sim.nextMove(advised)[0],'next');
+assert.equal(sim.wardTip(advised),null);
+assert.ok(sim.decide(advised,2));
+sim.runPlan(advised);
+assert.equal(sim.wardTip(advised)[0],'visitFile-0-1');
+assert.ok(sim.handleBanner(advised,'move'));
+assert.equal(sim.wardTip(advised)[0],'story');
+advised.month=6;
+assert.equal(sim.wardTip(advised)[0],'politics');
+advised.month=9;
+assert.match(sim.wardTip(advised)[1],/Monsoon/);
+advised.month=12;
+assert.equal(sim.wardTip(advised)[0],'year-0');
+advised.month=49;
+assert.equal(sim.nextMove(advised)[0],'manifesto');
+assert.ok(sim.publish(advised,[0,1,2,3,4]));
+assert.equal(sim.wardTip(advised)[0],'manifesto');
+advised.month=sim.term;
+assert.equal(sim.nextMove(advised)[0],'election');
+
+// Every combination of opening choice, council response and career can complete the quarter.
+for(const mode of [0,1,2])for(const choice of [0,1,2])for(const vote of [0,1,2,3]){
+  const s=sim.newTerm(mode);
+  sim.recordProgress(s);
+  if(choice===2)assert.ok(sim.work(s,2,2));
+  else assert.ok(sim.schedule(s,0,{site:0,type:2,option:choice}));
+  sim.recordProgress(s);
+  sim.fillPlan(s);
+  assert.equal(sim.runPlan(s),'decision');
+  assert.ok(sim.decide(s,vote));
+  sim.recordProgress(s);
+  const resumed=sim.loadTerm(JSON.parse(JSON.stringify(s)));
+  assert.equal(sim.runPlan(resumed),'complete');
+  assert.equal(resumed.month,3);
+  assert.equal(resumed.sites[0][2].life>0,choice!==2);
+  assert.equal(resumed.sites[0][2].reported,choice===2);
+  assert.equal(resumed.sites[0][1].banner,vote===2);
+  assert.ok(resumed.cash>=0);
+}
 
 const mapped=sim.newTerm();
 assert.deepEqual([0,1,5,6,30].map(life=>sim.condition({life})),['out','worn','worn','sound','sound']);
@@ -333,4 +385,4 @@ for(const mode of [0,1,2]){
   assert.equal(result.ticket,mode!==2);
   assert.equal(campaign(false,mode).win,false,'council votes alone cannot win the election');
 }
-console.log('Map, shop, resident, complaint, crew, council, calendar, quarter, progress and election checks passed.');
+console.log('Opening, guidance, map, shop, resident, complaint, crew, council, calendar, quarter, progress and election checks passed.');

@@ -1,5 +1,5 @@
 let layer='normal',located=-1;
-let folded=innerWidth<800;
+let folded=false;
 let still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 try{still=JSON.parse(localStorage.getItem('cc:still'))??still}catch{}
 const layers={
@@ -16,22 +16,22 @@ function pending(){
   return state.decision?'Council vote':needsManifesto(state)?'Publish manifesto':'';
 }
 function tracker(){
-  const s=state,required=pending(),done=s.month===term;
-  const item=(action,text,used,sub)=>'<button data-action="'+action+'"><span class="tick '+(used?'checked':'')+'">'+(used?'✓':'')+'</span>'+text+'<small>'+(used?'Done':sub)+'</small></button>';
-  const open=s.sites[s.site].filter(openIssue).length;
-  const hasMeeting=s.community.lastMeeting===s.month;
-  const label=done?'Election results':required||'This quarter';
-  $('#tracker').innerHTML='<button data-action="fold" aria-expanded="'+!folded+'"><b>'+label+'</b><span>'+(folded?'＋':'−')+'</span></button>'+
-    (folded?'':'<div class="tasks">'+(done?item('election','Final count',false,'View'):(
-      (required?'<button class="required" data-action="next">Required now '+icon('right')+'</button>':'')+
-      item('plan','Repair plan',false,Object.keys(s.plan.jobs).length+' queued')+item('politics','Political call',s.politics.call===s.month,'Optional')+
-      item('voices','Ward meeting',hasMeeting,s.community.responses.every(Boolean)?'All set':'Optional')+
-      '<button data-action="briefing" class="recap">Briefing · '+open+' open here '+icon('right')+'</button>'))+'</div>');
+  const [action,title,detail,cta]=nextMove(state),tip=wardTip(state);
+  $('#tracker').innerHTML='<button data-action="fold" aria-expanded="'+!folded+'"><b>'+(folded?title:'Your next move')+'</b><span>'+(folded?'＋':'−')+'</span></button>'+
+    (folded?'':'<div class="recommend"><strong>'+title+'</strong><span>'+detail+'</span>'+
+      '<button class="primaryMove" data-action="'+action+'">'+cta+icon('right')+'</button></div>'+
+      (tip?'<button class="wardTip" data-action="'+tip[0]+'">'+tip[1]+icon('right')+'</button>':''));
+}
+function forecastMeter(poll,last){
+  return '<button class="metric race" data-action="career" aria-label="Re-election forecast '+poll+'%. Win over 50%. Open Career.">'+
+    '<span><small>'+(last?'Final vote':'Re-election')+'</small><b>'+poll+'% <em> / 50%</em></b>'+
+    '<span class="scale"><progress max="100" value="'+poll+'"></progress></span></span>'+
+    '<span class="distance">'+(last?poll>50?'Won':'Lost':electionGap(poll))+'</span></button>';
 }
 function renderDesk(){
   const s=state,result=election(s),last=s.month===term;
-  const stats=[['cash','Budget','₹'+s.cash+'L','budget'],['poll','Approval',result.support+'%','stat-approval'],['vote',last?'Vote share':'Forecast',result.poll+'%','career']];
-  $('#stats').innerHTML=stats.map(([key,label,value,page])=>'<button class="metric" data-action="'+page+'">'+icon(key)+'<span><small>'+label+'</small><b>'+value+'</b></span></button>').join('');
+  const stats=[['cash','Budget','₹'+s.cash+'L','budget'],['poll','Approval',result.support+'%','stat-approval']];
+  $('#stats').innerHTML=stats.map(([key,label,value,page])=>'<button class="metric" data-action="'+page+'">'+icon(key)+'<span><small>'+label+'</small><b>'+value+'</b></span></button>').join('')+forecastMeter(result.poll,last);
   const next=last?'Results':s.decision?'Vote now':needsManifesto(s)?'Manifesto':'Plan quarter';
   $('#calendar').innerHTML='<button class="date" data-action="briefing"><small>'+dateLabel(s.month)+'</small><b>'+(last?'Term ended':'Q'+(1+Math.floor(s.month/3))+' of 20')+'</b></button><button class="next" data-action="next">'+next+icon('right')+'</button>';
   $('#location').innerHTML=button('prev','left','Previous neighbourhood')+'<button data-action="sites">'+currentSite()+icon('down')+'</button>'+button('forward','right','Next neighbourhood');
